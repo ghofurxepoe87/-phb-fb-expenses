@@ -131,6 +131,29 @@
     color: #1E1B18;
   }
 
+  /* PERIOD FILTER BAR (MONTH & YEAR) */
+  .period-filter-box {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+  .period-select {
+    background: #FFFFFF;
+    color: var(--navy-dark);
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 32px;
+    cursor: pointer;
+  }
+
   /* ACTION BAR */
   .action-bar {
     display: flex;
@@ -164,10 +187,8 @@
   .btn-xlsx:hover { background: #059669; }
   .btn-ppt { background: #EA580C; color: #FFFFFF; border-color: #C2410C; }
   .btn-ppt:hover { background: #C2410C; }
-  .btn-cloud { background: #0EA5E9; color: #FFFFFF; border-color: #0284C7; }
-  .btn-cloud:hover { background: #0284C7; }
-  .btn-sample { background: rgba(255,255,255,0.16); color: #FFFFFF; border-color: rgba(255,255,255,0.35); }
-  .btn-sample:hover { background: rgba(255,255,255,0.26); }
+  .btn-save-cloud { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
+  .btn-save-cloud:hover { background: #1D4ED8; }
 
   /* MAIN CONTAINER & NAV TABS */
   .container {
@@ -522,6 +543,23 @@
     white-space: pre;
     line-height: 1.45;
   }
+  .saved-period-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1E40AF;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 3px;
+  }
+  .saved-period-chip:hover {
+    background: #DBEAFE;
+  }
 
   .toast {
     position: fixed;
@@ -565,7 +603,29 @@
       <div class="title-block">
         <h1 id="appTitle">F&amp;B Other Expenses Report — Platinum Hotel &amp; Convention Hall</h1>
         <div class="sub-pills">
-          <span class="pill" id="periodBadge">Periode: November 2026</span>
+          <div class="period-filter-box" title="Filter Periode Bulan & Tahun">
+            <span style="font-size:11px;font-weight:700;">📅</span>
+            <select id="filterMonth" class="period-select" onchange="onPeriodFilterChange()">
+              <option value="01">Januari / Jan</option>
+              <option value="02">Februari / Feb</option>
+              <option value="03">Maret / Mar</option>
+              <option value="04">April / Apr</option>
+              <option value="05">Mei / May</option>
+              <option value="06">Juni / Jun</option>
+              <option value="07">Juli / Jul</option>
+              <option value="08">Agustus / Aug</option>
+              <option value="09">September / Sep</option>
+              <option value="10">Oktober / Oct</option>
+              <option value="11" selected>November / Nov</option>
+              <option value="12">Desember / Dec</option>
+            </select>
+            <select id="filterYear" class="period-select" onchange="onPeriodFilterChange()">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
           <span class="pill sync" id="syncBadge">MIS + Outgoing 1:1 + PPT Ready</span>
           <span class="pill" id="cloudStatusPill">Supabase Online Ready</span>
           <span class="pill" id="clockBadge">WITA</span>
@@ -580,10 +640,9 @@
       <button type="button" class="btn btn-mis" id="btnUploadMis" onclick="document.getElementById('fileMis').click()">📂 Upload MIS</button>
       <button type="button" class="btn btn-mtd" id="btnUploadMtd" onclick="document.getElementById('fileMtd').click()">📥 Outgoing MTD</button>
       <button type="button" class="btn btn-lm" id="btnUploadLm" onclick="document.getElementById('fileLm').click()">📥 Outgoing LM</button>
+      <button type="button" class="btn btn-save-cloud" id="btnQuickSaveCloud" onclick="saveCurrentPeriodToSupabase()">☁️ Simpan Periode</button>
       <button type="button" class="btn btn-xlsx" id="btnDownloadExcel" onclick="exportExcelWorkbook()">📊 Download Excel</button>
       <button type="button" class="btn btn-ppt" id="btnDownloadPpt" onclick="exportPptxDeck()">📽️ Download PPT (.pptx)</button>
-      <button type="button" class="btn btn-cloud" id="btnSupabaseTab" onclick="switchTab('cloud')">☁️ Supabase Cloud</button>
-      <button type="button" class="btn btn-sample" id="btnSampleData" onclick="loadSampleNov2026()">📋 Data Nov 2026</button>
     </div>
   </div>
 </header>
@@ -609,14 +668,14 @@
       <button type="button" class="tab-btn" id="tabBtnAnalytics" onclick="switchTab('analytics')">2. Dashboard Analitik</button>
       <button type="button" class="tab-btn" id="tabBtnSummary" onclick="switchTab('summary')">3. Executive Summary</button>
       <button type="button" class="tab-btn" id="tabBtnPpt" onclick="switchTab('ppt')">4. Preview Slide PPT (.pptx)</button>
-      <button type="button" class="tab-btn" id="tabBtnCloud" onclick="switchTab('cloud')">5. Supabase Cloud</button>
+      <button type="button" class="tab-btn" id="tabBtnCloud" onclick="switchTab('cloud')">5. Arsip &amp; Supabase Cloud</button>
     </div>
     <div class="kpi-strip" id="topKpiStrip"></div>
   </div>
 
   <!-- COLUMN CLEAR CONTROL BAR -->
   <div class="clear-strip">
-    <span class="clear-label" id="clearBarLabel">🧹 Kontrol Kolom / Column Clear:</span>
+    <span class="clear-label" id="clearBarLabel">🧹 Kontrol Kolom Periode Aktif:</span>
     <div class="clear-buttons">
       <button type="button" class="btn-clear" onclick="clearColumn('mis')">✕ Clear MIS</button>
       <button type="button" class="btn-clear" onclick="clearColumn('actual')">✕ Clear Actual</button>
@@ -624,7 +683,7 @@
       <button type="button" class="btn-clear" onclick="clearColumn('lm')">✕ Clear LM</button>
       <button type="button" class="btn-clear" onclick="clearColumn('mtdItems')">✕ Clear Remark MTD</button>
       <button type="button" class="btn-clear" onclick="clearColumn('lmItems')">✕ Clear Remark LM</button>
-      <button type="button" class="btn-clear btn-clear-all" onclick="clearColumn('all')">🗑️ Clear Semua</button>
+      <button type="button" class="btn-clear btn-clear-all" onclick="clearColumn('all')">🗑️ Clear Periode Ini</button>
     </div>
   </div>
 
@@ -652,7 +711,7 @@
       <div class="panel-banner">
         <div>
           <h2 id="panelBannerTitle">FOOD &amp; BEVERAGE — OTHER EXPENSES REPORT &amp; TOP-10 ITEM COMPARISON (1:1)</h2>
-          <small id="panelBannerSub">Seluruh 25 pos MIS + Top-10 item Outgoing MTD vs Last Month terisi penuh &amp; tersinkron ke Slide PPT &amp; Supabase</small>
+          <small id="panelBannerSub">Setiap bulan &amp; tahun tersimpan terpisah (tidak saling menimpa) dan otomatis disinkronkan ke Supabase Online</small>
         </div>
         <span class="pill" id="rowCountPill">Menampilkan 25 Pos</span>
       </div>
@@ -728,11 +787,17 @@
     </div>
   </section>
 
-  <!-- TAB 5: SUPABASE ONLINE STORAGE ONLY -->
+  <!-- TAB 5: ARSIP PERIODE & SUPABASE ONLINE STORAGE -->
   <section id="viewCloud" class="hidden">
     <div class="card-box" style="margin-bottom:14px;">
-      <h3 id="sbCardTitle">☁️ Supabase Online Database Storage (Multi-Device Sync)</h3>
-      <p id="sbCardDesc" style="font-size:12px;color:#475569;margin-top:0;">Simpan dan muat data F&amp;B Other Expenses (25 pos MIS + Top-10 Outgoing MTD/LM 1:1) secara online dan publik melalui Supabase PostgreSQL agar dapat diakses dari PC, Android, maupun iOS.</p>
+      <h3 id="sbCardTitle">☁️ Arsip Periode &amp; Penyimpanan Cloud Supabase Online</h3>
+      <p id="sbCardDesc" style="font-size:12px;color:#475569;margin-top:0;">Setiap bulan &amp; tahun disimpan berdasarkan kunci unik (misalnya <code>2026-11</code> untuk November 2026, <code>2026-12</code> untuk Desember 2026). Saat Anda memilih Bulan &amp; Tahun di header atas, sistem otomatis memuat data lokal maupun online dari Supabase tanpa menghilangkan bulan lainnya.</p>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:700;color:#073B6B;margin-bottom:6px;">📚 Daftar Periode Tersimpan (Klik untuk langsung membuka):</div>
+        <div id="savedPeriodsContainer"></div>
+      </div>
+
       <div class="form-grid">
         <div class="form-group">
           <label>Supabase Project URL</label>
@@ -747,17 +812,17 @@
           <input type="text" id="sbTable" class="form-control" value="phb_fb_expenses_reports">
         </div>
         <div class="form-group">
-          <label>Period Key (Unique ID)</label>
-          <input type="text" id="sbPeriodKey" class="form-control" value="2026-11">
+          <label>Periode Aktif Saat Ini (Otomatis dari Filter Bulan &amp; Tahun)</label>
+          <input type="text" id="sbPeriodKey" class="form-control" value="2026-11" readonly>
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-        <button type="button" class="btn btn-xlsx" id="btnSbSave" onclick="saveToSupabase()">💾 Simpan ke Supabase (Online)</button>
-        <button type="button" class="btn btn-mtd" id="btnSbLoad" onclick="loadFromSupabase()">🔄 Muat dari Supabase (Online)</button>
-        <button type="button" class="btn btn-lm" id="btnSbSaveCfg" onclick="saveSupabaseConfig()">⚙️ Simpan Konfigurasi</button>
+        <button type="button" class="btn btn-xlsx" id="btnSbSave" onclick="saveCurrentPeriodToSupabase()">💾 Simpan Periode Ini ke Supabase</button>
+        <button type="button" class="btn btn-mtd" id="btnSbLoad" onclick="loadPeriodFromSupabase(getActivePeriodKey(), true)">🔄 Muat Ulang Periode Ini dari Supabase</button>
+        <button type="button" class="btn btn-lm" id="btnSbRefreshList" onclick="fetchAllSavedPeriodsFromSupabase()">📋 Segarkan Daftar Arsip Online</button>
       </div>
       <div id="sbStatusBox" style="font-size:12px;color:#047857;font-weight:600;margin-bottom:10px;">Terhubung ke: https://hupvhnvztvzqbdhuukpt.supabase.co</div>
-      <h4 style="margin:10px 0 6px;font-size:12.5px;color:#073B6B;">SQL Setup (Run once in Supabase SQL Editor for public online read/write):</h4>
+      <h4 style="margin:10px 0 6px;font-size:12.5px;color:#073B6B;">SQL Setup (Jalankan sekali di Supabase SQL Editor):</h4>
       <div class="sql-box">CREATE TABLE IF NOT EXISTS public.phb_fb_expenses_reports (
   period_key TEXT PRIMARY KEY,
   period_label TEXT NOT NULL,
@@ -785,15 +850,20 @@ WITH CHECK (true);</div>
 <script>
 const EMPTY_TEMPLATE = [{"name": "Guest Supplies", "coa": "544-675", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Cleaning Supplies", "coa": "544-676", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Printing & Stationary", "coa": "544-679", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Kitchen Supplies", "coa": "544-681", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Decoration & Florist", "coa": "544-682", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "CompetitorSurvey", "coa": "544-683", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Spoilage", "coa": "544-685", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Product Testing", "coa": "544-686", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Travelling Expenses", "coa": "544-687", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Music & Entertainment", "coa": "544-688", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Telephone & Fax", "coa": "544-689", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Kitchen Fuel", "coa": "544-691", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Laundry - Uniform", "coa": "544-692", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Laundry - FB Laundry", "coa": "544-697", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Banquet Expenses", "coa": "544-694", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Transportation", "coa": "544-695", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Kitchen Utensil", "coa": "544-696", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Medical Check Up", "coa": "544-698", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Freelance / Casual", "coa": "544-700", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "F&B Postage & Courier", "coa": "544-703", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Internet Service", "coa": "544-704", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Entertaint Check", "coa": "544-706", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Officer Check", "coa": "544-707", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Other Expenses Outside", "coa": "544-708", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Other Expenses", "coa": "544-999", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}];
 const SAMPLE_NOV2026 = [{"name": "Guest Supplies", "coa": "544-675", "actual": 47994394, "budget": 63069991, "lm": 69751363, "ly": 35944545, "items": [{"desc": "AIR MINERAL SQUADES 330 ML (24BTL/BOX)", "unit": "BTL", "qty": 11432.0, "amount": 18549591.61}, {"desc": "SNACK BOX LOGO 2018 @100 PCS/PACK", "unit": "EA", "qty": 1140.0, "amount": 5239947.81}, {"desc": "LUNCH BOX LOGO SEKAT 5 NEW DESIGN @50PCS/PACK", "unit": "PCS", "qty": 632.0, "amount": 2572240.0}, {"desc": "TISSUE LIVI EVO COCKTAIL NAPKIN SENSATION 60PCK", "unit": "PACK", "qty": 461.5, "amount": 2557479.19}, {"desc": "SUGAR SACHET LOGO NEW DESIGN 250PCS/PACK", "unit": "SCHT", "qty": 9007.0, "amount": 1693316.0}, {"desc": "PENCIL LOGO NEW DESIGN @100PCS/PACK", "unit": "PCS", "qty": 1796.0, "amount": 1646841.56}, {"desc": "PERMEN LOGO @100 PCS/PACK", "unit": "PCS", "qty": 8000.0, "amount": 1616734.4}, {"desc": "STIRER LOGO 14 CM", "unit": "EA", "qty": 1450.0, "amount": 1610256.69}, {"desc": "KACANG KULIT GARUDA 800gr", "unit": "PACK", "qty": 24.0, "amount": 1523357.14}, {"desc": "BANQUET PAD", "unit": "PAD", "qty": 1307.0, "amount": 1437700.0}], "lmItems": [{"desc": "AIR MINERAL SQUADES 330 ML (24BTL/BOX)", "unit": "BTL", "qty": 14870, "amount": 24128062}, {"desc": "SNACK BOX LOGO 2018 @100 PCS/PACK", "unit": "EA", "qty": 1650, "amount": 7584200}, {"desc": "LUNCH BOX LOGO SEKAT 5 NEW DESIGN @50PCS/PACK", "unit": "PCS", "qty": 910, "amount": 3703700}, {"desc": "TISSUE LIVI EVO COCKTAIL NAPKIN SENSATION 60PCK", "unit": "PACK", "qty": 680, "amount": 3768500}, {"desc": "SUGAR SACHET LOGO NEW DESIGN 250PCS/PACK", "unit": "SCHT", "qty": 11600, "amount": 2180800}, {"desc": "PENCIL LOGO NEW DESIGN @100PCS/PACK", "unit": "PCS", "qty": 2450, "amount": 2246528}, {"desc": "PERMEN LOGO @100 PCS/PACK", "unit": "PCS", "qty": 11200, "amount": 2263428}, {"desc": "STIRER LOGO 14 CM", "unit": "EA", "qty": 2100, "amount": 2332100}, {"desc": "KACANG KULIT GARUDA 800gr", "unit": "PACK", "qty": 32, "amount": 2031143}, {"desc": "BANQUET PAD", "unit": "PAD", "qty": 1850, "amount": 2035000}]}, {"name": "Cleaning Supplies", "coa": "544-676", "actual": 7822093, "budget": 17010505, "lm": 12751801, "ly": 10685684, "items": [{"desc": "NOBLA LIQUID 20 LTR", "unit": "PAIL", "qty": 4.8, "amount": 2183699.17}, {"desc": "HAND GLOVES LATEX@100 PCS", "unit": "BOX", "qty": 35.8, "amount": 1775115.14}, {"desc": "TRASH BAG 100X120 @50LBR/PACK", "unit": "PACK", "qty": 12.3, "amount": 1475327.07}, {"desc": "DIVERSEY SUMA CRYSTAL 5 LTR", "unit": "JRG", "qty": 2.4, "amount": 632700.0}, {"desc": "TRASH BAG 100 X 120 @10 LBR/PACK", "unit": "PACK", "qty": 4.0, "amount": 546936.94}, {"desc": "SOFT CARE H 400 5 LTR", "unit": "JAR", "qty": 0.8, "amount": 306400.0}, {"desc": "HAND GLOVES HITAM", "unit": "BOX", "qty": 2.5, "amount": 225000.0}, {"desc": "SPONGE CUCI PIRING", "unit": "EA", "qty": 33.0, "amount": 122046.11}, {"desc": "SUNLIGHT CAIR 5 LTR", "unit": "JRG", "qty": 1.2, "amount": 116734.4}, {"desc": "TASKI R5 PLUS 5 LTR", "unit": "PAIL", "qty": 0.2, "amount": 111000.0}], "lmItems": [{"desc": "NOBLA LIQUID 20 LTR", "unit": "PAIL", "qty": 7.2, "amount": 3275549}, {"desc": "HAND GLOVES LATEX@100 PCS", "unit": "BOX", "qty": 54.0, "amount": 2677548}, {"desc": "TRASH BAG 100X120 @50LBR/PACK", "unit": "PACK", "qty": 18.0, "amount": 2159015}, {"desc": "DIVERSEY SUMA CRYSTAL 5 LTR", "unit": "JRG", "qty": 3.8, "amount": 1001775}, {"desc": "TRASH BAG 100 X 120 @10 LBR/PACK", "unit": "PACK", "qty": 6.5, "amount": 888773}, {"desc": "SOFT CARE H 400 5 LTR", "unit": "JAR", "qty": 1.2, "amount": 459600}, {"desc": "HAND GLOVES HITAM", "unit": "BOX", "qty": 4.0, "amount": 360000}, {"desc": "SPONGE CUCI PIRING", "unit": "EA", "qty": 50.0, "amount": 184918}, {"desc": "SUNLIGHT CAIR 5 LTR", "unit": "JRG", "qty": 2.0, "amount": 194557}, {"desc": "TASKI R5 PLUS 5 LTR", "unit": "PAIL", "qty": 0.4, "amount": 222000}]}, {"name": "Printing & Stationary", "coa": "544-679", "actual": 3822946, "budget": 10206303, "lm": 5112167, "ly": 5555035, "items": [{"desc": "KERTAS TELSTRUK 7.5 X 6.5 3 PLY", "unit": "ROLL", "qty": 50.0, "amount": 738156.48}, {"desc": "CETAK SERTIFIKAT TABLE MANNER", "unit": "LBR", "qty": 147.0, "amount": 735000.0}, {"desc": "PLACEMATE PUTIH ( 32.5 x 40 cm )", "unit": "LBR", "qty": 60.0, "amount": 570000.0}, {"desc": "KERTAS A4", "unit": "RIM", "qty": 6.7, "amount": 460513.15}, {"desc": "KERTAS CONCORDE TEBAL A4 @100 LBR", "unit": "PACK", "qty": 3.0, "amount": 294109.05}, {"desc": "PITA EPSON ERC 30/34/38", "unit": "EA", "qty": 5.0, "amount": 250128.23}, {"desc": "REMITTANCE OF FUND(100 PCS/PACK)", "unit": "LBR", "qty": 183.0, "amount": 157818.64}, {"desc": "TINTA EPSON 003 BLACK 70 ML", "unit": "BTL", "qty": 1.0, "amount": 131151.24}, {"desc": "GOOD TRANSFER / TRANSFER FORM", "unit": "PAD", "qty": 3.8, "amount": 65760.93}, {"desc": "STICKER ICE CREAM 80 X 60 CM", "unit": "EA", "qty": 1.0, "amount": 60000.0}], "lmItems": [{"desc": "KERTAS TELSTRUK 7.5 X 6.5 3 PLY", "unit": "ROLL", "qty": 65.0, "amount": 959603}, {"desc": "CETAK SERTIFIKAT TABLE MANNER", "unit": "LBR", "qty": 190.0, "amount": 950000}, {"desc": "PLACEMATE PUTIH ( 32.5 x 40 cm )", "unit": "LBR", "qty": 80.0, "amount": 760000}, {"desc": "KERTAS A4", "unit": "RIM", "qty": 9.0, "amount": 618600}, {"desc": "KERTAS CONCORDE TEBAL A4 @100 LBR", "unit": "PACK", "qty": 4.0, "amount": 392145}, {"desc": "PITA EPSON ERC 30/34/38", "unit": "EA", "qty": 7.0, "amount": 350180}, {"desc": "REMITTANCE OF FUND(100 PCS/PACK)", "unit": "LBR", "qty": 250.0, "amount": 215600}, {"desc": "TINTA EPSON 003 BLACK 70 ML", "unit": "BTL", "qty": 1.5, "amount": 196727}, {"desc": "GOOD TRANSFER / TRANSFER FORM", "unit": "PAD", "qty": 5.0, "amount": 86528}, {"desc": "STICKER ICE CREAM 80 X 60 CM", "unit": "EA", "qty": 2.0, "amount": 120000}]}, {"name": "Kitchen Supplies", "coa": "544-681", "actual": 13736512, "budget": 17010505, "lm": 18728477, "ly": 9760783, "items": [{"desc": "PLASTIK WRAPPING BESAR 48F", "unit": "ROLL", "qty": 12.0, "amount": 2315890.08}, {"desc": "PLASTIK OPP LOGO 12 CM X 13 CM", "unit": "LBR", "qty": 5001.0, "amount": 2100635.84}, {"desc": "IMPRABOARD PUTIH 3MM 2 X 1 MTR", "unit": "LBR", "qty": 9.0, "amount": 1943034.21}, {"desc": "DIVA CUP GOLD 9.5 CM (1000 PCS/PACK)", "unit": "PACK", "qty": 9.0, "amount": 1676250.0}, {"desc": "KERTAS ROTI", "unit": "LBR", "qty": 950.0, "amount": 1432649.41}, {"desc": "TOPI KOKI KERTAS 8\" (10PCS/PACK", "unit": "PACK", "qty": 10.0, "amount": 1140000.0}, {"desc": "PLASTIK WRAPING 45", "unit": "ROL", "qty": 2.0, "amount": 482898.7}, {"desc": "CUP ALUMINIUM FOIL 115/34+TUTUP @100 PCS", "unit": "PACK", "qty": 3.0, "amount": 345915.58}, {"desc": "CETAKAN PUDING NO. 801 (24 CM )", "unit": "EA", "qty": 20.0, "amount": 340000.0}, {"desc": "PLASTIK GULA 2 KG", "unit": "PACK", "qty": 10.15, "amount": 337416.3}], "lmItems": [{"desc": "PLASTIK WRAPPING BESAR 48F", "unit": "ROLL", "qty": 16.0, "amount": 3087853}, {"desc": "PLASTIK OPP LOGO 12 CM X 13 CM", "unit": "LBR", "qty": 6800.0, "amount": 2856295}, {"desc": "IMPRABOARD PUTIH 3MM 2 X 1 MTR", "unit": "LBR", "qty": 12.0, "amount": 2590712}, {"desc": "DIVA CUP GOLD 9.5 CM (1000 PCS/PACK)", "unit": "PACK", "qty": 12.0, "amount": 2235000}, {"desc": "KERTAS ROTI", "unit": "LBR", "qty": 1300.0, "amount": 1960468}, {"desc": "TOPI KOKI KERTAS 8\" (10PCS/PACK", "unit": "PACK", "qty": 14.0, "amount": 1596000}, {"desc": "PLASTIK WRAPING 45", "unit": "ROL", "qty": 3.0, "amount": 724348}, {"desc": "CUP ALUMINIUM FOIL 115/34+TUTUP @100 PCS", "unit": "PACK", "qty": 4.0, "amount": 461221}, {"desc": "CETAKAN PUDING NO. 801 (24 CM )", "unit": "EA", "qty": 25.0, "amount": 425000}, {"desc": "PLASTIK GULA 2 KG", "unit": "PACK", "qty": 14.0, "amount": 465402}]}, {"name": "Decoration & Florist", "coa": "544-682", "actual": 12498517, "budget": 2916087, "lm": 4941799, "ly": 3087529, "items": [{"desc": "STEROFOAM 5 CM", "unit": "LBR", "qty": 10.0, "amount": 2500000.0}, {"desc": "PLYWOOD 12 MM", "unit": "LBR", "qty": 5.0, "amount": 1300000.0}, {"desc": "LEM GABUS/STEROFOAM 0.5 LTR", "unit": "EA", "qty": 8.0, "amount": 960000.0}, {"desc": "STEROFOAM 3 CM", "unit": "LBR", "qty": 6.0, "amount": 900000.0}, {"desc": "STEROFOAM 2 CM", "unit": "LBR", "qty": 8.0, "amount": 800000.0}, {"desc": "CAT METALIQUA MQ06 750 CC", "unit": "CAN", "qty": 2.0, "amount": 790000.0}, {"desc": "STAPLER MAX TEMBAK TG-A", "unit": "EA", "qty": 1.0, "amount": 667000.0}, {"desc": "MINYAK GORENG CURAH 1.5 LTR", "unit": "BTL", "qty": 14.0, "amount": 559965.61}, {"desc": "ALBATROS MINIATUR NATAL 120 X 320 CM", "unit": "EA", "qty": 1.0, "amount": 480000.0}, {"desc": "CAT MOWILEX MERAH W-0388 (2.5 LTR)", "unit": "GLN", "qty": 1.0, "amount": 465000.0}], "lmItems": [{"desc": "STEROFOAM 5 CM", "unit": "LBR", "qty": 4.0, "amount": 1000000}, {"desc": "PLYWOOD 12 MM", "unit": "LBR", "qty": 2.0, "amount": 520000}, {"desc": "LEM GABUS/STEROFOAM 0.5 LTR", "unit": "EA", "qty": 3.0, "amount": 360000}, {"desc": "STEROFOAM 3 CM", "unit": "LBR", "qty": 3.0, "amount": 450000}, {"desc": "STEROFOAM 2 CM", "unit": "LBR", "qty": 4.0, "amount": 400000}, {"desc": "CAT METALIQUA MQ06 750 CC", "unit": "CAN", "qty": 1.0, "amount": 395000}, {"desc": "STAPLER MAX TEMBAK TG-A", "unit": "EA", "qty": 0.0, "amount": 0}, {"desc": "MINYAK GORENG CURAH 1.5 LTR", "unit": "BTL", "qty": 6.0, "amount": 239985}, {"desc": "ALBATROS MINIATUR NATAL 120 X 320 CM", "unit": "EA", "qty": 0.0, "amount": 0}, {"desc": "CAT MOWILEX MERAH W-0388 (2.5 LTR)", "unit": "GLN", "qty": 1.0, "amount": 465000}]}, {"name": "CompetitorSurvey", "coa": "544-683", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Spoilage", "coa": "544-685", "actual": 9626, "budget": 0, "lm": 0, "ly": 70198, "items": [{"desc": "BUAH ALPUKAT / AVOCADO", "unit": "KG", "qty": 0.15, "amount": 4945.79}, {"desc": "JERUK LOKAL MANIS", "unit": "KG", "qty": 0.26, "amount": 4679.99}], "lmItems": [{"desc": "BUAH ALPUKAT / AVOCADO", "unit": "KG", "qty": 0.0, "amount": 0}, {"desc": "JERUK LOKAL MANIS", "unit": "KG", "qty": 0.0, "amount": 0}]}, {"name": "Product Testing", "coa": "544-686", "actual": 0, "budget": 2897625, "lm": 0, "ly": 2240428, "items": [], "lmItems": []}, {"name": "Travelling Expenses", "coa": "544-687", "actual": 0, "budget": 0, "lm": 0, "ly": 5157099, "items": [], "lmItems": []}, {"name": "Music & Entertainment", "coa": "544-688", "actual": 60279350, "budget": 74800000, "lm": 64179000, "ly": 57805607, "items": [{"desc": "TWO B COUSTIC 26 OTKOBER - 23 NOVEMBER 2026 (9 HARI ) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 11100000.0}, {"desc": "BITING BAND 31 OKTOBER - 22 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 2.0, "amount": 9600000.0}, {"desc": "EVERGREEN 28 OKTOBER - 25 NOVEMBER 2026 (5 HARI) - ROFFTOP", "unit": "TRX", "qty": 1.0, "amount": 6300000.0}, {"desc": "NATURAL KJ 27 OKTOBER - 24 NOVEMBER 2026 (5 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6000000.0}, {"desc": "HOT LAVA 30 OKTOBER - 20 NOVEMBER 2026 (4 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 5600000.0}, {"desc": "PAYMENT ELECTONE IDAY 29 OKTOBER - 22 NOVEMBER 2026 (12 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4800000.0}, {"desc": "PAYMENT SOUND MAN (BAMBANG YUDI BRATA) 05 OKTOBER - 04 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 4550000.0}, {"desc": "PAYMENT ELECTONE YUDHI 26 OKTOBER - 25 NOVEMBER 2026 (10 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4000000.0}, {"desc": "PAYMENT ELECTONE JERRY KALALO 27 OKTOBER - 24 NOVEMBER  2026 (9 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 3600000.0}, {"desc": "PAYMENT FDJ 06 - 28 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 3200000.0}], "lmItems": [{"desc": "TWO B COUSTIC 26 OTKOBER - 23 NOVEMBER 2026 (9 HARI ) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 12000000}, {"desc": "BITING BAND 31 OKTOBER - 22 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 2.0, "amount": 10200000}, {"desc": "EVERGREEN 28 OKTOBER - 25 NOVEMBER 2026 (5 HARI) - ROFFTOP", "unit": "TRX", "qty": 1.0, "amount": 6800000}, {"desc": "NATURAL KJ 27 OKTOBER - 24 NOVEMBER 2026 (5 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6400000}, {"desc": "HOT LAVA 30 OKTOBER - 20 NOVEMBER 2026 (4 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6000000}, {"desc": "PAYMENT ELECTONE IDAY 29 OKTOBER - 22 NOVEMBER 2026 (12 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 5000000}, {"desc": "PAYMENT SOUND MAN (BAMBANG YUDI BRATA) 05 OKTOBER - 04 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 4550000}, {"desc": "PAYMENT ELECTONE YUDHI 26 OKTOBER - 25 NOVEMBER 2026 (10 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4200000}, {"desc": "PAYMENT ELECTONE JERRY KALALO 27 OKTOBER - 24 NOVEMBER  2026 (9 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 3800000}, {"desc": "PAYMENT FDJ 06 - 28 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 3500000}]}, {"name": "Telephone & Fax", "coa": "544-689", "actual": 851460, "budget": 851700, "lm": 837107, "ly": 822334, "items": [{"desc": "TELKOMSEL PERIODE - OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 543900.0}, {"desc": "FB LINE EDC November 2026", "unit": "TRX", "qty": 1.0, "amount": 255186.45}, {"desc": "CA-JV Adj. A/E Tlpn Oct 2026", "unit": "TRX", "qty": 2.0, "amount": 52373.24}], "lmItems": [{"desc": "TELKOMSEL PERIODE - OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 530000}, {"desc": "FB LINE EDC November 2026", "unit": "TRX", "qty": 1.0, "amount": 255186}, {"desc": "CA-JV Adj. A/E Tlpn Oct 2026", "unit": "TRX", "qty": 2.0, "amount": 51921}]}, {"name": "Kitchen Fuel", "coa": "544-691", "actual": 80116334, "budget": 145804329, "lm": 80029751, "ly": 86088700, "items": [{"desc": "CA-JV Cost of CNG Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 64012050.0}, {"desc": "REFILL LPG BRIGHT 12 KG", "unit": "TBG", "qty": 33.0, "amount": 8560648.41}, {"desc": "STERNO @100 CAN", "unit": "CAN", "qty": 585.0, "amount": 3212135.18}, {"desc": "REFILL LPG BRIGHT 5.5 KG", "unit": "TBG", "qty": 10.0, "amount": 1360000.0}, {"desc": "GAS HI COOK ROBINSON 220 GR @28 Can", "unit": "CAN", "qty": 49.0, "amount": 1298500.0}, {"desc": "ARANG KAYU", "unit": "ZAK", "qty": 14.0, "amount": 1190000.0}, {"desc": "REFILL LPG 12 KG", "unit": "TBG", "qty": 1.0, "amount": 259000.0}, {"desc": "SCORPIO JAYA ADI WISESA (KURANG RCV HARGA TABUNG GAS)", "unit": "TRX", "qty": 1.0, "amount": 224000.0}], "lmItems": [{"desc": "CA-JV Cost of CNG Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 63800000}, {"desc": "REFILL LPG BRIGHT 12 KG", "unit": "TBG", "qty": 34.0, "amount": 8820062}, {"desc": "STERNO @100 CAN", "unit": "CAN", "qty": 600.0, "amount": 3294498}, {"desc": "REFILL LPG BRIGHT 5.5 KG", "unit": "TBG", "qty": 10.0, "amount": 1360000}, {"desc": "GAS HI COOK ROBINSON 220 GR @28 Can", "unit": "CAN", "qty": 50.0, "amount": 1325000}, {"desc": "ARANG KAYU", "unit": "ZAK", "qty": 14.0, "amount": 1190000}, {"desc": "REFILL LPG 12 KG", "unit": "TBG", "qty": 1.0, "amount": 240191}, {"desc": "SCORPIO JAYA ADI WISESA (KURANG RCV HARGA TABUNG GAS)", "unit": "TRX", "qty": 0.0, "amount": 0}]}, {"name": "Laundry - Uniform", "coa": "544-692", "actual": 516145, "budget": 486014, "lm": 602534, "ly": 339900, "items": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 378934.79}, {"desc": "FB Laundry November 2026", "unit": "TRX", "qty": 1.0, "amount": 137210.0}], "lmItems": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 442354}, {"desc": "FB Laundry November 2026", "unit": "TRX", "qty": 1.0, "amount": 160180}]}, {"name": "Laundry - FB Laundry", "coa": "544-697", "actual": 5486560, "budget": 14580433, "lm": 6770858, "ly": 6920330, "items": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 4028034.53}, {"desc": "Linen November 2026", "unit": "TRX", "qty": 1.0, "amount": 1458524.99}], "lmItems": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 4970858}, {"desc": "Linen November 2026", "unit": "TRX", "qty": 1.0, "amount": 1800000}]}, {"name": "Banquet Expenses", "coa": "544-694", "actual": 750000, "budget": 1917699, "lm": 0, "ly": 24350000, "items": [{"desc": "RENTAL EXTENDER", "unit": "SET", "qty": 1.0, "amount": 750000.0}], "lmItems": [{"desc": "RENTAL EXTENDER", "unit": "SET", "qty": 0.0, "amount": 0}]}, {"name": "Transportation", "coa": "544-695", "actual": 4677329, "budget": 3622031, "lm": 824747, "ly": 2691719, "items": [{"desc": "CA-JV Split Cost BBM Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 2182329.32}, {"desc": "BBM TRAVEL EXPENSE TO IKN 02-03 NOV 2026", "unit": "TRX", "qty": 1.0, "amount": 1800000.0}, {"desc": "FUEL KT 8828 YL - 06/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 500000.0}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 02&03/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 130000.0}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 03/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 65000.0}], "lmItems": [{"desc": "CA-JV Split Cost BBM Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 524747}, {"desc": "BBM TRAVEL EXPENSE TO IKN 02-03 NOV 2026", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "FUEL KT 8828 YL - 06/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 300000}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 02&03/11 - FB", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 03/11 - FB", "unit": "TRX", "qty": 0.0, "amount": 0}]}, {"name": "Kitchen Utensil", "coa": "544-696", "actual": 0, "budget": 2173218, "lm": 1603000, "ly": 1634831, "items": [], "lmItems": []}, {"name": "Medical Check Up", "coa": "544-698", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Freelance / Casual", "coa": "544-700", "actual": 138592000, "budget": 87286914, "lm": 167252000, "ly": 96978500, "items": [{"desc": "CASUAL BULANA STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 20276000.0}, {"desc": "CASUAL BANQUET 04,17,18,19,20,21 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 11840000.0}, {"desc": "CASUAL BULANAN PASTRY NOVEMBER 2026 (AGNES,DAUS,ANIN,WYNE)", "unit": "TRX", "qty": 1.0, "amount": 10952000.0}, {"desc": "CASUAL BANQUET 01,02,03 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7992000.0}, {"desc": "CASUAL TAMBAHAN BULANAN STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7252000.0}, {"desc": "CASUAL BANQUET 06,07 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 6364000.0}, {"desc": "CASUAL BANQUET 24,25,26,27 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 5920000.0}, {"desc": "CASUAL BULANAN BANQUET NOVEMBER 2026 (KILA & SATAR)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0}, {"desc": "CASUAL BULANAN MAIN KITCHEN NOVEMBER 2026 (FIRZA & ADIT)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0}, {"desc": "CASUAL BULANAN NOVEMBER 2026 (EVRINE & MUTIARA)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0}], "lmItems": [{"desc": "CASUAL BULANA STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 24400000}, {"desc": "CASUAL BANQUET 04,17,18,19,20,21 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 14800000}, {"desc": "CASUAL BULANAN PASTRY NOVEMBER 2026 (AGNES,DAUS,ANIN,WYNE)", "unit": "TRX", "qty": 1.0, "amount": 12432000}, {"desc": "CASUAL BANQUET 01,02,03 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 9620000}, {"desc": "CASUAL TAMBAHAN BULANAN STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 8880000}, {"desc": "CASUAL BANQUET 06,07 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7400000}, {"desc": "CASUAL BANQUET 24,25,26,27 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7104000}, {"desc": "CASUAL BULANAN BANQUET NOVEMBER 2026 (KILA & SATAR)", "unit": "TRX", "qty": 1.0, "amount": 6512000}, {"desc": "CASUAL BULANAN MAIN KITCHEN NOVEMBER 2026 (FIRZA & ADIT)", "unit": "TRX", "qty": 1.0, "amount": 6512000}, {"desc": "CASUAL BULANAN NOVEMBER 2026 (EVRINE & MUTIARA)", "unit": "TRX", "qty": 1.0, "amount": 6512000}]}, {"name": "F&B Postage & Courier", "coa": "544-703", "actual": 3720000, "budget": 1849881, "lm": 2219419, "ly": 3119500, "items": [{"desc": "ONGKIR BARANG SAMUDRA MONTAZ", "unit": "TRX", "qty": 1.0, "amount": 3082500.0}, {"desc": "ONGKIR BARANG SAMUDRA MONTAZ (STIRRER)", "unit": "TRX", "qty": 1.0, "amount": 360000.0}, {"desc": "ONGKIR PERMEN INDO CANDY", "unit": "TRX", "qty": 1.0, "amount": 202500.0}, {"desc": "ONGKIR BARANG LC FOOD", "unit": "TRX", "qty": 1.0, "amount": 75000.0}], "lmItems": [{"desc": "ONGKIR BARANG SAMUDRA MONTAZ", "unit": "TRX", "qty": 1.0, "amount": 1824419}, {"desc": "ONGKIR BARANG SAMUDRA MONTAZ (STIRRER)", "unit": "TRX", "qty": 1.0, "amount": 220000}, {"desc": "ONGKIR PERMEN INDO CANDY", "unit": "TRX", "qty": 1.0, "amount": 125000}, {"desc": "ONGKIR BARANG LC FOOD", "unit": "TRX", "qty": 1.0, "amount": 50000}]}, {"name": "Internet Service", "coa": "544-704", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Entertaint Check", "coa": "544-706", "actual": 460884, "budget": 1106195, "lm": 2361250, "ly": 1062669, "items": [{"desc": "*46364 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 311684.4}, {"desc": "*46651 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 149200.0}], "lmItems": [{"desc": "*46364 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 1580000}, {"desc": "*46651 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 781250}]}, {"name": "Officer Check", "coa": "544-707", "actual": 230088, "budget": 500000, "lm": 195575, "ly": 356711, "items": [{"desc": "*10279 - RoofTop Terrace", "unit": "TRX", "qty": 1.0, "amount": 73487.6}, {"desc": "*26052 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 54000.0}, {"desc": "*26112 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 54000.0}, {"desc": "*26069 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0}, {"desc": "*26085 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0}, {"desc": "*26090 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0}], "lmItems": [{"desc": "*10279 - RoofTop Terrace", "unit": "TRX", "qty": 1.0, "amount": 65975}, {"desc": "*26052 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 48600}, {"desc": "*26112 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 32400}, {"desc": "*26069 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}, {"desc": "*26085 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}, {"desc": "*26090 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}]}, {"name": "Other Expenses Outside", "coa": "544-708", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Other Expenses", "coa": "544-999", "actual": 34954685, "budget": 7726645, "lm": 1755041, "ly": 9255250, "items": [{"desc": "PAYMENT SHARING REVENUE (HORNBILL) EVENT HALLOWEEN 30 OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 33817670.0}, {"desc": "BANNER 3 X 3 MTR", "unit": "LBR", "qty": 3.0, "amount": 540000.0}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (WEDDING NICHO, 14/11", "unit": "TRX", "qty": 1.0, "amount": 225000.0}, {"desc": "BANNER 1.3 X 3 MTR", "unit": "EA", "qty": 2.0, "amount": 156000.0}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (OSC PT MIL, 06/11) -", "unit": "TRX", "qty": 1.0, "amount": 75000.0}, {"desc": "BATERAI A2 @3PCS", "unit": "PACK", "qty": 3.0, "amount": 63000.0}, {"desc": "BATERAI A3 @3PCS", "unit": "PACK", "qty": 3.0, "amount": 62999.23}, {"desc": "TUTUP GALON PLASTIK (100 PCS/PACK)", "unit": "PCS", "qty": 100.0, "amount": 10500.0}, {"desc": "TALI RAFIA", "unit": "ROL", "qty": 0.2, "amount": 4515.76}], "lmItems": [{"desc": "PAYMENT SHARING REVENUE (HORNBILL) EVENT HALLOWEEN 30 OKTOBER 2026", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "BANNER 3 X 3 MTR", "unit": "LBR", "qty": 4.0, "amount": 720000}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (WEDDING NICHO, 14/11", "unit": "TRX", "qty": 1.0, "amount": 300000}, {"desc": "BANNER 1.3 X 3 MTR", "unit": "EA", "qty": 3.0, "amount": 234000}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (OSC PT MIL, 06/11) -", "unit": "TRX", "qty": 1.0, "amount": 150000}, {"desc": "BATERAI A2 @3PCS", "unit": "PACK", "qty": 5.0, "amount": 105000}, {"desc": "BATERAI A3 @3PCS", "unit": "PACK", "qty": 5.0, "amount": 104999}, {"desc": "TUTUP GALON PLASTIK (100 PCS/PACK)", "unit": "PCS", "qty": 200.0, "amount": 21000}, {"desc": "TALI RAFIA", "unit": "ROL", "qty": 1.0, "amount": 22579}]}];
-const PPTX_BASE_PARTS = {"_rels/.rels": "<?xml version='1.0' encoding='utf-8'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"ppt/presentation.xml\" /><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\" /><Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\" /></Relationships>", "docProps/core.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:dcmitype=\"http://purl.org/dc/dcmitype/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>F&amp;B Other Expenses Presentation</dc:title><dc:creator>Platinum Hotel Balikpapan</dc:creator></cp:coreProperties>", "docProps/app.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"><Application>Microsoft Office PowerPoint</Application><PresentationFormat>On-screen Show (16:9)</PresentationFormat></Properties>", "ppt/presProps.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<p:presentationPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:extLst><p:ext uri=\"{E76CE94A-603C-4142-B9EB-6D1370010A27}\"><p14:discardImageEditData xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"0\"/></p:ext><p:ext uri=\"{D31A062A-798A-4329-ABDD-BBA856620510}\"><p14:defaultImageDpi xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"0\"/></p:ext></p:extLst></p:presentationPr>", "ppt/viewProps.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<p:viewPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" lastView=\"sldThumbnailView\"><p:normalViewPr><p:restoredLeft sz=\"15620\"/><p:restoredTop sz=\"94660\"/></p:normalViewPr><p:slideViewPr><p:cSldViewPr snapToGrid=\"0\" snapToObjects=\"1\"><p:cViewPr varScale=\"1\"><p:scale><a:sx n=\"124\" d=\"100\"/><a:sy n=\"124\" d=\"100\"/></p:scale><p:origin x=\"-1512\" y=\"-112\"/></p:cViewPr><p:guideLst><p:guide orient=\"horz\" pos=\"2160\"/><p:guide pos=\"2880\"/></p:guideLst></p:cSldViewPr></p:slideViewPr><p:notesTextViewPr><p:cViewPr><p:scale><a:sx n=\"100\" d=\"100\"/><a:sy n=\"100\" d=\"100\"/></p:scale><p:origin x=\"0\" y=\"0\"/></p:cViewPr></p:notesTextViewPr><p:gridSpacing cx=\"76200\" cy=\"76200\"/></p:viewPr>", "ppt/theme/theme1.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\"><a:themeElements><a:clrScheme name=\"Office\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"1F497D\"/></a:dk2><a:lt2><a:srgbClr val=\"EEECE1\"/></a:lt2><a:accent1><a:srgbClr val=\"4F81BD\"/></a:accent1><a:accent2><a:srgbClr val=\"C0504D\"/></a:accent2><a:accent3><a:srgbClr val=\"9BBB59\"/></a:accent3><a:accent4><a:srgbClr val=\"8064A2\"/></a:accent4><a:accent5><a:srgbClr val=\"4BACC6\"/></a:accent5><a:accent6><a:srgbClr val=\"F79646\"/></a:accent6><a:hlink><a:srgbClr val=\"0000FF\"/></a:hlink><a:folHlink><a:srgbClr val=\"800080\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"\uff2d\uff33 \uff30\u30b4\u30b7\u30c3\u30af\"/><a:font script=\"Hang\" typeface=\"\ub9d1\uc740 \uace0\ub515\"/><a:font script=\"Hans\" typeface=\"\u5b8b\u4f53\"/><a:font script=\"Hant\" typeface=\"\u65b0\u7d30\u660e\u9ad4\"/><a:font script=\"Arab\" typeface=\"Times New Roman\"/><a:font script=\"Hebr\" typeface=\"Times New Roman\"/><a:font script=\"Thai\" typeface=\"Angsana New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"MoolBoran\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Times New Roman\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"\uff2d\uff33 \uff30\u30b4\u30b7\u30c3\u30af\"/><a:font script=\"Hang\" typeface=\"\ub9d1\uc740 \uace0\ub515\"/><a:font script=\"Hans\" typeface=\"\u5b8b\u4f53\"/><a:font script=\"Hant\" typeface=\"\u65b0\u7d30\u660e\u9ad4\"/><a:font script=\"Arab\" typeface=\"Arial\"/><a:font script=\"Hebr\" typeface=\"Arial\"/><a:font script=\"Thai\" typeface=\"Cordia New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"DaunPenh\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Arial\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Office\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"35000\"><a:schemeClr val=\"phClr\"><a:tint val=\"37000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"15000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"1\"/></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"100000\"/><a:shade val=\"100000\"/><a:satMod val=\"130000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:shade val=\"100000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"0\"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"><a:shade val=\"95000\"/><a:satMod val=\"105000\"/></a:schemeClr></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"38000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst><a:scene3d><a:camera prst=\"orthographicFront\"><a:rot lat=\"0\" lon=\"0\" rev=\"0\"/></a:camera><a:lightRig rig=\"threePt\" dir=\"t\"><a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/></a:lightRig></a:scene3d><a:sp3d><a:bevelT w=\"63500\" h=\"25400\"/></a:sp3d></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"40000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"40000\"><a:schemeClr val=\"phClr\"><a:tint val=\"45000\"/><a:shade val=\"99000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"20000\"/><a:satMod val=\"255000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/></a:path></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"80000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"30000\"/><a:satMod val=\"200000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/></a:path></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults><a:spDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"3\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"lt1\"/></a:fontRef></a:style></a:spDef><a:lnDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"tx1\"/></a:fontRef></a:style></a:lnDef></a:objectDefaults><a:extraClrSchemeLst/></a:theme>", "ppt/tableStyles.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<a:tblStyleLst xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" def=\"{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}\"/>", "ppt/slideMasters/slideMaster1.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:bg><p:bgRef idx=\"1001\"><a:schemeClr val=\"bg1\"/></p:bgRef></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"274638\"/><a:ext cx=\"8229600\" cy=\"1143000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"1600200\"/><a:ext cx=\"8229600\" cy=\"4525963\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"6356350\"/><a:ext cx=\"2133600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"l\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"3\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"3124200\" y=\"6356350\"/><a:ext cx=\"2895600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"ctr\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"4\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"6553200\" y=\"6356350\"/><a:ext cx=\"2133600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"r\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2209977519\"/></p:ext></p:extLst></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/><p:sldLayoutId id=\"2147483650\" r:id=\"rId2\"/><p:sldLayoutId id=\"2147483651\" r:id=\"rId3\"/><p:sldLayoutId id=\"2147483652\" r:id=\"rId4\"/><p:sldLayoutId id=\"2147483653\" r:id=\"rId5\"/><p:sldLayoutId id=\"2147483654\" r:id=\"rId6\"/><p:sldLayoutId id=\"2147483655\" r:id=\"rId7\"/><p:sldLayoutId id=\"2147483656\" r:id=\"rId8\"/><p:sldLayoutId id=\"2147483657\" r:id=\"rId9\"/><p:sldLayoutId id=\"2147483658\" r:id=\"rId10\"/><p:sldLayoutId id=\"2147483659\" r:id=\"rId11\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr algn=\"ctr\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"0\"/></a:spcBef><a:buNone/><a:defRPr sz=\"4400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mj-lt\"/><a:ea typeface=\"+mj-ea\"/><a:cs typeface=\"+mj-cs\"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr marL=\"342900\" indent=\"-342900\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u2022\"/><a:defRPr sz=\"3200\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"742950\" indent=\"-285750\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u2013\"/><a:defRPr sz=\"2800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"1143000\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u2022\"/><a:defRPr sz=\"2400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1600200\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u2013\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"2057400\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u00bb\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2514600\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u2022\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2971800\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u2022\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3429000\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u2022\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3886200\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"\u2022\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr><a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:otherStyle></p:txStyles></p:sldMaster>", "ppt/slideMasters/_rels/slideMaster1.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout1.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout2.xml\"/><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout3.xml\"/><Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout4.xml\"/><Relationship Id=\"rId5\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout5.xml\"/><Relationship Id=\"rId6\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout6.xml\"/><Relationship Id=\"rId7\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout7.xml\"/><Relationship Id=\"rId8\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout8.xml\"/><Relationship Id=\"rId9\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout9.xml\"/><Relationship Id=\"rId10\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout10.xml\"/><Relationship Id=\"rId11\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout11.xml\"/><Relationship Id=\"rId12\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"../theme/theme1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout11.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"vertTitleAndTx\" preserve=\"1\"><p:cSld name=\"Vertical Title and Text\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Vertical Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\" orient=\"vert\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"6629400\" y=\"274638\"/><a:ext cx=\"2057400\" cy=\"5851525\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr vert=\"eaVert\"/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Vertical Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" orient=\"vert\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"274638\"/><a:ext cx=\"6019800\" cy=\"5851525\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr vert=\"eaVert\"/><a:lstStyle/><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"3612223792\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout11.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout1.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"title\" preserve=\"1\"><p:cSld name=\"Title Slide\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ctrTitle\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"685800\" y=\"2130425\"/><a:ext cx=\"7772400\" cy=\"1470025\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Subtitle 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"subTitle\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"1371600\" y=\"3886200\"/><a:ext cx=\"6400800\" cy=\"1752600\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr marL=\"0\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" indent=\"0\" algn=\"ctr\"><a:buNone/><a:defRPr><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl9pPr></a:lstStyle><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master subtitle style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"3168075583\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout1.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout2.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"obj\" preserve=\"1\"><p:cSld name=\"Title and Content\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Content Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2614314258\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout2.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout3.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"secHead\" preserve=\"1\"><p:cSld name=\"Section Header\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"722313\" y=\"4406900\"/><a:ext cx=\"7772400\" cy=\"1362075\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor=\"t\"/><a:lstStyle><a:lvl1pPr algn=\"l\"><a:defRPr sz=\"4000\" b=\"1\" cap=\"all\"/></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"722313\" y=\"2906713\"/><a:ext cx=\"7772400\" cy=\"1500187\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor=\"b\"/><a:lstStyle><a:lvl1pPr marL=\"0\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1800\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1400\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1400\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1400\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1400\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1400\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1400\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"960648375\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout3.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout4.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"twoObj\" preserve=\"1\"><p:cSld name=\"Two Content\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Content Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph sz=\"half\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"1600200\"/><a:ext cx=\"4038600\" cy=\"4525963\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr sz=\"2800\"/></a:lvl1pPr><a:lvl2pPr><a:defRPr sz=\"2400\"/></a:lvl2pPr><a:lvl3pPr><a:defRPr sz=\"2000\"/></a:lvl3pPr><a:lvl4pPr><a:defRPr sz=\"1800\"/></a:lvl4pPr><a:lvl5pPr><a:defRPr sz=\"1800\"/></a:lvl5pPr><a:lvl6pPr><a:defRPr sz=\"1800\"/></a:lvl6pPr><a:lvl7pPr><a:defRPr sz=\"1800\"/></a:lvl7pPr><a:lvl8pPr><a:defRPr sz=\"1800\"/></a:lvl8pPr><a:lvl9pPr><a:defRPr sz=\"1800\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Content Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"4648200\" y=\"1600200\"/><a:ext cx=\"4038600\" cy=\"4525963\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr sz=\"2800\"/></a:lvl1pPr><a:lvl2pPr><a:defRPr sz=\"2400\"/></a:lvl2pPr><a:lvl3pPr><a:defRPr sz=\"2000\"/></a:lvl3pPr><a:lvl4pPr><a:defRPr sz=\"1800\"/></a:lvl4pPr><a:lvl5pPr><a:defRPr sz=\"1800\"/></a:lvl5pPr><a:lvl6pPr><a:defRPr sz=\"1800\"/></a:lvl6pPr><a:lvl7pPr><a:defRPr sz=\"1800\"/></a:lvl7pPr><a:lvl8pPr><a:defRPr sz=\"1800\"/></a:lvl8pPr><a:lvl9pPr><a:defRPr sz=\"1800\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Date Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Footer Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"7\" name=\"Slide Number Placeholder 6\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2782244947\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout4.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout5.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"twoTxTwoObj\" preserve=\"1\"><p:cSld name=\"Comparison\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr/></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"1535113\"/><a:ext cx=\"4040188\" cy=\"639762\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor=\"b\"/><a:lstStyle><a:lvl1pPr marL=\"0\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2400\" b=\"1\"/></a:lvl1pPr><a:lvl2pPr marL=\"457200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\" b=\"1\"/></a:lvl2pPr><a:lvl3pPr marL=\"914400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1800\" b=\"1\"/></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Content Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"2174875\"/><a:ext cx=\"4040188\" cy=\"3951288\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr sz=\"2400\"/></a:lvl1pPr><a:lvl2pPr><a:defRPr sz=\"2000\"/></a:lvl2pPr><a:lvl3pPr><a:defRPr sz=\"1800\"/></a:lvl3pPr><a:lvl4pPr><a:defRPr sz=\"1600\"/></a:lvl4pPr><a:lvl5pPr><a:defRPr sz=\"1600\"/></a:lvl5pPr><a:lvl6pPr><a:defRPr sz=\"1600\"/></a:lvl6pPr><a:lvl7pPr><a:defRPr sz=\"1600\"/></a:lvl7pPr><a:lvl8pPr><a:defRPr sz=\"1600\"/></a:lvl8pPr><a:lvl9pPr><a:defRPr sz=\"1600\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Text Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" sz=\"quarter\" idx=\"3\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"4645025\" y=\"1535113\"/><a:ext cx=\"4041775\" cy=\"639762\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor=\"b\"/><a:lstStyle><a:lvl1pPr marL=\"0\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2400\" b=\"1\"/></a:lvl1pPr><a:lvl2pPr marL=\"457200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\" b=\"1\"/></a:lvl2pPr><a:lvl3pPr marL=\"914400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1800\" b=\"1\"/></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1600\" b=\"1\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Content Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph sz=\"quarter\" idx=\"4\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"4645025\" y=\"2174875\"/><a:ext cx=\"4041775\" cy=\"3951288\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr sz=\"2400\"/></a:lvl1pPr><a:lvl2pPr><a:defRPr sz=\"2000\"/></a:lvl2pPr><a:lvl3pPr><a:defRPr sz=\"1800\"/></a:lvl3pPr><a:lvl4pPr><a:defRPr sz=\"1600\"/></a:lvl4pPr><a:lvl5pPr><a:defRPr sz=\"1600\"/></a:lvl5pPr><a:lvl6pPr><a:defRPr sz=\"1600\"/></a:lvl6pPr><a:lvl7pPr><a:defRPr sz=\"1600\"/></a:lvl7pPr><a:lvl8pPr><a:defRPr sz=\"1600\"/></a:lvl8pPr><a:lvl9pPr><a:defRPr sz=\"1600\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"7\" name=\"Date Placeholder 6\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"8\" name=\"Footer Placeholder 7\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"9\" name=\"Slide Number Placeholder 8\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"990158736\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout5.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout6.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"titleOnly\" preserve=\"1\"><p:cSld name=\"Title Only\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Date Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Footer Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Slide Number Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"727027711\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout6.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout7.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"blank\" preserve=\"1\"><p:cSld name=\"Blank\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Date Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Footer Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Slide Number Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"1212999818\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout7.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout8.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"objTx\" preserve=\"1\"><p:cSld name=\"Content with Caption\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"273050\"/><a:ext cx=\"3008313\" cy=\"1162050\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor=\"b\"/><a:lstStyle><a:lvl1pPr algn=\"l\"><a:defRPr sz=\"2000\" b=\"1\"/></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Content Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"3575050\" y=\"273050\"/><a:ext cx=\"5111750\" cy=\"5853113\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr sz=\"3200\"/></a:lvl1pPr><a:lvl2pPr><a:defRPr sz=\"2800\"/></a:lvl2pPr><a:lvl3pPr><a:defRPr sz=\"2400\"/></a:lvl3pPr><a:lvl4pPr><a:defRPr sz=\"2000\"/></a:lvl4pPr><a:lvl5pPr><a:defRPr sz=\"2000\"/></a:lvl5pPr><a:lvl6pPr><a:defRPr sz=\"2000\"/></a:lvl6pPr><a:lvl7pPr><a:defRPr sz=\"2000\"/></a:lvl7pPr><a:lvl8pPr><a:defRPr sz=\"2000\"/></a:lvl8pPr><a:lvl9pPr><a:defRPr sz=\"2000\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Text Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"1435100\"/><a:ext cx=\"3008313\" cy=\"4691063\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr marL=\"0\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1400\"/></a:lvl1pPr><a:lvl2pPr marL=\"457200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1200\"/></a:lvl2pPr><a:lvl3pPr marL=\"914400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1000\"/></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Date Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Footer Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"7\" name=\"Slide Number Placeholder 6\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"1840726560\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout8.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout9.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"picTx\" preserve=\"1\"><p:cSld name=\"Picture with Caption\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"1792288\" y=\"4800600\"/><a:ext cx=\"5486400\" cy=\"566738\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor=\"b\"/><a:lstStyle><a:lvl1pPr algn=\"l\"><a:defRPr sz=\"2000\" b=\"1\"/></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Picture Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"pic\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"1792288\" y=\"612775\"/><a:ext cx=\"5486400\" cy=\"4114800\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr marL=\"0\" indent=\"0\"><a:buNone/><a:defRPr sz=\"3200\"/></a:lvl1pPr><a:lvl2pPr marL=\"457200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2800\"/></a:lvl2pPr><a:lvl3pPr marL=\"914400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2400\"/></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\"/></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\"/></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\"/></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\"/></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\"/></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"2000\"/></a:lvl9pPr></a:lstStyle><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Text Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"1792288\" y=\"5367338\"/><a:ext cx=\"5486400\" cy=\"804862\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr marL=\"0\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1400\"/></a:lvl1pPr><a:lvl2pPr marL=\"457200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1200\"/></a:lvl2pPr><a:lvl3pPr marL=\"914400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"1000\"/></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" indent=\"0\"><a:buNone/><a:defRPr sz=\"900\"/></a:lvl9pPr></a:lstStyle><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Date Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Footer Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"7\" name=\"Slide Number Placeholder 6\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"3889236939\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout9.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>", "ppt/slideLayouts/slideLayout10.xml": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"vertTx\" preserve=\"1\"><p:cSld name=\"Title and Vertical Text\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Vertical Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" orient=\"vert\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr vert=\"eaVert\"/><a:lstStyle/><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>\u2039#\u203a</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2910927964\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>", "ppt/slideLayouts/_rels/slideLayout10.xml.rels": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>"};
 
 const DEFAULT_SB_URL = 'https://hupvhnvztvzqbdhuukpt.supabase.co';
 const DEFAULT_SB_KEY = 'sb_publishable_AvLLrrZ0-7F2_AXjC1LQhg_H_bolEmB';
 const DEFAULT_SB_TBL = 'phb_fb_expenses_reports';
 
-const STORAGE_KEY_DATA = 'phb_fb_expenses_data_v8';
-const STORAGE_KEY_SB   = 'phb_fb_expenses_sb_cfg_v2';
-const STORAGE_KEY_LANG = 'phb_fb_expenses_lang_v1';
+const STORAGE_KEY_ARCHIVE = 'phb_fb_expenses_archive_v9';
+const STORAGE_KEY_ACTIVE  = 'phb_fb_expenses_active_period_v9';
+const STORAGE_KEY_SB      = 'phb_fb_expenses_sb_cfg_v2';
+const STORAGE_KEY_LANG    = 'phb_fb_expenses_lang_v1';
+
+const MONTH_NAMES = {
+  id: { '01':'Januari','02':'Februari','03':'Maret','04':'April','05':'Mei','06':'Juni','07':'Juli','08':'Agustus','09':'September','10':'Oktober','11':'November','12':'Desember' },
+  en: { '01':'January','02':'February','03':'March','04':'April','05':'May','06':'June','07':'July','08':'August','09':'September','10':'October','11':'November','12':'December' }
+};
 
 const I18N = {
   id: {
@@ -802,22 +872,21 @@ const I18N = {
     tabAnalytics: '2. Dashboard Analitik',
     tabSummary: '3. Executive Summary',
     tabPpt: '4. Preview Slide PPT (.pptx)',
-    tabCloud: '5. Supabase Cloud',
+    tabCloud: '5. Arsip & Supabase Cloud',
     btnUploadMis: '📂 Upload MIS',
     btnUploadMtd: '📥 Outgoing MTD',
     btnUploadLm: '📥 Outgoing LM',
+    btnQuickSaveCloud: '☁️ Simpan Periode',
     btnDownloadExcel: '📊 Download Excel',
     btnDownloadPpt: '📽️ Download PPT (.pptx)',
-    btnSupabaseTab: '☁️ Supabase Cloud',
-    btnSampleData: '📋 Data Nov 2026',
-    clearBarLabel: '🧹 Kontrol Kolom:',
+    clearBarLabel: '🧹 Kontrol Kolom Periode Aktif:',
     showAll: 'Tampilkan Semua (25 Pos)',
     showActive: 'Hanya Pos Aktif',
     searchPlaceholder: 'Cari nama expense, COA, atau item...',
     syncActual: 'Outgoing MTD Timpa Kolom Actual MIS',
     printPdf: '🖨️ Print / PDF',
     panelBannerTitle: 'FOOD & BEVERAGE — OTHER EXPENSES REPORT & TOP-10 ITEM COMPARISON (1:1)',
-    panelBannerSub: 'Seluruh 25 pos MIS + Top-10 item Outgoing MTD vs Last Month terisi penuh & tersinkron ke Slide PPT & Supabase',
+    panelBannerSub: 'Setiap bulan & tahun tersimpan terpisah (tidak saling menimpa) dan otomatis disinkronkan ke Supabase Online',
     showingPos: 'Menampilkan {n} Pos',
     kpi1Label: 'TOTAL ACTUAL F&B OTHER EXPENSES',
     kpi1Sub: '{n} dari 25 pos memiliki transaksi aktif',
@@ -832,11 +901,11 @@ const I18N = {
     execSummaryTitle: 'EXECUTIVE SUMMARY — F&B OTHER EXPENSES ANALYSIS',
     pptDeckTitle: 'DECK PRESENTASI MANAJEMEN (16:9 WIDESCREEN — SIAP DOWNLOAD .PPTX)',
     pptDeckSub: 'Otomatis merangkum Cover, KPI & Executive Verdict, Tabel 25 Pos MIS, Top Over-Budget vs Efisiensi, serta Rincian Top-10 Item 1:1 per COA.',
-    sbCardTitle: '☁️ Penyimpanan Cloud Supabase Online (Multi-Perangkat)',
-    sbCardDesc: 'Simpan dan muat data F&B Other Expenses (25 pos MIS + Top-10 Outgoing MTD/LM 1:1) secara online melalui Supabase PostgreSQL agar dapat diakses dari PC, Android, maupun iOS.',
-    btnSbSave: '💾 Simpan ke Supabase (Online)',
-    btnSbLoad: '🔄 Muat dari Supabase (Online)',
-    btnSbSaveCfg: '⚙️ Simpan Konfigurasi'
+    sbCardTitle: '☁️ Arsip Periode & Penyimpanan Cloud Supabase Online',
+    sbCardDesc: 'Setiap bulan & tahun disimpan berdasarkan kunci unik (misalnya 2026-11 untuk November 2026, 2026-12 untuk Desember 2026). Saat Anda memilih Bulan & Tahun di header atas, sistem otomatis memuat data lokal maupun online dari Supabase tanpa menghilangkan bulan lainnya.',
+    btnSbSave: '💾 Simpan Periode Ini ke Supabase',
+    btnSbLoad: '🔄 Muat Ulang Periode Ini dari Supabase',
+    btnSbRefreshList: '📋 Segarkan Daftar Arsip Online'
   },
   en: {
     appTitle: 'F&B Other Expenses Report — Platinum Hotel & Convention Hall',
@@ -844,22 +913,21 @@ const I18N = {
     tabAnalytics: '2. Analytics Dashboard',
     tabSummary: '3. Executive Summary',
     tabPpt: '4. PPT Slide Preview (.pptx)',
-    tabCloud: '5. Supabase Cloud',
+    tabCloud: '5. Archive & Supabase Cloud',
     btnUploadMis: '📂 Upload MIS',
     btnUploadMtd: '📥 Outgoing MTD',
     btnUploadLm: '📥 Outgoing LM',
+    btnQuickSaveCloud: '☁️ Save Period',
     btnDownloadExcel: '📊 Download Excel',
     btnDownloadPpt: '📽️ Download PPT (.pptx)',
-    btnSupabaseTab: '☁️ Supabase Cloud',
-    btnSampleData: '📋 Nov 2026 Sample',
-    clearBarLabel: '🧹 Column Clear:',
+    clearBarLabel: '🧹 Active Period Column Clear:',
     showAll: 'Show All (25 Accounts)',
     showActive: 'Active Only',
     searchPlaceholder: 'Search expense name, COA, or item...',
     syncActual: 'Outgoing MTD Overwrites MIS Actual',
     printPdf: '🖨️ Print / PDF',
     panelBannerTitle: 'FOOD & BEVERAGE — OTHER EXPENSES REPORT & TOP-10 ITEM COMPARISON (1:1)',
-    panelBannerSub: 'All 25 MIS accounts + Top-10 Outgoing MTD vs Last Month items synced with PPT Slides & Supabase',
+    panelBannerSub: 'Each month & year is stored separately (never overwritten) and synced automatically to Supabase Online',
     showingPos: 'Showing {n} Accounts',
     kpi1Label: 'TOTAL ACTUAL F&B OTHER EXPENSES',
     kpi1Sub: '{n} of 25 accounts have active spend',
@@ -874,17 +942,28 @@ const I18N = {
     execSummaryTitle: 'EXECUTIVE SUMMARY — F&B OTHER EXPENSES ANALYSIS',
     pptDeckTitle: 'MANAGEMENT PRESENTATION DECK (16:9 WIDESCREEN — READY FOR .PPTX EXPORT)',
     pptDeckSub: 'Automatically compiles Cover, KPI & Executive Verdict, 25-Account MIS Table, Over-Budget vs Efficiency, and Top-10 1:1 Item Breakdown per COA.',
-    sbCardTitle: '☁️ Supabase Online Database Storage (Multi-Device)',
-    sbCardDesc: 'Save and load F&B Other Expenses data (25 MIS accounts + Top-10 Outgoing MTD/LM 1:1) online via Supabase PostgreSQL across PC, Android, and iOS.',
-    btnSbSave: '💾 Save to Supabase (Online)',
-    btnSbLoad: '🔄 Load from Supabase (Online)',
-    btnSbSaveCfg: '⚙️ Save Config'
+    sbCardTitle: '☁️ Period Archive & Supabase Online Storage',
+    sbCardDesc: 'Each month & year is stored by unique key (e.g., 2026-11 for November 2026, 2026-12 for December 2026). Selecting a Month & Year automatically loads local or Supabase cloud data without losing other months.',
+    btnSbSave: '💾 Save Current Period to Supabase',
+    btnSbLoad: '🔄 Reload Current Period from Supabase',
+    btnSbRefreshList: '📋 Refresh Online Archive List'
   }
 };
 
 let currentLang = 'id';
+// Archive map keyed by "YYYY-MM" so every month/year persists independently without overwriting others
+let archiveStore = {
+  '2026-11': {
+    rows: JSON.parse(JSON.stringify(SAMPLE_NOV2026)),
+    periodLabel: 'November 2026',
+    misLoaded: true,
+    mtdLoaded: true,
+    lmLoaded: true
+  }
+};
+
 let state = {
-  rows: JSON.parse(JSON.stringify(SAMPLE_NOV2026)),
+  rows: JSON.parse(JSON.stringify(archiveStore['2026-11'].rows)),
   filterMode: 'all',
   periodLabel: 'November 2026',
   misLoaded: true,
@@ -892,27 +971,136 @@ let state = {
   lmLoaded: true
 };
 
+function getPeriodLabelFromKey(key) {
+  const [yr, mo] = key.split('-');
+  const mName = (MONTH_NAMES[currentLang] || MONTH_NAMES.id)[mo] || mo;
+  return `${mName} ${yr}`;
+}
+
+function getActivePeriodKey() {
+  const m = document.getElementById('filterMonth') ? document.getElementById('filterMonth').value : '11';
+  const y = document.getElementById('filterYear') ? document.getElementById('filterYear').value : '2026';
+  return `${y}-${m}`;
+}
+
+// Restore archive & active period from localStorage on boot
 try {
   const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
   if (savedLang === 'id' || savedLang === 'en') currentLang = savedLang;
 
-  const saved = localStorage.getItem(STORAGE_KEY_DATA);
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    if (parsed && Array.isArray(parsed.rows) && parsed.rows.length === 25) {
-      state = parsed;
+  const savedArch = localStorage.getItem(STORAGE_KEY_ARCHIVE);
+  if (savedArch) {
+    const parsedArch = JSON.parse(savedArch);
+    if (parsedArch && typeof parsedArch === 'object') {
+      archiveStore = { ...archiveStore, ...parsedArch };
     }
   }
+
+  const lastActiveKey = localStorage.getItem(STORAGE_KEY_ACTIVE) || '2026-11';
+  const [initY, initM] = lastActiveKey.split('-');
+  if (document.getElementById('filterYear') && initY) document.getElementById('filterYear').value = initY;
+  if (document.getElementById('filterMonth') && initM) document.getElementById('filterMonth').value = initM;
+
+  if (archiveStore[lastActiveKey]) {
+    const rec = archiveStore[lastActiveKey];
+    state.rows = JSON.parse(JSON.stringify(rec.rows));
+    state.periodLabel = getPeriodLabelFromKey(lastActiveKey);
+    state.misLoaded = !!rec.misLoaded;
+    state.mtdLoaded = !!rec.mtdLoaded;
+    state.lmLoaded = !!rec.lmLoaded;
+  } else {
+    state.rows = JSON.parse(JSON.stringify(EMPTY_TEMPLATE));
+    state.periodLabel = getPeriodLabelFromKey(lastActiveKey);
+    state.misLoaded = false;
+    state.mtdLoaded = false;
+    state.lmLoaded = false;
+  }
+
   const sbCfg = localStorage.getItem(STORAGE_KEY_SB);
   if (sbCfg) {
     const cfg = JSON.parse(sbCfg);
-    setTimeout(() => {
-      if (document.getElementById('sbUrl')) document.getElementById('sbUrl').value = cfg.url || DEFAULT_SB_URL;
-      if (document.getElementById('sbKey')) document.getElementById('sbKey').value = cfg.key || DEFAULT_SB_KEY;
-      if (document.getElementById('sbTable')) document.getElementById('sbTable').value = cfg.table || DEFAULT_SB_TBL;
-    }, 30);
+    if (document.getElementById('sbUrl')) document.getElementById('sbUrl').value = cfg.url || DEFAULT_SB_URL;
+    if (document.getElementById('sbKey')) document.getElementById('sbKey').value = cfg.key || DEFAULT_SB_KEY;
+    if (document.getElementById('sbTable')) document.getElementById('sbTable').value = cfg.table || DEFAULT_SB_TBL;
   }
 } catch (e) {}
+
+function persistLocal() {
+  try {
+    const key = getActivePeriodKey();
+    state.periodLabel = getPeriodLabelFromKey(key);
+    archiveStore[key] = {
+      rows: JSON.parse(JSON.stringify(state.rows)),
+      periodLabel: state.periodLabel,
+      misLoaded: state.misLoaded,
+      mtdLoaded: state.mtdLoaded,
+      lmLoaded: state.lmLoaded,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_KEY_ARCHIVE, JSON.stringify(archiveStore));
+    localStorage.setItem(STORAGE_KEY_ACTIVE, key);
+    if (document.getElementById('sbPeriodKey')) document.getElementById('sbPeriodKey').value = key;
+    renderSavedPeriodsChips();
+  } catch (e) {}
+}
+
+// Switch Month / Year filter without losing previously saved periods
+async function onPeriodFilterChange() {
+  const newKey = getActivePeriodKey();
+  localStorage.setItem(STORAGE_KEY_ACTIVE, newKey);
+  if (document.getElementById('sbPeriodKey')) document.getElementById('sbPeriodKey').value = newKey;
+
+  if (archiveStore[newKey] && Array.isArray(archiveStore[newKey].rows) && archiveStore[newKey].rows.length === 25) {
+    const rec = archiveStore[newKey];
+    state.rows = JSON.parse(JSON.stringify(rec.rows));
+    state.periodLabel = getPeriodLabelFromKey(newKey);
+    state.misLoaded = !!rec.misLoaded;
+    state.mtdLoaded = !!rec.mtdLoaded;
+    state.lmLoaded = !!rec.lmLoaded;
+    renderAll();
+    showToast((currentLang === 'en' ? 'Loaded period: ' : 'Menampilkan periode: ') + state.periodLabel);
+    // Also silently check Supabase for any newer cloud version of this period
+    loadPeriodFromSupabase(newKey, false);
+  } else {
+    // Initialize clean 25-row slate for this new period, then automatically check Supabase Online
+    state.rows = JSON.parse(JSON.stringify(EMPTY_TEMPLATE));
+    state.periodLabel = getPeriodLabelFromKey(newKey);
+    state.misLoaded = false;
+    state.mtdLoaded = false;
+    state.lmLoaded = false;
+    renderAll();
+    const foundOnline = await loadPeriodFromSupabase(newKey, false);
+    if (!foundOnline) {
+      showToast((currentLang === 'en' ? 'New empty period ready: ' : 'Periode baru siap diisi: ') + state.periodLabel);
+    }
+  }
+}
+
+function selectSavedPeriod(key) {
+  const [yr, mo] = key.split('-');
+  if (yr && mo) {
+    document.getElementById('filterYear').value = yr;
+    document.getElementById('filterMonth').value = mo;
+    onPeriodFilterChange();
+  }
+}
+
+function renderSavedPeriodsChips(onlineList = []) {
+  const container = document.getElementById('savedPeriodsContainer');
+  if (!container) return;
+  const keysSet = new Set([...Object.keys(archiveStore), ...onlineList]);
+  const sortedKeys = Array.from(keysSet).sort().reverse();
+  const activeKey = getActivePeriodKey();
+
+  container.innerHTML = sortedKeys.map(k => {
+    const label = getPeriodLabelFromKey(k);
+    const isAct = k === activeKey;
+    const isCloud = onlineList.includes(k);
+    return `<span class="saved-period-chip" style="${isAct ? 'background:#0B4F8A;color:#FFFFFF;border-color:#073B6B;' : ''}" onclick="selectSavedPeriod('${k}')">
+      ${isAct ? '●' : '○'} ${escHtml(label)} (${k}) ${isCloud ? '☁️' : '💾'}
+    </span>`;
+  }).join('');
+}
 
 function applyLanguageUI() {
   const t = I18N[currentLang] || I18N.id;
@@ -929,10 +1117,9 @@ function applyLanguageUI() {
   document.getElementById('btnUploadMis').textContent = t.btnUploadMis;
   document.getElementById('btnUploadMtd').textContent = t.btnUploadMtd;
   document.getElementById('btnUploadLm').textContent = t.btnUploadLm;
+  document.getElementById('btnQuickSaveCloud').textContent = t.btnQuickSaveCloud;
   document.getElementById('btnDownloadExcel').textContent = t.btnDownloadExcel;
   document.getElementById('btnDownloadPpt').textContent = t.btnDownloadPpt;
-  document.getElementById('btnSupabaseTab').textContent = t.btnSupabaseTab;
-  document.getElementById('btnSampleData').textContent = t.btnSampleData;
 
   document.getElementById('clearBarLabel').textContent = t.clearBarLabel;
   document.getElementById('btnShowAll').textContent = t.showAll;
@@ -953,21 +1140,17 @@ function applyLanguageUI() {
   document.getElementById('sbCardDesc').textContent = t.sbCardDesc;
   document.getElementById('btnSbSave').textContent = t.btnSbSave;
   document.getElementById('btnSbLoad').textContent = t.btnSbLoad;
-  document.getElementById('btnSbSaveCfg').textContent = t.btnSbSaveCfg;
+  document.getElementById('btnSbRefreshList').textContent = t.btnSbRefreshList;
 }
 
 function setLanguage(lang) {
   currentLang = (lang === 'en') ? 'en' : 'id';
   try { localStorage.setItem(STORAGE_KEY_LANG, currentLang); } catch (e) {}
+  state.periodLabel = getPeriodLabelFromKey(getActivePeriodKey());
   applyLanguageUI();
   renderAll();
+  renderSavedPeriodsChips();
   showToast(currentLang === 'en' ? 'Language switched to English' : 'Bahasa diubah ke Indonesia');
-}
-
-function persistLocal() {
-  try {
-    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(state));
-  } catch (e) {}
 }
 
 function showToast(msg) {
@@ -1092,6 +1275,7 @@ function switchTab(tab) {
   if (tab === 'analytics') renderAnalytics();
   if (tab === 'summary')   renderExecutiveSummary();
   if (tab === 'ppt')       renderPptPreview();
+  if (tab === 'cloud')     { renderSavedPeriodsChips(); fetchAllSavedPeriodsFromSupabase(); }
 }
 
 function setFilterMode(mode) {
@@ -1105,13 +1289,14 @@ function editCellValue(idx, field) {
   const row = state.rows[idx];
   const labelMap = { actual: 'ACTUAL', budget: 'BUDGET', lm: 'LAST MONTH (LM)' };
   const label = labelMap[field] || field.toUpperCase();
-  const raw = prompt(`${label} (IDR) — ${row.name} (${row.coa}):`, Math.round(row[field] || 0));
+  const raw = prompt(`${label} (IDR) — ${row.name} (${row.coa}) [${state.periodLabel}]:`, Math.round(row[field] || 0));
   if (raw === null) return;
   const cleaned = Number(String(raw).replace(/[^0-9.-]/g, ''));
   if (!isNaN(cleaned)) {
     row[field] = cleaned;
     persistLocal();
     renderAll();
+    saveCurrentPeriodToSupabase(true);
     showToast(`${label} ${row.name}: Rp ${cleaned.toLocaleString('id-ID')}`);
   }
 }
@@ -1124,11 +1309,11 @@ function clearColumn(colType) {
     lm: 'LM',
     mtdItems: 'Remark Actual (MTD)',
     lmItems: 'Remark Last Month (1:1)',
-    all: 'ALL DATA'
+    all: `PERIODE ${state.periodLabel}`
   };
   const msg = currentLang === 'en'
-    ? `Clear ${names[colType]} to empty (0)?`
-    : `Hapus ${names[colType]} menjadi kosong (0)?`;
+    ? `Clear ${names[colType]} for ${state.periodLabel} to empty (0)?`
+    : `Hapus ${names[colType]} pada periode ${state.periodLabel} menjadi kosong (0)?`;
   if (!confirm(msg)) return;
 
   state.rows.forEach(r => {
@@ -1144,29 +1329,14 @@ function clearColumn(colType) {
   if (colType === 'mis' || colType === 'all') state.misLoaded = false;
   if (colType === 'mtdItems' || colType === 'all') state.mtdLoaded = false;
   if (colType === 'lmItems' || colType === 'all') state.lmLoaded = false;
-  if (colType === 'all') state.periodLabel = currentLang === 'en' ? 'Empty' : 'Belum Upload File';
 
   persistLocal();
   renderAll();
   showToast(`${names[colType]} cleared.`);
 }
 
-function loadSampleNov2026() {
-  state.rows = JSON.parse(JSON.stringify(SAMPLE_NOV2026));
-  state.periodLabel = 'November 2026';
-  state.misLoaded = true;
-  state.mtdLoaded = true;
-  state.lmLoaded = true;
-  persistLocal();
-  renderAll();
-  showToast(currentLang === 'en' ? 'Loaded November 2026 dataset.' : 'Data November 2026 berhasil dimuat.');
-}
-
 function updateHeaderStatus() {
-  const pBadge = document.getElementById('periodBadge');
   const sBadge = document.getElementById('syncBadge');
-  pBadge.textContent = (currentLang === 'en' ? 'Period: ' : 'Periode: ') + state.periodLabel;
-
   const parts = [];
   if (state.misLoaded) parts.push('MIS ✓');
   if (state.mtdLoaded) parts.push('MTD ✓');
@@ -1175,10 +1345,10 @@ function updateHeaderStatus() {
 
   if (parts.length > 1) {
     sBadge.className = 'pill sync';
-    sBadge.textContent = parts.join(' • ');
+    sBadge.textContent = `${state.periodLabel}: ` + parts.join(' • ');
   } else {
     sBadge.className = 'pill empty';
-    sBadge.textContent = currentLang === 'en' ? 'Empty (0) — Upload MIS / Outgoing' : 'Kosong (0) — Upload MIS / Outgoing';
+    sBadge.textContent = currentLang === 'en' ? `${state.periodLabel}: Empty (0)` : `${state.periodLabel}: Kosong (0)`;
   }
 }
 
@@ -1216,7 +1386,7 @@ function renderAll() {
   const overBudCount = state.rows.filter(r => r.actual > r.budget && r.budget > 0).length;
   document.getElementById('kpiCardsGrid').innerHTML = `
     <div class="kpi-card amber">
-      <div class="kpi-label">${t.kpi1Label}</div>
+      <div class="kpi-label">${t.kpi1Label} (${escHtml(state.periodLabel)})</div>
       <div class="kpi-value">Rp ${Math.round(totAct).toLocaleString('id-ID')}</div>
       <div class="kpi-sub">${t.kpi1Sub.replace('{n}', activeCount)}</div>
     </div>
@@ -1342,7 +1512,7 @@ function renderAll() {
       <td class="pct-cell ${totBudClass}">${fmtPct(varBud, totBud)}</td>
       <td class="num-cell ${totLmClass}">${fmtSignedIDR(varLm)}</td>
       <td class="pct-cell ${totLmClass}">${fmtPct(varLm, totLm)}</td>
-      <td colspan="2" style="text-align:center;font-size:11.5px;">Platinum Hotel &amp; Convention Hall Balikpapan — F&amp;B Other Expenses</td>
+      <td colspan="2" style="text-align:center;font-size:11.5px;">Platinum Hotel &amp; Convention Hall Balikpapan — ${escHtml(state.periodLabel)}</td>
     </tr>
   `;
   tbody.innerHTML = html;
@@ -1470,9 +1640,7 @@ function renderExecutiveSummary() {
   const underList = state.rows.filter(r => r.actual < r.budget && r.budget > 0)
     .sort((a, b) => (a.actual - a.budget) - (b.actual - b.budget));
 
-  const verdictStr = currentLang === 'en'
-    ? `Total F&B Other Expenses: <b>Rp ${Math.round(totAct).toLocaleString('id-ID')}</b> (${fmtPct(varBud, totBud)} vs Budget Rp ${Math.round(totBud).toLocaleString('id-ID')}; ${fmtPct(varLm, totLm)} vs Last Month Rp ${Math.round(totLm).toLocaleString('id-ID')}).`
-    : `Total F&B Other Expenses: <b>Rp ${Math.round(totAct).toLocaleString('id-ID')}</b> (${fmtPct(varBud, totBud)} vs Budget Rp ${Math.round(totBud).toLocaleString('id-ID')}; ${fmtPct(varLm, totLm)} vs Last Month Rp ${Math.round(totLm).toLocaleString('id-ID')}).`;
+  const verdictStr = `Total F&B Other Expenses (${escHtml(state.periodLabel)}): <b>Rp ${Math.round(totAct).toLocaleString('id-ID')}</b> (${fmtPct(varBud, totBud)} vs Budget Rp ${Math.round(totBud).toLocaleString('id-ID')}; ${fmtPct(varLm, totLm)} vs Last Month Rp ${Math.round(totLm).toLocaleString('id-ID')}).`;
 
   document.getElementById('execSummaryContent').innerHTML = `
     <div style="margin-bottom:12px;font-size:12.5px;color:#334155;">
@@ -1484,13 +1652,13 @@ function renderExecutiveSummary() {
       <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:8px;padding:12px;">
         <h4 style="margin:0 0 8px;color:#BE123C;">Over-Budget</h4>
         <ul style="margin:0;padding-left:18px;font-size:12.5px;">
-          ${overList.map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>+${Math.round(r.actual - r.budget).toLocaleString('id-ID')} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('')}
+          ${overList.length ? overList.map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>+${Math.round(r.actual - r.budget).toLocaleString('id-ID')} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('') : '<li>-</li>'}
         </ul>
       </div>
       <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:12px;">
         <h4 style="margin:0 0 8px;color:#047857;">Under-Budget / Savings</h4>
         <ul style="margin:0;padding-left:18px;font-size:12.5px;">
-          ${underList.slice(0, 6).map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>${fmtSignedIDR(r.actual - r.budget)} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('')}
+          ${underList.length ? underList.slice(0, 6).map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>${fmtSignedIDR(r.actual - r.budget)} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('') : '<li>-</li>'}
         </ul>
       </div>
     </div>
@@ -1893,7 +2061,7 @@ function exportPptxDeck() {
     );
 
     const pptxBlob = createZip(zipFiles, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
-    const filename = 'FB_Other_Expenses_Presentation_PHB_' + state.periodLabel.replace(/[^a-zA-Z0-9]+/g, '_') + '.pptx';
+    const filename = 'FB_Other_Expenses_Presentation_PHB_' + getActivePeriodKey() + '.pptx';
     triggerFileDownload(pptxBlob, filename);
     showToast('PPTX (' + slidesData.length + ' slides) ready!');
   } catch (err) {
@@ -1902,32 +2070,27 @@ function exportPptxDeck() {
 }
 
 // =========================================================================
-// SUPABASE ONLINE CLOUD SYNC FUNCTIONS
+// SUPABASE ONLINE CLOUD SYNC FUNCTIONS (PERSISTENT MULTI-MONTH ARCHIVE)
 // =========================================================================
-function saveSupabaseConfig() {
-  const cfg = {
-    url: (document.getElementById('sbUrl').value || DEFAULT_SB_URL).trim().replace(/\/$/, ''),
-    key: (document.getElementById('sbKey').value || DEFAULT_SB_KEY).trim(),
-    table: (document.getElementById('sbTable').value || DEFAULT_SB_TBL).trim()
+function getSupabaseCreds() {
+  return {
+    url: (document.getElementById('sbUrl') ? document.getElementById('sbUrl').value : DEFAULT_SB_URL).trim().replace(/\/$/, ''),
+    key: (document.getElementById('sbKey') ? document.getElementById('sbKey').value : DEFAULT_SB_KEY).trim(),
+    table: (document.getElementById('sbTable') ? document.getElementById('sbTable').value : DEFAULT_SB_TBL).trim()
   };
-  localStorage.setItem(STORAGE_KEY_SB, JSON.stringify(cfg));
-  document.getElementById('sbStatusBox').textContent = `Saved config: ${cfg.url} (${cfg.table})`;
-  showToast('Supabase config saved.');
 }
 
-async function saveToSupabase() {
-  const url = (document.getElementById('sbUrl').value || DEFAULT_SB_URL).trim().replace(/\/$/, '');
-  const key = (document.getElementById('sbKey').value || DEFAULT_SB_KEY).trim();
-  const table = (document.getElementById('sbTable').value || DEFAULT_SB_TBL).trim();
-  const periodKey = (document.getElementById('sbPeriodKey').value || '2026-11').trim();
-  saveSupabaseConfig();
+async function saveCurrentPeriodToSupabase(silent = false) {
+  const { url, key, table } = getSupabaseCreds();
+  const periodKey = getActivePeriodKey();
+  persistLocal();
 
-  const totAct = state.rows.reduce((s, r) => s + r.actual, 0);
-  const totBud = state.rows.reduce((s, r) => s + r.budget, 0);
-  const totLm  = state.rows.reduce((s, r) => s + r.lm, 0);
+  const totAct = state.rows.reduce((s, r) => s + (Number(r.actual) || 0), 0);
+  const totBud = state.rows.reduce((s, r) => s + (Number(r.budget) || 0), 0);
+  const totLm  = state.rows.reduce((s, r) => s + (Number(r.lm) || 0), 0);
 
   try {
-    const res = await fetch(`${url}/rest/v1/${table}`, {
+    const res = await fetch(`${url}/rest/v1/${table}?on_conflict=period_key`, {
       method: 'POST',
       headers: {
         'apikey': key,
@@ -1937,29 +2100,37 @@ async function saveToSupabase() {
       },
       body: JSON.stringify([{
         period_key: periodKey,
-        period_label: state.periodLabel,
+        period_label: getPeriodLabelFromKey(periodKey),
         total_actual: totAct,
         total_budget: totBud,
         total_lm: totLm,
-        report_payload: state,
+        report_payload: {
+          rows: state.rows,
+          periodLabel: getPeriodLabelFromKey(periodKey),
+          misLoaded: state.misLoaded,
+          mtdLoaded: state.mtdLoaded,
+          lmLoaded: state.lmLoaded
+        },
         updated_at: new Date().toISOString()
       }])
     });
     if (!res.ok) throw new Error(await res.text());
     document.getElementById('cloudStatusPill').textContent = `Supabase Synced (${periodKey})`;
-    document.getElementById('sbStatusBox').textContent = `Online synced "${periodKey}" at ${new Date().toLocaleTimeString('id-ID')}`;
-    showToast(`Saved "${periodKey}" to Supabase Online!`);
+    if (document.getElementById('sbStatusBox')) {
+      document.getElementById('sbStatusBox').textContent = `Tersimpan online: ${getPeriodLabelFromKey(periodKey)} (${periodKey}) • ${new Date().toLocaleTimeString('id-ID')}`;
+    }
+    if (!silent) showToast(`Data ${getPeriodLabelFromKey(periodKey)} tersimpan permanen di Supabase!`);
+    fetchAllSavedPeriodsFromSupabase();
   } catch (err) {
-    document.getElementById('sbStatusBox').textContent = 'Supabase error: ' + err.message;
-    showToast('Supabase save failed: ' + err.message);
+    if (document.getElementById('sbStatusBox')) {
+      document.getElementById('sbStatusBox').textContent = 'Supabase sync note: ' + err.message;
+    }
+    if (!silent) showToast('Gagal sync Supabase: ' + err.message);
   }
 }
 
-async function loadFromSupabase() {
-  const url = (document.getElementById('sbUrl').value || DEFAULT_SB_URL).trim().replace(/\/$/, '');
-  const key = (document.getElementById('sbKey').value || DEFAULT_SB_KEY).trim();
-  const table = (document.getElementById('sbTable').value || DEFAULT_SB_TBL).trim();
-  const periodKey = (document.getElementById('sbPeriodKey').value || '2026-11').trim();
+async function loadPeriodFromSupabase(periodKey, notifyIfMissing = true) {
+  const { url, key, table } = getSupabaseCreds();
   try {
     const res = await fetch(`${url}/rest/v1/${table}?period_key=eq.${encodeURIComponent(periodKey)}&select=*`, {
       headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
@@ -1967,19 +2138,43 @@ async function loadFromSupabase() {
     if (!res.ok) throw new Error(await res.text());
     const rows = await res.json();
     if (!rows.length) {
-      showToast(`No record found for "${periodKey}".`);
-      return;
+      if (notifyIfMissing) showToast(`Belum ada data online untuk periode ${getPeriodLabelFromKey(periodKey)}.`);
+      return false;
     }
-    state = rows[0].report_payload;
-    persistLocal();
-    renderAll();
-    document.getElementById('cloudStatusPill').textContent = `Loaded (${periodKey})`;
-    document.getElementById('sbStatusBox').textContent = `Loaded "${rows[0].period_label}" (${periodKey}) from Supabase Online.`;
-    showToast(`Loaded "${rows[0].period_label}" from Supabase!`);
+    const payload = rows[0].report_payload;
+    if (payload && Array.isArray(payload.rows) && payload.rows.length === 25) {
+      state.rows = payload.rows;
+      state.periodLabel = getPeriodLabelFromKey(periodKey);
+      state.misLoaded = !!payload.misLoaded;
+      state.mtdLoaded = !!payload.mtdLoaded;
+      state.lmLoaded = !!payload.lmLoaded;
+      persistLocal();
+      renderAll();
+      document.getElementById('cloudStatusPill').textContent = `Online Loaded (${periodKey})`;
+      if (document.getElementById('sbStatusBox')) {
+        document.getElementById('sbStatusBox').textContent = `Data online dimuat: ${state.periodLabel} (${periodKey})`;
+      }
+      if (notifyIfMissing) showToast(`Data ${state.periodLabel} berhasil dimuat dari Supabase!`);
+      return true;
+    }
+    return false;
   } catch (err) {
-    document.getElementById('sbStatusBox').textContent = 'Supabase load error: ' + err.message;
-    showToast('Supabase load failed: ' + err.message);
+    if (notifyIfMissing) showToast('Supabase load error: ' + err.message);
+    return false;
   }
+}
+
+async function fetchAllSavedPeriodsFromSupabase() {
+  const { url, key, table } = getSupabaseCreds();
+  try {
+    const res = await fetch(`${url}/rest/v1/${table}?select=period_key,period_label,updated_at`, {
+      headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
+    });
+    if (!res.ok) return;
+    const list = await res.json();
+    const onlineKeys = list.map(x => x.period_key);
+    renderSavedPeriodsChips(onlineKeys);
+  } catch (e) {}
 }
 
 // =========================================================================
@@ -2198,10 +2393,10 @@ async function handleMisUpload(e) {
     });
 
     state.misLoaded = true;
-    state.periodLabel = `${file.name.replace(/\.[^/.]+$/, '')} [${bestBlock.sheet}]`;
     persistLocal();
     renderAll();
-    showToast(`Imported ${matchedCount} MIS accounts from "${bestBlock.sheet}".`);
+    saveCurrentPeriodToSupabase(true);
+    showToast(`Imported ${matchedCount} MIS accounts for ${state.periodLabel} & synced online!`);
   } catch (err) {
     showToast('MIS upload error: ' + err.message);
   }
@@ -2276,12 +2471,13 @@ async function handleOutgoingUpload(e, targetType) {
       }
     });
 
-    if (targetType === 'mtd') { state.mtdLoaded = true; if (!state.misLoaded) state.periodLabel = file.name.replace(/\.[^/.]+$/, ''); }
+    if (targetType === 'mtd') { state.mtdLoaded = true; }
     else { state.lmLoaded = true; }
 
     persistLocal();
     renderAll();
-    showToast(`Loaded Top-10 ${targetType.toUpperCase()} items for ${updatedCoas} accounts.`);
+    saveCurrentPeriodToSupabase(true);
+    showToast(`Loaded Top-10 ${targetType.toUpperCase()} items for ${updatedCoas} accounts (${state.periodLabel})!`);
   } catch (err) {
     showToast('Outgoing upload error: ' + err.message);
   }
@@ -2378,7 +2574,7 @@ function createZip(files, mimeType) {
 function exportExcelWorkbook() {
   try {
     const s1 = [
-      ['PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN — F&B OTHER EXPENSES REPORT'],
+      ['PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN — F&B OTHER EXPENSES REPORT (' + state.periodLabel.toUpperCase() + ')'],
       ['OTHER EXPENSES', 'COA', 'ACTUAL', 'BUDGET', 'LM', 'VS BUDGET (IDR)', 'VS BUDGET (%)', 'VS LM (IDR)', 'VS LM (%)', 'REMARK ACTUAL (TOP 10)', 'REMARK LAST MONTH (1:1 ITEM)']
     ];
     let tAct = 0, tBud = 0, tLm = 0;
@@ -2415,7 +2611,7 @@ function exportExcelWorkbook() {
       { name: 'xl/worksheets/sheet2.xml', content: buildSheetXml(s2) }
     ]);
 
-    const filename = 'FB_Other_Expenses_Report_PHB_' + state.periodLabel.replace(/[^a-zA-Z0-9]+/g, '_') + '.xlsx';
+    const filename = 'FB_Other_Expenses_Report_PHB_' + getActivePeriodKey() + '.xlsx';
     triggerFileDownload(zipBlob, filename);
     showToast('Excel (.xlsx) ready!');
   } catch (err) {
@@ -2423,7 +2619,10 @@ function exportExcelWorkbook() {
   }
 }
 
+// Initial boot render + background Supabase archive sync
+persistLocal();
 renderAll();
+fetchAllSavedPeriodsFromSupabase();
 </script>
 </body>
 </html>
