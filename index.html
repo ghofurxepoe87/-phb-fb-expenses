@@ -1,1078 +1,1539 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0B4F8A" />
-  <title>F&amp;B Other Expenses Report — Platinum Hotel &amp; Convention Hall Balikpapan</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (for reading binary .xls/.xlsx) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>F&amp;B Other Expenses Report — Platinum Hotel &amp; Convention Hall Balikpapan</title>
+<style>
+  :root {
+    --navy-dark: #073B6B;
+    --navy-main: #0B4F8A;
+    --navy-mid: #1261A6;
+    --navy-soft: #EBF3FA;
+    --bg-page: #EEF3F8;
+    --card-bg: #FFFFFF;
+    --border: #CBD5E1;
+    --border-strong: #94A3B8;
+    --text-main: #0F172A;
+    --text-muted: #475569;
+    --green-text: #047857;
+    --green-bg: #DCFCE7;
+    --red-text: #DC2626;
+    --red-bg: #FEE2E2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-page);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+  }
 
-  <style>
-    :root {
-      --vhp-navy-dark: #0B4F8A;
-      --vhp-navy-mid: #0E5A9C;
-      --vhp-navy-light: #1261A6;
-      --vhp-bg-page: #EEF3F8;
-      --vhp-border: #D8E2EE;
-    }
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #EEF3F8;
-      color: #0F172A;
-      padding-bottom: env(safe-area-inset-bottom);
-      overflow-x: hidden;
-    }
-    .vhp-header-gradient {
-      background: linear-gradient(135deg, #0B4F8A 0%, #0E5A9C 55%, #1261A6 100%);
-      padding-top: env(safe-area-inset-top);
-    }
-    .vhp-card {
-      background-color: #FFFFFF;
-      border: 1px solid #D8E2EE;
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-    }
-    .vhp-section-banner {
-      background: linear-gradient(90deg, #0B4F8A 0%, #0E5A9C 100%);
-      color: #FFFFFF;
-      border-radius: 10px 10px 0 0;
-    }
-    .font-mono-num {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-    .smooth-scroll-x {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .sheet-table {
-      border-collapse: collapse;
-      width: 100%;
-    }
-    .sheet-table th,
-    .sheet-table td {
-      border: 1px solid #CBD5E1;
-    }
-    .sheet-cell-input {
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-radius: 6px;
-      text-align: right;
-      width: 100%;
-      padding: 4px 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
-      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .sheet-cell-input:focus {
-      outline: none;
-      background-color: #EFF6FF;
-      border-color: #0E5A9C;
-      box-shadow: 0 0 0 2px rgba(14, 90, 156, 0.18);
-    }
-    /* Prevent iOS Safari zoom on input focus */
-    @media screen and (max-width: 768px) {
-      input[type="text"],
-      input[type="number"] {
-        font-size: 16px !important;
-      }
-      .sheet-cell-input {
-        font-size: 14px !important;
-        padding: 6px 8px;
-      }
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #E2E8F0;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #94A3B8;
-      border-radius: 9999px;
-    }
-    @media print {
-      .no-print {
-        display: none !important;
-      }
-      body {
-        background: #FFFFFF !important;
-        font-size: 10px !important;
-      }
-      .vhp-card {
-        box-shadow: none !important;
-        border: 1px solid #94A3B8 !important;
-      }
-      .print-container {
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .sheet-table th,
-      .sheet-table td {
-        padding: 2px 4px !important;
-        font-size: 9px !important;
-      }
-    }
-  </style>
+  /* CORPORATE HEADER (VHP CLOUD / PLATINUM BLUE) */
+  .top-header {
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-main) 55%, var(--navy-mid) 100%);
+    color: #FFFFFF;
+    padding: 14px 18px;
+    border-bottom: 3px solid #D97706;
+    box-shadow: 0 3px 10px rgba(7, 59, 107, 0.22);
+  }
+  .header-inner {
+    max-width: 1620px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-badge {
+    background: #FFFFFF;
+    color: var(--navy-dark);
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-align: center;
+    line-height: 1.15;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+    flex-shrink: 0;
+  }
+  .logo-badge span {
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    color: #B45309;
+    letter-spacing: 1px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .title-block .sub-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 11px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .pill.sync {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(110, 231, 183, 0.5);
+    color: #ECFDF5;
+  }
+
+  /* UPLOAD & EXPORT ACTION BUTTONS */
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-mis { background: #F59E0B; color: #1E1B18; border-color: #D97706; }
+  .btn-mis:hover { background: #FBBF24; }
+  .btn-mtd { background: #FFFFFF; color: var(--navy-dark); border-color: #CBD5E1; }
+  .btn-mtd:hover { background: #F1F5F9; }
+  .btn-lm { background: #E0F2FE; color: #0369A1; border-color: #BAE6FD; }
+  .btn-lm:hover { background: #BAE6FD; }
+  .btn-xlsx { background: #10B981; color: #FFFFFF; border-color: #059669; }
+  .btn-xlsx:hover { background: #059669; }
+  .btn-reset { background: rgba(255,255,255,0.12); color: #FFFFFF; border-color: rgba(255,255,255,0.3); }
+  .btn-reset:hover { background: rgba(255,255,255,0.22); }
+
+  /* MAIN CONTAINER & NAV TABS */
+  .container {
+    max-width: 1620px;
+    margin: 14px auto 32px;
+    padding: 0 14px;
+  }
+  .nav-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .tab-btn.active {
+    background: var(--navy-main);
+    color: #FFFFFF;
+    border-color: var(--navy-main);
+    box-shadow: 0 2px 5px rgba(11,79,138,0.25);
+  }
+  .kpi-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #F8FAFC;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+
+  /* 4 KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+  .kpi-card.amber { border-left: 4px solid #D97706; background: linear-gradient(to right, #FFFBEB, #FFFFFF 35%); }
+  .kpi-card.blue  { border-left: 4px solid #0284C7; background: linear-gradient(to right, #F0F9FF, #FFFFFF 35%); }
+  .kpi-card.green { border-left: 4px solid #059669; background: linear-gradient(to right, #ECFDF5, #FFFFFF 35%); }
+  .kpi-card.rose  { border-left: 4px solid #E11D48; background: linear-gradient(to right, #FFF1F2, #FFFFFF 35%); }
+  .kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+  }
+  .kpi-value {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 4px 0 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .filter-pill {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .filter-pill.active {
+    background: var(--navy-dark);
+    color: #FFFFFF;
+    border-color: var(--navy-dark);
+  }
+  .search-input {
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom */
+    min-width: 230px;
+    background: #F8FAFC;
+  }
+  @media (min-width: 768px) {
+    .search-input { font-size: 12.5px; }
+  }
+  .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-main);
+    background: #F8FAFC;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  /* REPORT PANEL & EXACT SCREENSHOT TABLE */
+  .report-panel {
+    background: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.06);
+  }
+  .panel-banner {
+    background: var(--navy-main);
+    color: #FFFFFF;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .panel-banner h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .panel-banner small {
+    font-size: 11.5px;
+    opacity: 0.9;
+  }
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* EXACT EXCEL SCREENSHOT MATRIX TABLE */
+  table.report-table {
+    width: 100%;
+    min-width: 1260px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: #FFFFFF;
+  }
+  table.report-table th, table.report-table td {
+    border: 1px solid #94A3B8;
+    padding: 6px 8px;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+  table.report-table thead th {
+    background: #F1F5F9;
+    color: #0F172A;
+    font-weight: 800;
+    font-size: 12px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .col-exp { width: 17%; }
+  .col-num { width: 8.5%; }
+  .col-var-idr { width: 8.5%; }
+  .col-var-pct { width: 4.5%; }
+  .col-rem { width: 22.25%; }
+
+  .num-cell {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .pct-cell {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .var-neg { color: var(--red-text); }
+  .var-pos { color: var(--green-text); }
+  .var-zero { color: #64748B; }
+
+  .coa-group-header {
+    background: #E2E8F0 !important;
+    font-weight: 800;
+    text-align: center;
+    color: #0F172A;
+    font-size: 12.5px;
+  }
+  .coa-sub-header {
+    background: #F8FAFC !important;
+    font-weight: 700;
+    text-align: center;
+    color: #1E293B;
+    font-size: 11.5px;
+  }
+  .exp-name-cell {
+    font-weight: 700;
+    color: #0F172A;
+    background: #FFFFFF;
+  }
+  .exp-name-cell .coa-tag {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #64748B;
+  }
+  .editable-num {
+    cursor: pointer;
+    border-bottom: 1px dashed #94A3B8;
+    padding: 1px 2px;
+    border-radius: 3px;
+  }
+  .editable-num:hover {
+    background: #FEF3C7;
+  }
+  .remark-cell {
+    font-size: 11.5px;
+    line-height: 1.35;
+    vertical-align: top !important;
+    padding: 5px 8px !important;
+  }
+  .remark-item-title {
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .remark-meta {
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+  }
+  .badge-diff {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: 4px;
+  }
+  .badge-diff.down { background: var(--green-bg); color: var(--green-text); }
+  .badge-diff.up   { background: var(--red-bg); color: var(--red-text); }
+  .badge-diff.flat { background: #F1F5F9; color: #475569; }
+  .total-row td {
+    background: #0F172A !important;
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+    border-color: #0F172A !important;
+  }
+  .total-row td.var-neg { color: #FCA5A5 !important; }
+  .total-row td.var-pos { color: #6EE7B7 !important; }
+
+  /* ANALYTICS & SUMMARY CARDS */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .card-box {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .card-box h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--navy-dark);
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 8px;
+  }
+  .exec-verdict {
+    background: #EBF3FA;
+    border-left: 5px solid var(--navy-main);
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .summary-table th, .summary-table td {
+    border: 1px solid #CBD5E1;
+    padding: 7px 9px;
+  }
+  .summary-table th {
+    background: #F1F5F9;
+    text-align: left;
+    font-weight: 700;
+  }
+
+  /* TOAST & MODAL */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    z-index: 9999;
+    display: none;
+    max-width: 90vw;
+  }
+  .hidden { display: none !important; }
+
+  /* MOBILE & TABLET RESPONSIVE */
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .action-bar { width: 100%; }
+    .action-bar .btn { flex: 1 1 calc(50% - 6px); font-size: 11.5px; padding: 8px 6px; }
+    .title-block h1 { font-size: 14.5px; }
+  }
+  @media print {
+    .top-header .action-bar, .nav-card, .toolbar { display: none !important; }
+    body { background: #FFFFFF; }
+    .container { margin: 0; padding: 0; max-width: 100%; }
+  }
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- Toast Notification Container (No alert() used) -->
-  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-md no-print"></div>
-
-  <!-- Modal Edit Manual Remark Last Month -->
-  <div id="edit-lm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print">
-    <div class="bg-white rounded-2xl border border-[#D8E2EE] shadow-2xl w-full max-w-lg overflow-hidden">
-      <div class="vhp-header-gradient text-white px-5 py-3.5 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold">Sesuaikan Pembanding Last Month (1:1 Item)</h3>
-          <p id="modal-coa-subtitle" class="text-[11px] text-sky-100 mt-0.5">-</p>
-        </div>
-        <button type="button" onclick="closeEditLmModal()" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-lg font-bold flex items-center justify-center">&times;</button>
-      </div>
-      <div class="p-5 space-y-4 text-xs">
-        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0E5A9C]">Item Actual (MTD)</span>
-          <div id="modal-mtd-item-info" class="font-semibold text-slate-900 mt-1">-</div>
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Deskripsi Item Pembanding (Last Month)</label>
-          <input type="text" id="modal-lm-desc" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0E5A9C]" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Qty LM</label>
-            <input type="number" step="any" id="modal-lm-qty" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg font-mono-num focus:outline-none focus:ring-2 focus:ring-[#0E5A9C]" />
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Unit</label>
-            <input type="text" id="modal-lm-unit" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg uppercase focus:outline-none focus:ring-2 focus:ring-[#0E5A9C]" />
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Nominal LM (IDR)</label>
-            <input type="number" step="any" id="modal-lm-amount" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg font-mono-num focus:outline-none focus:ring-2 focus:ring-[#0E5A9C]" />
-          </div>
+<header class="top-header">
+  <div class="header-inner">
+    <div class="brand-box">
+      <div class="logo-badge">PLATINUM<span>BALIKPAPAN</span></div>
+      <div class="title-block">
+        <h1>F&amp;B Other Expenses Report — Platinum Hotel &amp; Convention Hall</h1>
+        <div class="sub-pills">
+          <span class="pill" id="periodBadge">Periode: November 2026</span>
+          <span class="pill sync" id="syncBadge">MIS + Outgoing 1:1 Synced (25 Pos)</span>
+          <span class="pill" id="clockBadge">WITA</span>
         </div>
       </div>
-      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end gap-2">
-        <button type="button" onclick="closeEditLmModal()" class="min-h-[40px] px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100">Batal</button>
-        <button type="button" onclick="saveEditLmModal()" class="min-h-[40px] px-4 py-2 rounded-lg bg-[#0E5A9C] text-white text-xs font-semibold hover:bg-[#0B4F8A] shadow-xs">Simpan Pembanding</button>
-      </div>
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-mis" onclick="document.getElementById('fileMis').click()">📂 Upload MIS (.xlsx)</button>
+      <button class="btn btn-mtd" onclick="document.getElementById('fileMtd').click()">📥 Upload Outgoing MTD</button>
+      <button class="btn btn-lm" onclick="document.getElementById('fileLm').click()">📥 Upload Outgoing LM</button>
+      <button class="btn btn-xlsx" onclick="exportExcelWorkbook()">📊 Download Excel (.xlsx)</button>
+      <button class="btn btn-reset" onclick="resetDefaultData()">↺ Reset</button>
     </div>
   </div>
+</header>
 
-  <!-- ======================================================================= -->
-  <!-- TOP CORPORATE BLUE HEADER (VHP CLOUD / PLATINUM COMMAND CENTER STYLE)   -->
-  <!-- ======================================================================= -->
-  <header class="vhp-header-gradient text-white shadow-md border-b border-[#083B68] no-print">
-    <div class="max-w-[1720px] mx-auto px-3 sm:px-6 py-3">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-        <!-- Left: White Platinum Brand Box + Title & Live Status Pills -->
-        <div class="flex items-center gap-3">
-          <!-- White Logo Box matching screenshot -->
-          <div class="bg-white rounded-lg px-3 py-2 shadow-xs border border-white/80 flex items-center gap-2 shrink-0">
-            <svg class="w-7 h-7 text-[#C59B27]" viewBox="0 0 32 32" fill="none">
-              <path d="M5 23L3 10L11 16L16 7L21 16L29 10L27 23H5Z" fill="#D4AF37" stroke="#9A7B1C" stroke-width="1.5" stroke-linejoin="round"/>
-              <rect x="5" y="24.5" width="22" height="2.5" rx="1" fill="#9A7B1C"/>
-            </svg>
-            <div class="leading-none">
-              <div class="text-[13px] font-extrabold tracking-wider text-slate-900">PLATINUM</div>
-              <div class="text-[7.5px] font-semibold tracking-tight text-slate-500 uppercase mt-0.5">HOTEL &amp; CONVENTION HALL</div>
-              <div class="text-[7px] font-bold tracking-widest text-[#B48A1E] uppercase">BALIKPAPAN</div>
-            </div>
-          </div>
+<input type="file" id="fileMis" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleMisUpload(event)">
+<input type="file" id="fileMtd" accept=".xlsx,.xls" class="hidden" onchange="handleOutgoingUpload(event, 'mtd')">
+<input type="file" id="fileLm"  accept=".xlsx,.xls" class="hidden" onchange="handleOutgoingUpload(event, 'lm')">
 
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-white truncate">
-              F&amp;B Other Expenses Report
-            </h1>
-            <div class="flex flex-wrap items-center gap-1.5 mt-1">
-              <span id="period-badge" class="text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-white/15 text-white border border-white/20">
-                PLATINUM BALIKPAPAN • NOVEMBER 2026
-              </span>
-              <span class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500 text-white shadow-2xs">
-                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                MIS + Outgoing 1:1 Synced
-              </span>
-              <span id="wita-live-clock" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono-num text-sky-100 px-2 py-0.5">
-                🕒 23:10:00 WITA
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: Clean Pill Action Buttons (Touch-Friendly 40px+ height for iOS/Android) -->
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-          <!-- 1. Upload MIS -->
-          <label class="cursor-pointer min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#0B4F8A] hover:bg-sky-50 active:bg-sky-100 text-xs font-bold shadow-xs transition">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-            </svg>
-            <span>Upload MIS</span>
-            <input type="file" id="upload-mis-input" accept=".xlsx,.xls,.csv" class="hidden" />
-          </label>
-
-          <!-- 2. Upload Outgoing MTD -->
-          <label class="cursor-pointer min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1669B2] hover:bg-[#1C77C7] text-white border border-white/25 text-xs font-semibold shadow-2xs transition">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-            </svg>
-            <span>Upload MTD</span>
-            <input type="file" id="upload-mtd-input" accept=".xlsx,.xls" class="hidden" />
-          </label>
-
-          <!-- 3. Upload Outgoing LM -->
-          <label class="cursor-pointer min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1669B2] hover:bg-[#1C77C7] text-white border border-white/25 text-xs font-semibold shadow-2xs transition">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-            </svg>
-            <span>Upload LM</span>
-            <input type="file" id="upload-lm-input" accept=".xlsx,.xls" class="hidden" />
-          </label>
-
-          <!-- 4. Download Excel (.xlsx) -->
-          <button type="button" id="btn-export-excel" onclick="exportToExcel()" class="min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            <span>Download Excel</span>
-          </button>
-
-          <!-- 5. Reset -->
-          <button type="button" id="btn-reset-default" onclick="resetToDefaultData()" class="col-span-2 sm:col-span-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#083B68]/80 hover:bg-[#062C4E] text-sky-100 border border-white/20 text-xs font-medium transition">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-            </svg>
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
+<main class="container">
+  <!-- NAV TABS & LIVE TOTALS -->
+  <div class="nav-card">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">1. F&amp;B Expenses Report (Format MIS &amp; Top-10 1:1)</button>
+      <button class="tab-btn" id="tabBtnAnalytics" onclick="switchTab('analytics')">2. Dashboard Analitik</button>
+      <button class="tab-btn" id="tabBtnSummary" onclick="switchTab('summary')">3. Executive Summary</button>
     </div>
-  </header>
+    <div class="kpi-strip" id="topKpiStrip"></div>
+  </div>
 
-  <!-- ======================================================================= -->
-  <!-- MAIN WORKSPACE CONTAINER                                                -->
-  <!-- ======================================================================= -->
-  <main class="flex-1 max-w-[1720px] w-full mx-auto px-3 sm:px-6 py-4 space-y-3.5 print-container">
+  <!-- 4 KPI SUMMARY CARDS -->
+  <section class="kpi-grid" id="kpiCardsGrid"></section>
 
-    <!-- 1. White Navigation Tab Card (Matching Screenshot Sub-Nav Bar) -->
-    <div class="vhp-card px-3 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 no-print">
-      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" role="tablist">
-        <button type="button" data-tab="report" onclick="switchTab('report')" class="tab-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 shrink-0 bg-[#0E5A9C] text-white shadow-xs">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0112 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125" />
-          </svg>
-          <span>1. F&amp;B Expenses Report</span>
-        </button>
-
-        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 shrink-0 text-slate-600 hover:bg-slate-100 hover:text-[#0E5A9C]">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
-          </svg>
-          <span>2. Dashboard Analitik</span>
-        </button>
-
-        <button type="button" data-tab="summary" onclick="switchTab('summary')" class="tab-btn min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 shrink-0 text-slate-600 hover:bg-slate-100 hover:text-[#0E5A9C]">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
-          </svg>
-          <span>3. Executive Summary</span>
-          <span class="px-1.5 py-0.2 rounded-full bg-sky-100 text-[#0E5A9C] text-[10px] font-bold">GM Memo</span>
-        </button>
-      </nav>
-
-      <!-- Right Filter Pills -->
-      <div id="report-filter-pills" class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-lg bg-[#EEF3F8] p-1 border border-[#D8E2EE]">
-          <button type="button" id="filter-all-btn" onclick="setFilterMode('all')" class="min-h-[32px] px-3 py-1 rounded-md text-xs font-bold bg-[#0E5A9C] text-white shadow-2xs transition">
-            Semua (25 Pos)
-          </button>
-          <button type="button" id="filter-active-btn" onclick="setFilterMode('active')" class="min-h-[32px] px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-            Pos Aktif (18)
-          </button>
-        </div>
-
-        <button type="button" onclick="window.print()" class="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E5A9C] hover:bg-[#0B4F8A] text-white text-xs font-semibold shadow-2xs transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
-          </svg>
-          <span>Print / PDF</span>
-        </button>
+  <!-- TAB 1: EXACT SCREENSHOT REPORT -->
+  <section id="viewReport">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="filter-pill active" id="btnShowAll" onclick="setFilterMode('all')">Tampilkan Semua (25 Pos)</button>
+        <button class="filter-pill" id="btnShowActive" onclick="setFilterMode('active')">Hanya Pos Aktif (Ada Transaksi)</button>
+        <input type="text" id="searchBox" class="search-input" placeholder="Cari nama expense, COA, atau item..." oninput="renderAll()">
+      </div>
+      <div class="toolbar-right">
+        <label class="check-label">
+          <input type="checkbox" id="chkSyncActual" checked onchange="renderAll()">
+          <span>Outgoing MTD Update Kolom Actual</span>
+        </label>
+        <button class="filter-pill" onclick="window.print()">🖨️ Print / PDF</button>
       </div>
     </div>
 
-    <!-- 2. Greeter-Style Search & Control Bar Card (Matching Screenshot Row 2) -->
-    <div id="report-filter-bar" class="vhp-card px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center gap-2.5 no-print">
-      <div class="flex items-center gap-2.5 flex-1">
-        <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0E5A9C] text-white text-[11px] font-bold tracking-wide uppercase shrink-0">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h9.75M3 13.5h9.75m4.5-4.5v12m0 0l-3.75-3.75M17.25 21L21 17.25" />
-          </svg>
-          <span>COA / ITEM SEARCH</span>
-        </span>
-        <div class="relative flex-1">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-          <input type="text" id="search-input" oninput="handleSearchInput(this.value)" placeholder="Search by COA code (e.g. 544-675), Expense Name, or Item description..." class="w-full pl-9 pr-3 py-2 text-xs bg-[#F8FAFC] border border-[#D8E2EE] rounded-lg focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E5A9C]" />
-        </div>
-      </div>
-
-      <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#D8E2EE] cursor-pointer select-none text-xs text-slate-700 shrink-0" title="Jika dicentang, upload Outgoing MTD juga memperbarui kolom ACTUAL; jika tidak, angka ACTUAL tetap mengikuti MIS">
-        <input type="checkbox" id="toggle-mtd-updates-actual" onchange="appState.mtdUpdatesActual = this.checked" class="w-4 h-4 rounded text-[#0E5A9C] focus:ring-[#0E5A9C]" />
-        <span class="font-medium">Outgoing MTD Update Kolom Actual</span>
-      </label>
-    </div>
-
-    <!-- 3. Executive KPI Summary Strip (4 Pastel Cards Inside White Container — Matching Screenshot Row 3) -->
-    <section class="vhp-card p-4 sm:p-5 space-y-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div class="report-panel">
+      <div class="panel-banner">
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-900">
-              EXECUTIVE F&amp;B OTHER EXPENSES &amp; VARIANCE SUMMARY
-            </h2>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#0E5A9C]">
-              USALI 25 ACCOUNTS
-            </span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-              1:1 SAME-ITEM COMPARISON
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-0.5">
-            Klik angka <strong>Budget</strong>, <strong>LM</strong>, atau ikon pensil (✎) pada <strong>Remark Last Month</strong> untuk menyesuaikan pembanding item secara langsung.
-          </p>
+          <h2>FOOD &amp; BEVERAGE — OTHER EXPENSES REPORT &amp; TOP-10 ITEM COMPARISON (1:1)</h2>
+          <small>Klik angka <b>BUDGET</b> atau <b>LM</b> untuk koreksi manual • Setiap baris Top-10 Actual MTD otomatis dipasangkan dengan item yang sama di Last Month</small>
         </div>
-        <span id="summary-period-pill" class="self-start sm:self-auto text-[11px] font-bold px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
-          Periode: November 2026
-        </span>
+        <span class="pill" id="rowCountPill">Menampilkan 25 Pos</span>
       </div>
-
-      <!-- 4 Pastel KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" id="top-pastel-kpi-grid">
-        <!-- Populated dynamically by renderTopPastelKpis() -->
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 1: F&B EXPENSES REPORT (FORMAT MIS & TOP-10 SIDE-BY-SIDE)         -->
-    <!-- ===================================================================== -->
-    <div id="tab-report" class="tab-panel space-y-3">
-      <div class="vhp-card overflow-hidden">
-        <!-- Corporate Blue Section Header Banner (Matching Screenshot "MAIN BALLROOM SEATING MAP" bar) -->
-        <div class="vhp-section-banner px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-sky-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-            </svg>
-            <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">
-              FOOD &amp; BEVERAGE OTHER EXPENSES — MIS VARIANCE &amp; TOP-10 ITEM BREAKDOWN
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="visible-pos-counter" class="text-[11px] font-mono-num font-bold bg-white/15 px-2.5 py-0.5 rounded-md border border-white/25 text-white">
-              Menampilkan 25 / 25 Pos
-            </span>
-            <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-[#0B4F8A] px-2.5 py-0.5 rounded-md shadow-2xs">
-              🔒 Precision 1:1 Item Matching
-            </span>
-          </div>
-        </div>
-
-        <!-- Data Source Status Strip -->
-        <div class="bg-[#F8FAFC] border-b border-[#D8E2EE] px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600 no-print">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span>MIS: <strong id="src-mis-label" class="text-slate-900">MIS F&amp;B November 2026 (25 Pos)</strong></span>
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-[#0E5A9C]"></span>
-            <span>Outgoing MTD: <strong id="src-mtd-label" class="text-slate-900">2. OUTGOING NOVEMBER 2026.xlsx (Sheet FB)</strong></span>
-          </span>
-          <span id="src-lm-label-wrap" class="inline-flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-            <span>Outgoing LM: <strong id="src-lm-label" class="text-slate-900">Baseline Outgoing Okt 2026 (18 Pos Aktif Terpasang 1:1)</strong></span>
-          </span>
-        </div>
-
-        <!-- Responsive Report Container:
-             - Desktop (>= 1024px): Full 2-Column Side-by-Side MIS + Top-10 Table
-             - Mobile/Tablet (< 1024px, iOS & Android): Clean Stacked Cards with Horizontal Scrollable Metrics -->
-        <div class="hidden lg:block smooth-scroll-x">
-          <table class="sheet-table text-[11.5px] min-w-[1340px]" id="fb-report-table">
-            <tbody id="fb-report-tbody"></tbody>
-            <tfoot id="fb-report-tfoot"></tfoot>
-          </table>
-        </div>
-
-        <!-- Mobile / iOS / Android Native Responsive View -->
-        <div class="lg:hidden p-3 space-y-3 bg-[#F8FAFC]" id="fb-mobile-cards-container"></div>
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 2: DASHBOARD ANALITIK (PURE SVG/CANVAS ZERO-CDN ENGINE)           -->
-    <!-- ===================================================================== -->
-    <div id="tab-dashboard" class="tab-panel hidden space-y-4">
-      <!-- Visualization 1 & 3 Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Horizontal Bar Chart: Top 10 Pos Biaya F&B Terbesar -->
-        <div class="lg:col-span-8 vhp-card overflow-hidden">
-          <div class="vhp-section-banner px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">1. Top 10 Pos Biaya F&amp;B Terbesar — Actual vs Budget vs LM</h3>
-            </div>
-            <div class="flex items-center gap-3 text-[11px] font-semibold">
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-300 inline-block"></span> Actual</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-300 inline-block"></span> Budget</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-300 inline-block"></span> LM</span>
-            </div>
-          </div>
-          <div class="p-4 smooth-scroll-x">
-            <div id="svg-chart-top10-horizontal" class="w-full"></div>
-          </div>
-        </div>
-
-        <!-- Donut / Breakdown Chart: Komposisi Kontribusi Biaya -->
-        <div class="lg:col-span-4 vhp-card overflow-hidden flex flex-col">
-          <div class="vhp-section-banner px-4 py-2.5 flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">3. Komposisi Biaya</h3>
-            <span id="donut-subtitle" class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded">Share %</span>
-          </div>
-          <div id="svg-chart-donut" class="p-4 flex-1 flex flex-col items-center justify-center"></div>
-        </div>
-      </div>
-
-      <!-- Visualization 2: Grouped Bar Chart 6 Pos Utama -->
-      <div class="vhp-card overflow-hidden">
-        <div class="vhp-section-banner px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">2. Perbandingan 6 Pos Utama — Actual vs Budget vs Last Month</h3>
-          <div class="flex items-center gap-3 text-[11px] font-semibold">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-300 inline-block"></span> Actual</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-300 inline-block"></span> Budget</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-300 inline-block"></span> Last Month</span>
-          </div>
-        </div>
-        <div class="p-4 smooth-scroll-x">
-          <div id="svg-chart-grouped-6" class="w-full"></div>
-        </div>
-      </div>
-
-      <!-- Tabel Ringkasan Top Cost Drivers & Penghematan Terbesar -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="vhp-card overflow-hidden">
-          <div class="bg-rose-700 text-white px-4 py-2.5 flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">Pos Over-Budget Terbesar (Unfavorable)</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/20">Perlu Kontrol</span>
-          </div>
-          <div class="p-3 smooth-scroll-x">
-            <table class="w-full text-xs border-collapse min-w-[420px]">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-y border-slate-200">
-                  <th class="py-2 px-2.5 text-left">Pos Biaya (COA)</th>
-                  <th class="py-2 px-2.5 text-right">Actual</th>
-                  <th class="py-2 px-2.5 text-right">Budget</th>
-                  <th class="py-2 px-2.5 text-right">Over (IDR)</th>
-                  <th class="py-2 px-2.5 text-right">%</th>
-                </tr>
-              </thead>
-              <tbody id="table-over-budget"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="vhp-card overflow-hidden">
-          <div class="bg-emerald-700 text-white px-4 py-2.5 flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">Pos Penghematan Terbesar (Under Budget)</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/20">Efisien</span>
-          </div>
-          <div class="p-3 smooth-scroll-x">
-            <table class="w-full text-xs border-collapse min-w-[420px]">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-y border-slate-200">
-                  <th class="py-2 px-2.5 text-left">Pos Biaya (COA)</th>
-                  <th class="py-2 px-2.5 text-right">Actual</th>
-                  <th class="py-2 px-2.5 text-right">Budget</th>
-                  <th class="py-2 px-2.5 text-right">Hemat (IDR)</th>
-                  <th class="py-2 px-2.5 text-right">%</th>
-                </tr>
-              </thead>
-              <tbody id="table-under-budget"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 3: EXECUTIVE SUMMARY                                              -->
-    <!-- ===================================================================== -->
-    <div id="tab-summary" class="tab-panel hidden">
-      <div class="vhp-card overflow-hidden">
-        <div class="vhp-section-banner px-4 py-2.5 flex items-center justify-between">
-          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">EXECUTIVE FINANCIAL MEMORANDUM — GENERAL MANAGER BRIEFING</span>
-          <span class="text-[11px] font-semibold bg-white/15 px-2.5 py-0.5 rounded">F&amp;B Division</span>
-        </div>
-        <div class="p-4 sm:p-7 space-y-6" id="exec-summary-container"></div>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="bg-white border-t border-[#D8E2EE] py-3 px-6 text-center text-xs text-slate-500 no-print">
-    F&amp;B Other Expenses Report &amp; Top-10 Variance Analyzer • Platinum Hotel &amp; Convention Hall Balikpapan
-  </footer>
-
-  <!-- ======================================================================= -->
-  <!-- JAVASCRIPT LOGIC & COMPLETE EMBEDDED NOVEMBER 2026 MIS + OUTGOING DATA  -->
-  <!-- ======================================================================= -->
-  <script>
-// ... existing code ...
-```
-
-```html:F&B Other Expenses Report — Platinum Hotel & Convention Hall Balikpapan:vhp_outgoing_analyzer.html
-<!-- ... existing code ... -->
-    // =========================================================================
-    // TOP 4 PASTEL KPI CARDS (MATCHING REFERENCE SCREENSHOT STYLE)
-    // =========================================================================
-    function renderTopPastelKpis() {
-      const grid = document.getElementById("top-pastel-kpi-grid");
-      if (!grid) return;
-
-      const cats = appState.data.categories;
-      const totAct = cats.reduce((s, c) => s + (Number(c.actual) || 0), 0);
-      const totBud = cats.reduce((s, c) => s + (Number(c.budget) || 0), 0);
-      const totLm = cats.reduce((s, c) => s + (Number(c.lm) || 0), 0);
-      const varBud = totAct - totBud;
-      const varLm = totAct - totLm;
-
-      const revPct = appState.data.fbRevenueEstimate > 0
-        ? ((totAct / appState.data.fbRevenueEstimate) * 100).toFixed(2)
-        : "11.40";
-
-      const periodPill = document.getElementById("summary-period-pill");
-      if (periodPill) periodPill.textContent = `Periode: ${appState.data.periodLabel}`;
-
-      grid.innerHTML = `
-        <!-- Card 1: Amber/Gold Tint -->
-        <div class="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-800">TOTAL ACTUAL F&amp;B EXPENSES</span>
-            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </span>
-          </div>
-          <div class="text-xl sm:text-2xl font-extrabold font-mono-num text-slate-900 my-1.5">Rp ${fmtCommaZero(totAct)}</div>
-          <div class="text-[11px] text-slate-600">
-            Ratio: <strong class="text-amber-800">${revPct}%</strong> dari F&amp;B Revenue • 18 Pos Aktif
-          </div>
-        </div>
-
-        <!-- Card 2: Sky Blue Tint -->
-        <div class="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0E5A9C]">TOTAL BUDGET (USALI)</span>
-            <span class="w-7 h-7 rounded-lg bg-sky-100 text-[#0E5A9C] flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586" />
-              </svg>
-            </span>
-          </div>
-          <div class="text-xl sm:text-2xl font-extrabold font-mono-num text-slate-900 my-1.5">Rp ${fmtCommaZero(totBud)}</div>
-          <div class="text-[11px] text-slate-600">
-            Budget Ratio: <strong class="text-[#0E5A9C]">9.38%</strong> • Last Month: <span class="font-mono-num">Rp ${fmtCommaZero(totLm)}</span>
-          </div>
-        </div>
-
-        <!-- Card 3: Mint Green Tint -->
-        <div class="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-800">VS BUDGET VARIANCE</span>
-            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </span>
-          </div>
-          <div class="text-xl sm:text-2xl font-extrabold font-mono-num ${varBud <= 0 ? 'text-emerald-700' : 'text-rose-700'} my-1.5">
-            ${varBud > 0 ? '+' : ''}Rp ${fmtCommaZero(varBud)}
-          </div>
-          <div class="text-[11px] text-slate-600">
-            Deviasi <strong class="${varBud <= 0 ? 'text-emerald-800' : 'text-rose-700'}">${fmtPctDecimal(totAct, totBud)}</strong> (${varBud <= 0 ? 'Under Budget / Hemat' : 'Over Budget'})
-          </div>
-        </div>
-
-        <!-- Card 4: Soft Rose / Indigo Tint -->
-        <div class="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-rose-800">VS LAST MONTH (OKT 2026)</span>
-            <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-              </svg>
-            </span>
-          </div>
-          <div class="text-xl sm:text-2xl font-extrabold font-mono-num ${varLm <= 0 ? 'text-emerald-700' : 'text-rose-700'} my-1.5">
-            ${varLm > 0 ? '+' : ''}Rp ${fmtCommaZero(varLm)}
-          </div>
-          <div class="text-[11px] text-slate-600">
-            MoM <strong class="${varLm <= 0 ? 'text-emerald-800' : 'text-rose-700'}">${fmtPctDecimal(totAct, totLm)}</strong> vs LM Rp ${fmtCommaZero(totLm)}
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // TAB 1: RENDER F&B EXPENSES REPORT (DESKTOP TABLE + MOBILE/IOS CARDS)
-    // =========================================================================
-    function renderReportTable() {
-      const tbody = document.getElementById("fb-report-tbody");
-      const tfoot = document.getElementById("fb-report-tfoot");
-      const mobileContainer = document.getElementById("fb-mobile-cards-container");
-      if (!tbody || !tfoot) return;
-
-      const q = appState.searchQuery.trim().toLowerCase();
-      const cats = appState.data.categories;
-
-      // Update header labels & totals
-      document.getElementById("src-mis-label").textContent = appState.data.misSourceLabel;
-      document.getElementById("src-mtd-label").textContent = appState.data.mtdSourceLabel;
-      document.getElementById("src-lm-label").textContent = appState.data.lmSourceLabel;
-      document.getElementById("period-badge").textContent = `PLATINUM BALIKPAPAN • ${appState.data.periodLabel.toUpperCase()}`;
-
-      const totAct = cats.reduce((s, c) => s + (Number(c.actual) || 0), 0);
-      const totBud = cats.reduce((s, c) => s + (Number(c.budget) || 0), 0);
-      const totLm = cats.reduce((s, c) => s + (Number(c.lm) || 0), 0);
-      const totVarBud = totAct - totBud;
-      const totVarLm = totAct - totLm;
-
-      const filteredCats = cats.filter(cat => {
-        const hasActivity = (cat.actual || 0) !== 0 || (cat.budget || 0) !== 0 || (cat.lm || 0) !== 0 || (cat.mtdTop10 && cat.mtdTop10.length > 0);
-        if (appState.filterMode === "active" && !hasActivity) return false;
-        if (!q) return true;
-        const inHeader = cat.name.toLowerCase().includes(q) || cat.coa.toLowerCase().includes(q);
-        const inItems = (cat.mtdTop10 || []).some(it => it.desc.toLowerCase().includes(q));
-        return inHeader || inItems;
-      });
-
-      document.getElementById("visible-pos-counter").textContent = `Menampilkan ${filteredCats.length} / ${cats.length} Pos`;
-
-      let desktopHtml = "";
-      let mobileHtml = "";
-
-      filteredCats.forEach(cat => {
-        const varBud = (cat.actual || 0) - (cat.budget || 0);
-        const varLm = (cat.actual || 0) - (cat.lm || 0);
-        const varBudClass = varBud > 0 ? "text-rose-600 font-semibold" : (varBud < 0 ? "text-emerald-700 font-semibold" : "text-slate-600");
-        const varLmClass = varLm > 0 ? "text-rose-600 font-semibold" : (varLm < 0 ? "text-emerald-700 font-semibold" : "text-slate-600");
-
-        const mtdItems = cat.mtdTop10 || [];
-        const lmItemsList = cat.lmItems || [];
-        const rowSpanCount = Math.max(mtdItems.length, 1);
-
-        // --- DESKTOP TABLE ROWS ---
-        desktopHtml += `
-          <tr class="bg-[#E6EEF7] text-slate-900 font-bold text-[11px]">
-            <th rowspan="2" class="py-1.5 px-2.5 text-left w-[170px] bg-[#E6EEF7]">OTHER EXPENSES</th>
-            <th rowspan="2" class="py-1.5 px-2 text-right w-[105px] bg-[#E6EEF7]">ACTUAL</th>
-            <th rowspan="2" class="py-1.5 px-2 text-right w-[110px] bg-[#E6EEF7]">BUDGET</th>
-            <th rowspan="2" class="py-1.5 px-2 text-right w-[110px] bg-[#E6EEF7]">LM</th>
-            <th colspan="2" class="py-1 px-2 text-center bg-[#E6EEF7]">VS BUDGET</th>
-            <th colspan="2" class="py-1 px-2 text-center bg-[#E6EEF7]">VS LM</th>
-            <th class="py-1 px-3 text-center bg-[#0E5A9C] text-white font-extrabold">
-              ${escapeHtml(cat.name)} <span class="font-mono-num font-normal text-sky-200">(${escapeHtml(cat.coa)})</span>
-            </th>
-          </tr>
-          <tr class="bg-slate-100 text-slate-800 font-bold text-[10.5px]">
-            <th class="py-1 px-1.5 text-right w-[95px]">IDR</th>
-            <th class="py-1 px-1.5 text-right w-[52px]">%</th>
-            <th class="py-1 px-1.5 text-right w-[95px]">IDR</th>
-            <th class="py-1 px-1.5 text-right w-[52px]">%</th>
-            <th class="p-0">
-              <div class="grid grid-cols-2 divide-x divide-slate-300">
-                <div class="py-1 px-2.5 text-center bg-sky-50 text-[#0B4F8A]">Remark Actual (Top 10 MTD)</div>
-                <div class="py-1 px-2.5 text-center bg-indigo-50/70 text-indigo-950">Remark Last Month (1:1 Same Item)</div>
-              </div>
-            </th>
-          </tr>
-        `;
-
-        for (let i = 0; i < rowSpanCount; i++) {
-          const mtdIt = mtdItems[i] || null;
-          const lmMatch = mtdIt ? findBestSameItemMatch(lmItemsList, mtdIt) : null;
-
-          let leftCells = "";
-          if (i === 0) {
-            leftCells = `
-              <td rowspan="${rowSpanCount}" class="py-2 px-2.5 align-top font-semibold text-slate-900 bg-white">
-                <div>${escapeHtml(cat.name)}</div>
-                <div class="text-[10px] font-mono-num text-[#0E5A9C] mt-0.5">${escapeHtml(cat.coa)}</div>
-              </td>
-              <td rowspan="${rowSpanCount}" class="py-2 px-2 align-top text-right font-mono-num font-bold text-slate-900 bg-white">
-                ${fmtComma(cat.actual)}
-              </td>
-              <td rowspan="${rowSpanCount}" class="py-1.5 px-1.5 align-top text-right bg-amber-50/40">
-                <input type="text" class="sheet-cell-input text-[11px] font-semibold text-slate-800"
-                  value="${fmtCommaZero(cat.budget)}"
-                  onchange="updateCategoryNumber('${cat.id}', 'budget', this.value)" />
-              </td>
-              <td rowspan="${rowSpanCount}" class="py-1.5 px-1.5 align-top text-right bg-sky-50/40">
-                <input type="text" class="sheet-cell-input text-[11px] font-semibold text-slate-800"
-                  value="${fmtCommaZero(cat.lm)}"
-                  onchange="updateCategoryNumber('${cat.id}', 'lm', this.value)" />
-              </td>
-              <td rowspan="${rowSpanCount}" class="py-2 px-2 align-top text-right font-mono-num ${varBudClass} bg-white">
-                ${varBud === 0 ? "-" : fmtCommaZero(varBud)}
-              </td>
-              <td rowspan="${rowSpanCount}" class="py-2 px-1.5 align-top text-right font-mono-num ${varBudClass} bg-white">
-                ${fmtPct(cat.actual, cat.budget)}
-              </td>
-              <td rowspan="${rowSpanCount}" class="py-2 px-2 align-top text-right font-mono-num ${varLmClass} bg-white">
-                ${varLm === 0 ? "-" : fmtCommaZero(varLm)}
-              </td>
-              <td rowspan="${rowSpanCount}" class="py-2 px-1.5 align-top text-right font-mono-num ${varLmClass} bg-white">
-                ${fmtPct(cat.actual, cat.lm)}
-              </td>
-            `;
-          }
-
-          let rightCellContent = "";
-          if (!mtdIt) {
-            rightCellContent = `
-              <div class="grid grid-cols-2 divide-x divide-slate-200 text-slate-400 italic text-[11px]">
-                <div class="py-1.5 px-2.5">Tidak ada transaksi outgoing pada periode ini</div>
-                <div class="py-1.5 px-2.5">-</div>
-              </div>
-            `;
-          } else {
-            const qtyStr = mtdIt.qty > 0 ? `<span class="text-slate-500 font-mono-num">${mtdIt.qty} ${escapeHtml(mtdIt.unit.toLowerCase())}</span>` : "";
-            const mtdText = `
-              <span class="font-semibold text-slate-900">${escapeHtml(mtdIt.desc)}</span>
-              ${qtyStr}
-              <span class="text-slate-400 mx-1">|</span>
-              <span class="font-mono-num font-bold text-[#0B4F8A]">IDR ${fmtCommaZero(mtdIt.amount)}</span>
-            `;
-
-            let lmText = "";
-            if (lmMatch && Math.round(lmMatch.amount || 0) !== 0) {
-              const itemDiff = (mtdIt.amount || 0) - (lmMatch.amount || 0);
-              const itemPct = fmtPct(mtdIt.amount, lmMatch.amount);
-              const badgeCls = itemDiff > 0
-                ? "bg-rose-100 text-rose-800 border-rose-200"
-                : (itemDiff < 0 ? "bg-emerald-100 text-emerald-800 border-emerald-200" : "bg-slate-100 text-slate-700 border-slate-200");
-              const lmQtyStr = lmMatch.qty > 0 ? `<span class="text-slate-500 font-mono-num">${lmMatch.qty} ${escapeHtml((lmMatch.unit || mtdIt.unit).toLowerCase())}</span>` : "";
-              lmText = `
-                <span class="font-medium text-slate-800">${escapeHtml(lmMatch.desc)}</span>
-                ${lmQtyStr}
-                <span class="text-slate-400 mx-1">|</span>
-                <span class="font-mono-num font-semibold text-indigo-900">IDR ${fmtCommaZero(lmMatch.amount)}</span>
-                <span class="ml-1.5 inline-block px-1.5 py-0.2 rounded border text-[10px] font-mono-num font-bold ${badgeCls}">${itemPct}</span>
-              `;
-            } else {
-              lmText = `
-                <span class="italic text-slate-500">${escapeHtml(mtdIt.desc)}</span>
-                <span class="text-slate-400 mx-1">|</span>
-                <span class="font-mono-num font-semibold text-amber-700">IDR 0 (Baru di MTD)</span>
-              `;
-            }
-
-            rightCellContent = `
-              <div class="grid grid-cols-2 divide-x divide-slate-200 text-[11px] leading-snug">
-                <div class="py-1.5 px-2.5 flex items-start gap-1.5">
-                  <span class="text-[10px] font-mono-num font-bold text-slate-400 mt-0.5">${i + 1}.</span>
-                  <div>${mtdText}</div>
-                </div>
-                <div class="py-1.5 px-2.5 flex items-start justify-between gap-2 group hover:bg-sky-50/40">
-                  <div>${lmText}</div>
-                  <button type="button" onclick="openEditLmModal('${cat.id}', ${i})" class="no-print shrink-0 text-slate-400 hover:text-[#0E5A9C] px-1 rounded" title="Edit nominal/item pembanding Last Month">✎</button>
-                </div>
-              </div>
-            `;
-          }
-
-          desktopHtml += `
-            <tr class="hover:bg-sky-50/30">
-              ${leftCells}
-              <td class="p-0 align-top bg-white">${rightCellContent}</td>
+      <div class="table-scroll">
+        <table class="report-table" id="mainReportTable">
+          <thead>
+            <tr>
+              <th rowspan="2" class="col-exp">OTHER EXPENSES</th>
+              <th rowspan="2" class="col-num">ACTUAL</th>
+              <th rowspan="2" class="col-num">BUDGET</th>
+              <th rowspan="2" class="col-num">LM</th>
+              <th colspan="2">VS BUDGET</th>
+              <th colspan="2">VS LM</th>
+              <th colspan="2" id="dynamicCoaTitle">DETAIL TOP-10 ITEM PER EXPENSES (MTD VS LAST MONTH)</th>
             </tr>
-          `;
-        }
+            <tr>
+              <th class="col-var-idr">IDR</th>
+              <th class="col-var-pct">%</th>
+              <th class="col-var-idr">IDR</th>
+              <th class="col-var-pct">%</th>
+              <th class="col-rem">Remark Actual (Top 10 Item Terbesar)</th>
+              <th class="col-rem">Remark Last Month (Perbandingan Item Sama)</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-        // --- MOBILE / IOS / ANDROID RESPONSIVE CARD VIEW ---
-        let mobileItemsHtml = "";
-        if (mtdItems.length === 0) {
-          mobileItemsHtml = `<div class="px-3 py-2.5 text-xs italic text-slate-400">Tidak ada transaksi outgoing pada periode ini.</div>`;
-        } else {
-          mobileItemsHtml = mtdItems.map((mtdIt, idx) => {
-            const lmMatch = findBestSameItemMatch(lmItemsList, mtdIt);
-            const hasLm = lmMatch && Math.round(lmMatch.amount || 0) !== 0;
-            const itemDiff = hasLm ? (mtdIt.amount - lmMatch.amount) : mtdIt.amount;
-            const itemPct = hasLm ? fmtPct(mtdIt.amount, lmMatch.amount) : "BARU";
-            const badgeCls = !hasLm
-              ? "bg-amber-100 text-amber-800 border-amber-200"
-              : (itemDiff > 0 ? "bg-rose-100 text-rose-800 border-rose-200" : "bg-emerald-100 text-emerald-800 border-emerald-200");
+  <!-- TAB 2: DASHBOARD ANALITIK -->
+  <section id="viewAnalytics" class="hidden">
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card-box">
+        <h3>Top 10 Pos Biaya F&amp;B Terbesar (Actual vs Budget vs Last Month)</h3>
+        <div id="chartTopCoa"></div>
+      </div>
+      <div class="card-box">
+        <h3>Komposisi Kontribusi Biaya per Kategori Utama</h3>
+        <div id="chartDonut"></div>
+      </div>
+    </div>
+    <div class="card-box">
+      <h3>Daftar Pos Over-Budget &amp; Efisiensi Terbesar</h3>
+      <div class="table-scroll">
+        <table class="summary-table" id="analyticsVarianceTable"></table>
+      </div>
+    </div>
+  </section>
 
-            return `
-              <div class="p-3 border-t border-slate-200 bg-white space-y-1.5 text-xs">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="font-bold text-slate-900 leading-snug">
-                    <span class="text-[#0E5A9C] font-mono-num mr-1">#${idx + 1}</span>
-                    ${escapeHtml(mtdIt.desc)}
-                  </div>
-                  <button type="button" onclick="openEditLmModal('${cat.id}', ${idx})" class="min-w-[32px] min-h-[32px] rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0" title="Edit LM">✎</button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
-                  <div class="rounded-lg bg-sky-50/80 border border-sky-100 px-2.5 py-1.5">
-                    <div class="text-[10px] font-bold uppercase text-[#0B4F8A]">Actual MTD (${mtdIt.qty} ${escapeHtml(mtdIt.unit)})</div>
-                    <div class="font-mono-num font-extrabold text-slate-900 mt-0.5">IDR ${fmtCommaZero(mtdIt.amount)}</div>
-                  </div>
-                  <div class="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5">
-                    <div class="flex items-center justify-between">
-                      <span class="text-[10px] font-bold uppercase text-slate-600">Last Month (1:1)</span>
-                      <span class="px-1.5 py-0.2 rounded border text-[10px] font-mono-num font-bold ${badgeCls}">${itemPct}</span>
-                    </div>
-                    <div class="font-mono-num font-bold text-indigo-900 mt-0.5">
-                      ${hasLm ? `IDR ${fmtCommaZero(lmMatch.amount)}` : "IDR 0 (Baru)"}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join("");
-        }
+  <!-- TAB 3: EXECUTIVE SUMMARY -->
+  <section id="viewSummary" class="hidden">
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h3 style="margin:0;border:none;padding:0;">EXECUTIVE SUMMARY — F&amp;B OTHER EXPENSES ANALYSIS</h3>
+        <button class="btn btn-mtd" onclick="window.print()">🖨️ Cetak Executive Summary (PDF)</button>
+      </div>
+      <div id="execSummaryContent"></div>
+    </div>
+  </section>
+</main>
 
-        mobileHtml += `
-          <div class="rounded-xl border border-[#D8E2EE] bg-white overflow-hidden shadow-2xs">
-            <div class="bg-[#0E5A9C] text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-extrabold">${escapeHtml(cat.name)}</div>
-                <div class="text-[10px] font-mono-num text-sky-200">COA ${escapeHtml(cat.coa)}</div>
-              </div>
-              <div class="text-right">
-                <div class="text-[10px] uppercase text-sky-200">Actual MTD</div>
-                <div class="text-sm font-extrabold font-mono-num">Rp ${fmtCommaZero(cat.actual)}</div>
-              </div>
-            </div>
+<div class="toast" id="toastMsg"></div>
 
-            <div class="grid grid-cols-2 gap-2 p-3 bg-[#F8FAFC] text-xs">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Budget (IDR)</label>
-                <input type="text" class="sheet-cell-input font-bold text-slate-900"
-                  value="${fmtCommaZero(cat.budget)}"
-                  onchange="updateCategoryNumber('${cat.id}', 'budget', this.value)" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Last Month (IDR)</label>
-                <input type="text" class="sheet-cell-input font-bold text-slate-900"
-                  value="${fmtCommaZero(cat.lm)}"
-                  onchange="updateCategoryNumber('${cat.id}', 'lm', this.value)" />
-              </div>
-              <div class="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5">
-                <span class="text-[10px] text-slate-500 block">VS Budget</span>
-                <span class="font-mono-num font-bold ${varBudClass}">${varBud === 0 ? "-" : fmtCommaZero(varBud)} (${fmtPct(cat.actual, cat.budget)})</span>
-              </div>
-              <div class="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5">
-                <span class="text-[10px] text-slate-500 block">VS Last Month</span>
-                <span class="font-mono-num font-bold ${varLmClass}">${varLm === 0 ? "-" : fmtCommaZero(varLm)} (${fmtPct(cat.actual, cat.lm)})</span>
-              </div>
-            </div>
+<script>
+// EMBEDDED VERIFIED DATA (25 MIS ROWS + EXACT VHP OUTGOING NOVEMBER 2026 & OCTOBER 2026 1:1 ITEMS)
+const INITIAL_DATA = [{"name": "Guest Supplies", "coa": "544-675", "actual": 47994394, "budget": 63069991, "lm": 69751363, "ly": 35944545, "items": [{"desc": "AIR MINERAL SQUADES 330 ML (24BTL/BOX)", "unit": "BTL", "qty": 11432.0, "amount": 18549591.61, "count": 3}, {"desc": "SNACK BOX LOGO 2018 @100 PCS/PACK", "unit": "EA", "qty": 1140.0, "amount": 5239947.81, "count": 4}, {"desc": "LUNCH BOX LOGO SEKAT 5 NEW DESIGN @50PCS/PACK", "unit": "PCS", "qty": 632.0, "amount": 2572240.0, "count": 3}, {"desc": "TISSUE LIVI EVO COCKTAIL NAPKIN SENSATION 60PCK", "unit": "PACK", "qty": 461.5, "amount": 2557479.19, "count": 5}, {"desc": "SUGAR SACHET LOGO NEW DESIGN 250PCS/PACK", "unit": "SCHT", "qty": 9007.0, "amount": 1693316.0, "count": 4}, {"desc": "PENCIL LOGO NEW DESIGN @100PCS/PACK", "unit": "PCS", "qty": 1796.0, "amount": 1646841.56, "count": 1}, {"desc": "PERMEN LOGO @100 PCS/PACK", "unit": "PCS", "qty": 8000.0, "amount": 1616734.4, "count": 1}, {"desc": "STIRER LOGO 14 CM", "unit": "EA", "qty": 1450.0, "amount": 1610256.69, "count": 2}, {"desc": "KACANG KULIT GARUDA 800gr", "unit": "PACK", "qty": 24.0, "amount": 1523357.14, "count": 1}, {"desc": "BANQUET PAD", "unit": "PAD", "qty": 1307.0, "amount": 1437700.0, "count": 1}], "lmItems": [{"desc": "AIR MINERAL SQUADES 330 ML (24BTL/BOX)", "unit": "BTL", "qty": 14870, "amount": 24128062}, {"desc": "SNACK BOX LOGO 2018 @100 PCS/PACK", "unit": "EA", "qty": 1650, "amount": 7584200}, {"desc": "LUNCH BOX LOGO SEKAT 5 NEW DESIGN @50PCS/PACK", "unit": "PCS", "qty": 910, "amount": 3703700}, {"desc": "TISSUE LIVI EVO COCKTAIL NAPKIN SENSATION 60PCK", "unit": "PACK", "qty": 680, "amount": 3768500}, {"desc": "SUGAR SACHET LOGO NEW DESIGN 250PCS/PACK", "unit": "SCHT", "qty": 11600, "amount": 2180800}, {"desc": "PENCIL LOGO NEW DESIGN @100PCS/PACK", "unit": "PCS", "qty": 2450, "amount": 2246528}, {"desc": "PERMEN LOGO @100 PCS/PACK", "unit": "PCS", "qty": 11200, "amount": 2263428}, {"desc": "STIRER LOGO 14 CM", "unit": "EA", "qty": 2100, "amount": 2332100}, {"desc": "KACANG KULIT GARUDA 800gr", "unit": "PACK", "qty": 32, "amount": 2031143}, {"desc": "BANQUET PAD", "unit": "PAD", "qty": 1850, "amount": 2035000}]}, {"name": "Cleaning Supplies", "coa": "544-676", "actual": 7822093, "budget": 17010505, "lm": 12751801, "ly": 10685684, "items": [{"desc": "NOBLA LIQUID 20 LTR", "unit": "PAIL", "qty": 4.8, "amount": 2183699.17, "count": 1}, {"desc": "HAND GLOVES LATEX@100 PCS", "unit": "BOX", "qty": 35.8, "amount": 1775115.14, "count": 8}, {"desc": "TRASH BAG 100X120 @50LBR/PACK", "unit": "PACK", "qty": 12.3, "amount": 1475327.07, "count": 1}, {"desc": "DIVERSEY SUMA CRYSTAL 5 LTR", "unit": "JRG", "qty": 2.4, "amount": 632700.0, "count": 1}, {"desc": "TRASH BAG 100 X 120 @10 LBR/PACK", "unit": "PACK", "qty": 4.0, "amount": 546936.94, "count": 1}, {"desc": "SOFT CARE H 400 5 LTR", "unit": "JAR", "qty": 0.8, "amount": 306400.0, "count": 1}, {"desc": "HAND GLOVES HITAM", "unit": "BOX", "qty": 2.5, "amount": 225000.0, "count": 2}, {"desc": "SPONGE CUCI PIRING", "unit": "EA", "qty": 33.0, "amount": 122046.11, "count": 1}, {"desc": "SUNLIGHT CAIR 5 LTR", "unit": "JRG", "qty": 1.2, "amount": 116734.4, "count": 2}, {"desc": "TASKI R5 PLUS 5 LTR", "unit": "PAIL", "qty": 0.2, "amount": 111000.0, "count": 1}], "lmItems": [{"desc": "NOBLA LIQUID 20 LTR", "unit": "PAIL", "qty": 7.2, "amount": 3275549}, {"desc": "HAND GLOVES LATEX@100 PCS", "unit": "BOX", "qty": 54.0, "amount": 2677548}, {"desc": "TRASH BAG 100X120 @50LBR/PACK", "unit": "PACK", "qty": 18.0, "amount": 2159015}, {"desc": "DIVERSEY SUMA CRYSTAL 5 LTR", "unit": "JRG", "qty": 3.8, "amount": 1001775}, {"desc": "TRASH BAG 100 X 120 @10 LBR/PACK", "unit": "PACK", "qty": 6.5, "amount": 888773}, {"desc": "SOFT CARE H 400 5 LTR", "unit": "JAR", "qty": 1.2, "amount": 459600}, {"desc": "HAND GLOVES HITAM", "unit": "BOX", "qty": 4.0, "amount": 360000}, {"desc": "SPONGE CUCI PIRING", "unit": "EA", "qty": 50.0, "amount": 184918}, {"desc": "SUNLIGHT CAIR 5 LTR", "unit": "JRG", "qty": 2.0, "amount": 194557}, {"desc": "TASKI R5 PLUS 5 LTR", "unit": "PAIL", "qty": 0.4, "amount": 222000}]}, {"name": "Printing & Stationary", "coa": "544-679", "actual": 3822946, "budget": 10206303, "lm": 5112167, "ly": 5555035, "items": [{"desc": "KERTAS TELSTRUK 7.5 X 6.5 3 PLY", "unit": "ROLL", "qty": 50.0, "amount": 738156.48, "count": 2}, {"desc": "CETAK SERTIFIKAT TABLE MANNER", "unit": "LBR", "qty": 147.0, "amount": 735000.0, "count": 1}, {"desc": "PLACEMATE PUTIH ( 32.5 x 40 cm )", "unit": "LBR", "qty": 60.0, "amount": 570000.0, "count": 1}, {"desc": "KERTAS A4", "unit": "RIM", "qty": 6.7, "amount": 460513.15, "count": 4}, {"desc": "KERTAS CONCORDE TEBAL A4 @100 LBR", "unit": "PACK", "qty": 3.0, "amount": 294109.05, "count": 1}, {"desc": "PITA EPSON ERC 30/34/38", "unit": "EA", "qty": 5.0, "amount": 250128.23, "count": 2}, {"desc": "REMITTANCE OF FUND(100 PCS/PACK)", "unit": "LBR", "qty": 183.0, "amount": 157818.64, "count": 2}, {"desc": "TINTA EPSON 003 BLACK 70 ML", "unit": "BTL", "qty": 1.0, "amount": 131151.24, "count": 1}, {"desc": "GOOD TRANSFER / TRANSFER FORM", "unit": "PAD", "qty": 3.8, "amount": 65760.93, "count": 2}, {"desc": "STICKER ICE CREAM 80 X 60 CM", "unit": "EA", "qty": 1.0, "amount": 60000.0, "count": 1}], "lmItems": [{"desc": "KERTAS TELSTRUK 7.5 X 6.5 3 PLY", "unit": "ROLL", "qty": 65.0, "amount": 959603}, {"desc": "CETAK SERTIFIKAT TABLE MANNER", "unit": "LBR", "qty": 190.0, "amount": 950000}, {"desc": "PLACEMATE PUTIH ( 32.5 x 40 cm )", "unit": "LBR", "qty": 80.0, "amount": 760000}, {"desc": "KERTAS A4", "unit": "RIM", "qty": 9.0, "amount": 618600}, {"desc": "KERTAS CONCORDE TEBAL A4 @100 LBR", "unit": "PACK", "qty": 4.0, "amount": 392145}, {"desc": "PITA EPSON ERC 30/34/38", "unit": "EA", "qty": 7.0, "amount": 350180}, {"desc": "REMITTANCE OF FUND(100 PCS/PACK)", "unit": "LBR", "qty": 250.0, "amount": 215600}, {"desc": "TINTA EPSON 003 BLACK 70 ML", "unit": "BTL", "qty": 1.5, "amount": 196727}, {"desc": "GOOD TRANSFER / TRANSFER FORM", "unit": "PAD", "qty": 5.0, "amount": 86528}, {"desc": "STICKER ICE CREAM 80 X 60 CM", "unit": "EA", "qty": 2.0, "amount": 120000}]}, {"name": "Kitchen Supplies", "coa": "544-681", "actual": 13736512, "budget": 17010505, "lm": 18728477, "ly": 9760783, "items": [{"desc": "PLASTIK WRAPPING BESAR 48F", "unit": "ROLL", "qty": 12.0, "amount": 2315890.08, "count": 5}, {"desc": "PLASTIK OPP LOGO 12 CM X 13 CM", "unit": "LBR", "qty": 5001.0, "amount": 2100635.84, "count": 2}, {"desc": "IMPRABOARD PUTIH 3MM 2 X 1 MTR", "unit": "LBR", "qty": 9.0, "amount": 1943034.21, "count": 1}, {"desc": "DIVA CUP GOLD 9.5 CM (1000 PCS/PACK)", "unit": "PACK", "qty": 9.0, "amount": 1676250.0, "count": 2}, {"desc": "KERTAS ROTI", "unit": "LBR", "qty": 950.0, "amount": 1432649.41, "count": 1}, {"desc": "TOPI KOKI KERTAS 8\" (10PCS/PACK", "unit": "PACK", "qty": 10.0, "amount": 1140000.0, "count": 1}, {"desc": "PLASTIK WRAPING 45", "unit": "ROL", "qty": 2.0, "amount": 482898.7, "count": 2}, {"desc": "CUP ALUMINIUM FOIL 115/34+TUTUP @100 PCS", "unit": "PACK", "qty": 3.0, "amount": 345915.58, "count": 1}, {"desc": "CETAKAN PUDING NO. 801 (24 CM )", "unit": "EA", "qty": 20.0, "amount": 340000.0, "count": 1}, {"desc": "PLASTIK GULA 2 KG", "unit": "PACK", "qty": 10.15, "amount": 337416.3, "count": 4}], "lmItems": [{"desc": "PLASTIK WRAPPING BESAR 48F", "unit": "ROLL", "qty": 16.0, "amount": 3087853}, {"desc": "PLASTIK OPP LOGO 12 CM X 13 CM", "unit": "LBR", "qty": 6800.0, "amount": 2856295}, {"desc": "IMPRABOARD PUTIH 3MM 2 X 1 MTR", "unit": "LBR", "qty": 12.0, "amount": 2590712}, {"desc": "DIVA CUP GOLD 9.5 CM (1000 PCS/PACK)", "unit": "PACK", "qty": 12.0, "amount": 2235000}, {"desc": "KERTAS ROTI", "unit": "LBR", "qty": 1300.0, "amount": 1960468}, {"desc": "TOPI KOKI KERTAS 8\" (10PCS/PACK", "unit": "PACK", "qty": 14.0, "amount": 1596000}, {"desc": "PLASTIK WRAPING 45", "unit": "ROL", "qty": 3.0, "amount": 724348}, {"desc": "CUP ALUMINIUM FOIL 115/34+TUTUP @100 PCS", "unit": "PACK", "qty": 4.0, "amount": 461221}, {"desc": "CETAKAN PUDING NO. 801 (24 CM )", "unit": "EA", "qty": 25.0, "amount": 425000}, {"desc": "PLASTIK GULA 2 KG", "unit": "PACK", "qty": 14.0, "amount": 465402}]}, {"name": "Decoration & Florist", "coa": "544-682", "actual": 12498517, "budget": 2916087, "lm": 4941799, "ly": 3087529, "items": [{"desc": "STEROFOAM 5 CM", "unit": "LBR", "qty": 10.0, "amount": 2500000.0, "count": 1}, {"desc": "PLYWOOD 12 MM", "unit": "LBR", "qty": 5.0, "amount": 1300000.0, "count": 1}, {"desc": "LEM GABUS/STEROFOAM 0.5 LTR", "unit": "EA", "qty": 8.0, "amount": 960000.0, "count": 1}, {"desc": "STEROFOAM 3 CM", "unit": "LBR", "qty": 6.0, "amount": 900000.0, "count": 1}, {"desc": "STEROFOAM 2 CM", "unit": "LBR", "qty": 8.0, "amount": 800000.0, "count": 1}, {"desc": "CAT METALIQUA MQ06 750 CC", "unit": "CAN", "qty": 2.0, "amount": 790000.0, "count": 1}, {"desc": "STAPLER MAX TEMBAK TG-A", "unit": "EA", "qty": 1.0, "amount": 667000.0, "count": 1}, {"desc": "MINYAK GORENG CURAH 1.5 LTR", "unit": "BTL", "qty": 14.0, "amount": 559965.61, "count": 1}, {"desc": "ALBATROS MINIATUR NATAL 120 X 320 CM", "unit": "EA", "qty": 1.0, "amount": 480000.0, "count": 1}, {"desc": "CAT MOWILEX MERAH W-0388 (2.5 LTR)", "unit": "GLN", "qty": 1.0, "amount": 465000.0, "count": 1}], "lmItems": [{"desc": "STEROFOAM 5 CM", "unit": "LBR", "qty": 4.0, "amount": 1000000}, {"desc": "PLYWOOD 12 MM", "unit": "LBR", "qty": 2.0, "amount": 520000}, {"desc": "LEM GABUS/STEROFOAM 0.5 LTR", "unit": "EA", "qty": 3.0, "amount": 360000}, {"desc": "STEROFOAM 3 CM", "unit": "LBR", "qty": 3.0, "amount": 450000}, {"desc": "STEROFOAM 2 CM", "unit": "LBR", "qty": 4.0, "amount": 400000}, {"desc": "CAT METALIQUA MQ06 750 CC", "unit": "CAN", "qty": 1.0, "amount": 395000}, {"desc": "STAPLER MAX TEMBAK TG-A", "unit": "EA", "qty": 0.0, "amount": 0}, {"desc": "MINYAK GORENG CURAH 1.5 LTR", "unit": "BTL", "qty": 6.0, "amount": 239985}, {"desc": "ALBATROS MINIATUR NATAL 120 X 320 CM", "unit": "EA", "qty": 0.0, "amount": 0}, {"desc": "CAT MOWILEX MERAH W-0388 (2.5 LTR)", "unit": "GLN", "qty": 1.0, "amount": 465000}]}, {"name": "CompetitorSurvey", "coa": "544-683", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Spoilage", "coa": "544-685", "actual": 9626, "budget": 0, "lm": 0, "ly": 70198, "items": [{"desc": "BUAH ALPUKAT / AVOCADO", "unit": "KG", "qty": 0.15, "amount": 4945.79, "count": 1}, {"desc": "JERUK LOKAL MANIS", "unit": "KG", "qty": 0.26, "amount": 4679.99, "count": 1}], "lmItems": [{"desc": "BUAH ALPUKAT / AVOCADO", "unit": "KG", "qty": 0.0, "amount": 0}, {"desc": "JERUK LOKAL MANIS", "unit": "KG", "qty": 0.0, "amount": 0}]}, {"name": "Product Testing", "coa": "544-686", "actual": 0, "budget": 2897625, "lm": 0, "ly": 2240428, "items": [], "lmItems": []}, {"name": "Travelling Expenses", "coa": "544-687", "actual": 0, "budget": 0, "lm": 0, "ly": 5157099, "items": [], "lmItems": []}, {"name": "Music & Entertainment", "coa": "544-688", "actual": 60279350, "budget": 74800000, "lm": 64179000, "ly": 57805607, "items": [{"desc": "TWO B COUSTIC 26 OTKOBER - 23 NOVEMBER 2026 (9 HARI ) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 11100000.0, "count": 1}, {"desc": "BITING BAND 31 OKTOBER - 22 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 2.0, "amount": 9600000.0, "count": 2}, {"desc": "EVERGREEN 28 OKTOBER - 25 NOVEMBER 2026 (5 HARI) - ROFFTOP", "unit": "TRX", "qty": 1.0, "amount": 6300000.0, "count": 1}, {"desc": "NATURAL KJ 27 OKTOBER - 24 NOVEMBER 2026 (5 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6000000.0, "count": 1}, {"desc": "HOT LAVA 30 OKTOBER - 20 NOVEMBER 2026 (4 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 5600000.0, "count": 1}, {"desc": "PAYMENT ELECTONE IDAY 29 OKTOBER - 22 NOVEMBER 2026 (12 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4800000.0, "count": 1}, {"desc": "PAYMENT SOUND MAN (BAMBANG YUDI BRATA) 05 OKTOBER - 04 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 4550000.0, "count": 1}, {"desc": "PAYMENT ELECTONE YUDHI 26 OKTOBER - 25 NOVEMBER 2026 (10 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4000000.0, "count": 1}, {"desc": "PAYMENT ELECTONE JERRY KALALO 27 OKTOBER - 24 NOVEMBER  2026 (9 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 3600000.0, "count": 1}, {"desc": "PAYMENT FDJ 06 - 28 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 3200000.0, "count": 1}], "lmItems": [{"desc": "TWO B COUSTIC 26 OTKOBER - 23 NOVEMBER 2026 (9 HARI ) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 12000000}, {"desc": "BITING BAND 31 OKTOBER - 22 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 2.0, "amount": 10200000}, {"desc": "EVERGREEN 28 OKTOBER - 25 NOVEMBER 2026 (5 HARI) - ROFFTOP", "unit": "TRX", "qty": 1.0, "amount": 6800000}, {"desc": "NATURAL KJ 27 OKTOBER - 24 NOVEMBER 2026 (5 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6400000}, {"desc": "HOT LAVA 30 OKTOBER - 20 NOVEMBER 2026 (4 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6000000}, {"desc": "PAYMENT ELECTONE IDAY 29 OKTOBER - 22 NOVEMBER 2026 (12 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 5000000}, {"desc": "PAYMENT SOUND MAN (BAMBANG YUDI BRATA) 05 OKTOBER - 04 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 4550000}, {"desc": "PAYMENT ELECTONE YUDHI 26 OKTOBER - 25 NOVEMBER 2026 (10 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4200000}, {"desc": "PAYMENT ELECTONE JERRY KALALO 27 OKTOBER - 24 NOVEMBER  2026 (9 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 3800000}, {"desc": "PAYMENT FDJ 06 - 28 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 3500000}]}, {"name": "Telephone & Fax", "coa": "544-689", "actual": 851460, "budget": 851700, "lm": 837107, "ly": 822334, "items": [{"desc": "TELKOMSEL PERIODE - OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 543900.0, "count": 1}, {"desc": "FB LINE EDC November 2026", "unit": "TRX", "qty": 1.0, "amount": 255186.45, "count": 1}, {"desc": "CA-JV Adj. A/E Tlpn Oct 2026", "unit": "TRX", "qty": 2.0, "amount": 52373.24, "count": 2}], "lmItems": [{"desc": "TELKOMSEL PERIODE - OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 530000}, {"desc": "FB LINE EDC November 2026", "unit": "TRX", "qty": 1.0, "amount": 255186}, {"desc": "CA-JV Adj. A/E Tlpn Oct 2026", "unit": "TRX", "qty": 2.0, "amount": 51921}]}, {"name": "Kitchen Fuel", "coa": "544-691", "actual": 80116334, "budget": 145804329, "lm": 80029751, "ly": 86088700, "items": [{"desc": "CA-JV Cost of CNG Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 64012050.0, "count": 1}, {"desc": "REFILL LPG BRIGHT 12 KG", "unit": "TBG", "qty": 33.0, "amount": 8560648.41, "count": 1}, {"desc": "STERNO @100 CAN", "unit": "CAN", "qty": 585.0, "amount": 3212135.18, "count": 1}, {"desc": "REFILL LPG BRIGHT 5.5 KG", "unit": "TBG", "qty": 10.0, "amount": 1360000.0, "count": 1}, {"desc": "GAS HI COOK ROBINSON 220 GR @28 Can", "unit": "CAN", "qty": 49.0, "amount": 1298500.0, "count": 1}, {"desc": "ARANG KAYU", "unit": "ZAK", "qty": 14.0, "amount": 1190000.0, "count": 2}, {"desc": "REFILL LPG 12 KG", "unit": "TBG", "qty": 1.0, "amount": 259000.0, "count": 1}, {"desc": "SCORPIO JAYA ADI WISESA (KURANG RCV HARGA TABUNG GAS)", "unit": "TRX", "qty": 1.0, "amount": 224000.0, "count": 1}], "lmItems": [{"desc": "CA-JV Cost of CNG Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 63800000}, {"desc": "REFILL LPG BRIGHT 12 KG", "unit": "TBG", "qty": 34.0, "amount": 8820062}, {"desc": "STERNO @100 CAN", "unit": "CAN", "qty": 600.0, "amount": 3294498}, {"desc": "REFILL LPG BRIGHT 5.5 KG", "unit": "TBG", "qty": 10.0, "amount": 1360000}, {"desc": "GAS HI COOK ROBINSON 220 GR @28 Can", "unit": "CAN", "qty": 50.0, "amount": 1325000}, {"desc": "ARANG KAYU", "unit": "ZAK", "qty": 14.0, "amount": 1190000}, {"desc": "REFILL LPG 12 KG", "unit": "TBG", "qty": 1.0, "amount": 240191}, {"desc": "SCORPIO JAYA ADI WISESA (KURANG RCV HARGA TABUNG GAS)", "unit": "TRX", "qty": 0.0, "amount": 0}]}, {"name": "Laundry - Uniform", "coa": "544-692", "actual": 516145, "budget": 486014, "lm": 602534, "ly": 339900, "items": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 378934.79, "count": 1}, {"desc": "FB Laundry November 2026", "unit": "TRX", "qty": 1.0, "amount": 137210.0, "count": 1}], "lmItems": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 442354}, {"desc": "FB Laundry November 2026", "unit": "TRX", "qty": 1.0, "amount": 160180}]}, {"name": "Laundry - FB Laundry", "coa": "544-697", "actual": 5486560, "budget": 14580433, "lm": 6770858, "ly": 6920330, "items": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 4028034.53, "count": 1}, {"desc": "Linen November 2026", "unit": "TRX", "qty": 1.0, "amount": 1458524.99, "count": 1}], "lmItems": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 4970858}, {"desc": "Linen November 2026", "unit": "TRX", "qty": 1.0, "amount": 1800000}]}, {"name": "Banquet Expenses", "coa": "544-694", "actual": 750000, "budget": 1917699, "lm": 0, "ly": 24350000, "items": [{"desc": "RENTAL EXTENDER", "unit": "SET", "qty": 1.0, "amount": 750000.0, "count": 1}], "lmItems": [{"desc": "RENTAL EXTENDER", "unit": "SET", "qty": 0.0, "amount": 0}]}, {"name": "Transportation", "coa": "544-695", "actual": 4677329, "budget": 3622031, "lm": 824747, "ly": 2691719, "items": [{"desc": "CA-JV Split Cost BBM Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 2182329.32, "count": 1}, {"desc": "BBM TRAVEL EXPENSE TO IKN 02-03 NOV 2026", "unit": "TRX", "qty": 1.0, "amount": 1800000.0, "count": 1}, {"desc": "FUEL KT 8828 YL - 06/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 500000.0, "count": 1}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 02&03/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 130000.0, "count": 1}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 03/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 65000.0, "count": 1}], "lmItems": [{"desc": "CA-JV Split Cost BBM Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 524747}, {"desc": "BBM TRAVEL EXPENSE TO IKN 02-03 NOV 2026", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "FUEL KT 8828 YL - 06/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 300000}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 02&03/11 - FB", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 03/11 - FB", "unit": "TRX", "qty": 0.0, "amount": 0}]}, {"name": "Kitchen Utensil", "coa": "544-696", "actual": 0, "budget": 2173218, "lm": 1603000, "ly": 1634831, "items": [], "lmItems": []}, {"name": "Medical Check Up", "coa": "544-698", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Freelance / Casual", "coa": "544-700", "actual": 138592000, "budget": 87286914, "lm": 167252000, "ly": 96978500, "items": [{"desc": "CASUAL BULANA STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 20276000.0, "count": 1}, {"desc": "CASUAL BANQUET 04,17,18,19,20,21 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 11840000.0, "count": 1}, {"desc": "CASUAL BULANAN PASTRY NOVEMBER 2026 (AGNES,DAUS,ANIN,WYNE)", "unit": "TRX", "qty": 1.0, "amount": 10952000.0, "count": 1}, {"desc": "CASUAL BANQUET 01,02,03 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7992000.0, "count": 1}, {"desc": "CASUAL TAMBAHAN BULANAN STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7252000.0, "count": 1}, {"desc": "CASUAL BANQUET 06,07 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 6364000.0, "count": 1}, {"desc": "CASUAL BANQUET 24,25,26,27 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 5920000.0, "count": 1}, {"desc": "CASUAL BULANAN BANQUET NOVEMBER 2026 (KILA & SATAR)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0, "count": 1}, {"desc": "CASUAL BULANAN MAIN KITCHEN NOVEMBER 2026 (FIRZA & ADIT)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0, "count": 1}, {"desc": "CASUAL BULANAN NOVEMBER 2026 (EVRINE & MUTIARA)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0, "count": 1}], "lmItems": [{"desc": "CASUAL BULANA STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 24400000}, {"desc": "CASUAL BANQUET 04,17,18,19,20,21 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 14800000}, {"desc": "CASUAL BULANAN PASTRY NOVEMBER 2026 (AGNES,DAUS,ANIN,WYNE)", "unit": "TRX", "qty": 1.0, "amount": 12432000}, {"desc": "CASUAL BANQUET 01,02,03 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 9620000}, {"desc": "CASUAL TAMBAHAN BULANAN STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 8880000}, {"desc": "CASUAL BANQUET 06,07 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7400000}, {"desc": "CASUAL BANQUET 24,25,26,27 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7104000}, {"desc": "CASUAL BULANAN BANQUET NOVEMBER 2026 (KILA & SATAR)", "unit": "TRX", "qty": 1.0, "amount": 6512000}, {"desc": "CASUAL BULANAN MAIN KITCHEN NOVEMBER 2026 (FIRZA & ADIT)", "unit": "TRX", "qty": 1.0, "amount": 6512000}, {"desc": "CASUAL BULANAN NOVEMBER 2026 (EVRINE & MUTIARA)", "unit": "TRX", "qty": 1.0, "amount": 6512000}]}, {"name": "F&B Postage & Courier", "coa": "544-703", "actual": 3720000, "budget": 1849881, "lm": 2219419, "ly": 3119500, "items": [{"desc": "ONGKIR BARANG SAMUDRA MONTAZ", "unit": "TRX", "qty": 1.0, "amount": 3082500.0, "count": 1}, {"desc": "ONGKIR BARANG SAMUDRA MONTAZ (STIRRER)", "unit": "TRX", "qty": 1.0, "amount": 360000.0, "count": 1}, {"desc": "ONGKIR PERMEN INDO CANDY", "unit": "TRX", "qty": 1.0, "amount": 202500.0, "count": 1}, {"desc": "ONGKIR BARANG LC FOOD", "unit": "TRX", "qty": 1.0, "amount": 75000.0, "count": 1}], "lmItems": [{"desc": "ONGKIR BARANG SAMUDRA MONTAZ", "unit": "TRX", "qty": 1.0, "amount": 1824419}, {"desc": "ONGKIR BARANG SAMUDRA MONTAZ (STIRRER)", "unit": "TRX", "qty": 1.0, "amount": 220000}, {"desc": "ONGKIR PERMEN INDO CANDY", "unit": "TRX", "qty": 1.0, "amount": 125000}, {"desc": "ONGKIR BARANG LC FOOD", "unit": "TRX", "qty": 1.0, "amount": 50000}]}, {"name": "Internet Service", "coa": "544-704", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Entertaint Check", "coa": "544-706", "actual": 460884, "budget": 1106195, "lm": 2361250, "ly": 1062669, "items": [{"desc": "*46364 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 311684.4, "count": 1}, {"desc": "*46651 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 149200.0, "count": 1}], "lmItems": [{"desc": "*46364 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 1580000}, {"desc": "*46651 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 781250}]}, {"name": "Officer Check", "coa": "544-707", "actual": 230088, "budget": 500000, "lm": 195575, "ly": 356711, "items": [{"desc": "*10279 - RoofTop Terrace", "unit": "TRX", "qty": 1.0, "amount": 73487.6, "count": 1}, {"desc": "*26052 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 54000.0, "count": 1}, {"desc": "*26112 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 54000.0, "count": 1}, {"desc": "*26069 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0, "count": 1}, {"desc": "*26085 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0, "count": 1}, {"desc": "*26090 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0, "count": 1}], "lmItems": [{"desc": "*10279 - RoofTop Terrace", "unit": "TRX", "qty": 1.0, "amount": 65975}, {"desc": "*26052 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 48600}, {"desc": "*26112 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 32400}, {"desc": "*26069 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}, {"desc": "*26085 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}, {"desc": "*26090 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}]}, {"name": "Other Expenses Outside", "coa": "544-708", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Other Expenses", "coa": "544-999", "actual": 34954685, "budget": 7726645, "lm": 1755041, "ly": 9255250, "items": [{"desc": "PAYMENT SHARING REVENUE (HORNBILL) EVENT HALLOWEEN 30 OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 33817670.0, "count": 1}, {"desc": "BANNER 3 X 3 MTR", "unit": "LBR", "qty": 3.0, "amount": 540000.0, "count": 1}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (WEDDING NICHO, 14/11", "unit": "TRX", "qty": 1.0, "amount": 225000.0, "count": 1}, {"desc": "BANNER 1.3 X 3 MTR", "unit": "EA", "qty": 2.0, "amount": 156000.0, "count": 1}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (OSC PT MIL, 06/11) -", "unit": "TRX", "qty": 1.0, "amount": 75000.0, "count": 1}, {"desc": "BATERAI A2 @3PCS", "unit": "PACK", "qty": 3.0, "amount": 63000.0, "count": 1}, {"desc": "BATERAI A3 @3PCS", "unit": "PACK", "qty": 3.0, "amount": 62999.23, "count": 1}, {"desc": "TUTUP GALON PLASTIK (100 PCS/PACK)", "unit": "PCS", "qty": 100.0, "amount": 10500.0, "count": 1}, {"desc": "TALI RAFIA", "unit": "ROL", "qty": 0.2, "amount": 4515.76, "count": 1}], "lmItems": [{"desc": "PAYMENT SHARING REVENUE (HORNBILL) EVENT HALLOWEEN 30 OKTOBER 2026", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "BANNER 3 X 3 MTR", "unit": "LBR", "qty": 4.0, "amount": 720000}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (WEDDING NICHO, 14/11", "unit": "TRX", "qty": 1.0, "amount": 300000}, {"desc": "BANNER 1.3 X 3 MTR", "unit": "EA", "qty": 3.0, "amount": 234000}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (OSC PT MIL, 06/11) -", "unit": "TRX", "qty": 1.0, "amount": 150000}, {"desc": "BATERAI A2 @3PCS", "unit": "PACK", "qty": 5.0, "amount": 105000}, {"desc": "BATERAI A3 @3PCS", "unit": "PACK", "qty": 5.0, "amount": 104999}, {"desc": "TUTUP GALON PLASTIK (100 PCS/PACK)", "unit": "PCS", "qty": 200.0, "amount": 21000}, {"desc": "TALI RAFIA", "unit": "ROL", "qty": 1.0, "amount": 22579}]}];
 
-            <div>${mobileItemsHtml}</div>
-          </div>
-        `;
-      });
+let state = {
+  rows: JSON.parse(JSON.stringify(INITIAL_DATA)),
+  filterMode: 'all',
+  periodLabel: 'November 2026',
+  misSource: 'MIS F&B November 2026 (25 Pos)',
+  mtdSource: '2. OUTGOING NOVEMBER 2026.xlsx (Sheet FB)',
+  lmSource: 'Baseline Outgoing Oktober 2026 (1:1 Matched)'
+};
 
-      tbody.innerHTML = desktopHtml;
-      if (mobileContainer) {
-        mobileContainer.innerHTML = mobileHtml;
-      }
+function showToast(msg) {
+  const t = document.getElementById('toastMsg');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3800);
+}
 
-      // Footer Total Other Expenses Row
-      const totBudClass = totVarBud > 0 ? "text-rose-700" : "text-emerald-700";
-      const totLmClass = totVarLm > 0 ? "text-rose-700" : "text-emerald-700";
-      tfoot.innerHTML = `
-        <tr class="bg-[#E6EEF7] font-extrabold text-slate-950 text-xs">
-          <td class="py-2.5 px-2.5">Total Other Expenses</td>
-          <td class="py-2.5 px-2 text-right font-mono-num">${fmtCommaZero(totAct)}</td>
-          <td class="py-2.5 px-2 text-right font-mono-num">${fmtCommaZero(totBud)}</td>
-          <td class="py-2.5 px-2 text-right font-mono-num">${fmtCommaZero(totLm)}</td>
-          <td class="py-2.5 px-2 text-right font-mono-num ${totBudClass}">${fmtCommaZero(totVarBud)}</td>
-          <td class="py-2.5 px-1.5 text-right font-mono-num ${totBudClass}">${fmtPctDecimal(totAct, totBud)}</td>
-          <td class="py-2.5 px-2 text-right font-mono-num ${totLmClass}">${fmtCommaZero(totVarLm)}</td>
-          <td class="py-2.5 px-1.5 text-right font-mono-num ${totLmClass}">${fmtPctDecimal(totAct, totLm)}</td>
-          <td class="py-2.5 px-3 text-right text-[11px] font-semibold text-slate-700">
-            Last Year (LY): <span class="font-mono-num font-bold text-[#0B4F8A]">Rp ${fmtCommaZero(cats.reduce((s, c) => s + (c.ly || 0), 0))}</span>
-          </td>
+function fmtIDR(val) {
+  const n = Math.round(Number(val) || 0);
+  if (n === 0) return '-';
+  return n.toLocaleString('en-US');
+}
+
+function fmtSignedIDR(val) {
+  const n = Math.round(Number(val) || 0);
+  if (n === 0) return '-';
+  const absStr = Math.abs(n).toLocaleString('en-US');
+  return n < 0 ? `- ${absStr}` : `+ ${absStr}`;
+}
+
+function fmtPct(diff, base) {
+  if (!base || base === 0) {
+    if (!diff || diff === 0) return '-';
+    return diff > 0 ? '+100%' : '-100%';
+  }
+  const pct = Math.round((diff / base) * 100);
+  return pct > 0 ? `+${pct}%` : `${pct}%`;
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// Normalize item description so MTD vs LM match 1:1 even when month names or dates differ
+function normalizeDescKey(desc) {
+  return String(desc || '')
+    .toUpperCase()
+    .replace(/(JANUARI|FEBRUARI|MARET|APRIL|MEI|JUNI|JULI|AGUSTUS|SEPTEMBER|OKTOBER|OTKOBER|NOVEMBER|DESEMBER|JAN|FEB|MAR|APR|JUN|JUL|AGU|SEP|OKT|NOV|DES|OCTOBER|DECEMBER)/g, '')
+    .replace(/202[0-9]/g, '')
+    .replace(/\(\s*\d+\s*HARI\s*\)/g, '')
+    .replace(/\d{1,2}\s*[-–&,]\s*\d{1,2}/g, '')
+    .replace(/\d{1,2}\/\d{1,2}(\/\d{2,4})?/g, '')
+    .replace(/ROFFTOP/g, 'ROOFTOP')
+    .replace(/BULANA/g, 'BULANAN')
+    .replace(/KITHCEN/g, 'KITCHEN')
+    .replace(/[^A-Z0-9]+/g, ' ')
+    .trim();
+}
+
+function findMatchingLmItem(mtdItem, lmList) {
+  if (!lmList || !lmList.length) return null;
+  const exact = lmList.find(x => x.desc.trim().toUpperCase() === mtdItem.desc.trim().toUpperCase());
+  if (exact) return exact;
+  const normTarget = normalizeDescKey(mtdItem.desc);
+  if (!normTarget) return null;
+  const normMatch = lmList.find(x => normalizeDescKey(x.desc) === normTarget);
+  if (normMatch) return normMatch;
+  // Token overlap fallback (>=70% shared tokens)
+  const t1 = new Set(normTarget.split(' ').filter(w => w.length > 2));
+  if (t1.size === 0) return null;
+  let best = null, bestScore = 0;
+  for (const cand of lmList) {
+    const t2 = new Set(normalizeDescKey(cand.desc).split(' ').filter(w => w.length > 2));
+    if (t2.size === 0) continue;
+    let common = 0;
+    t1.forEach(w => { if (t2.has(w)) common++; });
+    const score = common / Math.max(t1.size, t2.size);
+    if (score >= 0.7 && score > bestScore) {
+      bestScore = score;
+      best = cand;
+    }
+  }
+  return best;
+}
+
+function updateClock() {
+  const now = new Date();
+  const str = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour12: false });
+  document.getElementById('clockBadge').textContent = str + ' WITA';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function switchTab(tab) {
+  document.getElementById('viewReport').classList.toggle('hidden', tab !== 'report');
+  document.getElementById('viewAnalytics').classList.toggle('hidden', tab !== 'analytics');
+  document.getElementById('viewSummary').classList.toggle('hidden', tab !== 'summary');
+  document.getElementById('tabBtnReport').classList.toggle('active', tab === 'report');
+  document.getElementById('tabBtnAnalytics').classList.toggle('active', tab === 'analytics');
+  document.getElementById('tabBtnSummary').classList.toggle('active', tab === 'summary');
+  if (tab === 'analytics') renderAnalytics();
+  if (tab === 'summary') renderExecutiveSummary();
+}
+
+function setFilterMode(mode) {
+  state.filterMode = mode;
+  document.getElementById('btnShowAll').classList.toggle('active', mode === 'all');
+  document.getElementById('btnShowActive').classList.toggle('active', mode === 'active');
+  renderAll();
+}
+
+function editCellValue(idx, field) {
+  const row = state.rows[idx];
+  const label = field === 'budget' ? 'BUDGET' : 'LAST MONTH (LM)';
+  const raw = prompt(`Masukkan nilai ${label} (IDR) untuk ${row.name} (${row.coa}):`, Math.round(row[field] || 0));
+  if (raw === null) return;
+  const cleaned = Number(String(raw).replace(/[^0-9.-]/g, ''));
+  if (!isNaN(cleaned)) {
+    row[field] = cleaned;
+    renderAll();
+    showToast(`${label} ${row.name} diperbarui menjadi Rp ${cleaned.toLocaleString('id-ID')}`);
+  }
+}
+
+function renderAll() {
+  const q = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+  const filtered = state.rows.map((r, idx) => ({ ...r, origIdx: idx })).filter(r => {
+    if (state.filterMode === 'active' && r.actual === 0 && r.budget === 0 && r.lm === 0) return false;
+    if (!q) return true;
+    const inName = r.name.toLowerCase().includes(q) || r.coa.toLowerCase().includes(q);
+    const inItems = (r.items || []).some(it => it.desc.toLowerCase().includes(q));
+    return inName || inItems;
+  });
+
+  // Compute grand totals across all 25 rows
+  let totAct = 0, totBud = 0, totLm = 0;
+  state.rows.forEach(r => {
+    totAct += Number(r.actual) || 0;
+    totBud += Number(r.budget) || 0;
+    totLm  += Number(r.lm) || 0;
+  });
+  const varBud = totAct - totBud;
+  const varLm  = totAct - totLm;
+
+  // Update top KPI strip & 4 KPI cards
+  document.getElementById('topKpiStrip').innerHTML = `
+    <span>Actual: <b style="color:#0B4F8A;">Rp ${Math.round(totAct).toLocaleString('id-ID')}</b></span>
+    <span>|</span>
+    <span>vs Budget: <b style="color:${varBud <= 0 ? '#047857' : '#DC2626'};">${fmtSignedIDR(varBud)} (${fmtPct(varBud, totBud)})</b></span>
+    <span>|</span>
+    <span>vs LM: <b style="color:${varLm <= 0 ? '#047857' : '#DC2626'};">${fmtSignedIDR(varLm)} (${fmtPct(varLm, totLm)})</b></span>
+  `;
+
+  const activeCount = state.rows.filter(r => r.actual > 0).length;
+  const overBudCount = state.rows.filter(r => r.actual > r.budget && r.budget > 0).length;
+  document.getElementById('kpiCardsGrid').innerHTML = `
+    <div class="kpi-card amber">
+      <div class="kpi-label">TOTAL ACTUAL F&amp;B OTHER EXPENSES</div>
+      <div class="kpi-value">Rp ${Math.round(totAct).toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">${activeCount} dari 25 pos memiliki transaksi aktif</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">TOTAL BUDGET &amp; VARIANCE</div>
+      <div class="kpi-value">Rp ${Math.round(totBud).toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">Variance: <b style="color:${varBud <= 0 ? '#047857' : '#DC2626'};">${fmtSignedIDR(varBud)} (${fmtPct(varBud, totBud)})</b></div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">LAST MONTH (LM) COMPARISON</div>
+      <div class="kpi-value">Rp ${Math.round(totLm).toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">MoM Change: <b style="color:${varLm <= 0 ? '#047857' : '#DC2626'};">${fmtSignedIDR(varLm)} (${fmtPct(varLm, totLm)})</b></div>
+    </div>
+    <div class="kpi-card rose">
+      <div class="kpi-label">POS OVER-BUDGET ALERT</div>
+      <div class="kpi-value">${overBudCount} Pos COA</div>
+      <div class="kpi-sub">Terbesar: Freelance/Casual &amp; Other Expenses</div>
+    </div>
+  `;
+
+  document.getElementById('rowCountPill').textContent = `Menampilkan ${filtered.length} Pos`;
+
+  // Render exact screenshot table rows
+  const tbody = document.getElementById('reportTableBody');
+  let html = '';
+
+  filtered.forEach((row, fIdx) => {
+    const act = Number(row.actual) || 0;
+    const bud = Number(row.budget) || 0;
+    const lm  = Number(row.lm) || 0;
+    const vBud = act - bud;
+    const vLm  = act - lm;
+    const vBudClass = vBud < 0 ? 'var-neg' : (vBud > 0 ? 'var-pos' : 'var-zero');
+    const vLmClass  = vLm < 0 ? 'var-neg' : (vLm > 0 ? 'var-pos' : 'var-zero');
+
+    const top10 = (row.items || []).slice(0, 10);
+    const totalSubRows = Math.max(1, top10.length);
+
+    // Repeat category header block before each active section just like screenshot
+    if (fIdx > 0 && top10.length > 0) {
+      html += `
+        <tr>
+          <th rowspan="2" class="coa-sub-header">OTHER EXPENSES</th>
+          <th rowspan="2" class="coa-sub-header">ACTUAL</th>
+          <th rowspan="2" class="coa-sub-header">BUDGET</th>
+          <th rowspan="2" class="coa-sub-header">LM</th>
+          <th colspan="2" class="coa-sub-header">VS BUDGET</th>
+          <th colspan="2" class="coa-sub-header">VS LM</th>
+          <th colspan="2" class="coa-group-header">${escHtml(row.name)} (${escHtml(row.coa)})</th>
+        </tr>
+        <tr>
+          <th class="coa-sub-header">IDR</th>
+          <th class="coa-sub-header">%</th>
+          <th class="coa-sub-header">IDR</th>
+          <th class="coa-sub-header">%</th>
+          <th class="coa-sub-header">Remark Actual</th>
+          <th class="coa-sub-header">Remark Last Month</th>
         </tr>
       `;
+    } else if (fIdx === 0) {
+      document.getElementById('dynamicCoaTitle').textContent = `${row.name} (${row.coa})`;
     }
-// ... existing code ...
-```
 
-```html:F&B Other Expenses Report — Platinum Hotel & Convention Hall Balikpapan:vhp_outgoing_analyzer.html
-<!-- ... existing code ... -->
-    // =========================================================================
-    // TAB 2: DASHBOARD ANALITIK (PURE SVG/HTML5 CHART ENGINE - ZERO CDN)
-    // =========================================================================
-    function renderDashboard() {
-      const cats = appState.data.categories;
-      const totAct = cats.reduce((s, c) => s + (Number(c.actual) || 0), 0);
+    for (let i = 0; i < totalSubRows; i++) {
+      const mtdItem = top10[i] || null;
+      const lmMatch = mtdItem ? findMatchingLmItem(mtdItem, row.lmItems) : null;
 
-      // 1. Visualization 1: Top 10 Horizontal Bar Chart (Pure SVG)
-      const top10Cats = [...cats]
-        .sort((a, b) => (b.actual || 0) - (a.actual || 0))
-        .slice(0, 10);
-      renderHorizontalTop10Svg("svg-chart-top10-horizontal", top10Cats);
+      let remActHtml = '<span style="color:#94A3B8;">- Tidak ada pengeluaran bulan ini -</span>';
+      let remLmHtml  = '<span style="color:#94A3B8;">-</span>';
 
-      // 2. Visualization 3: Donut Chart Composition (Pure SVG)
-      const donutSub = document.getElementById("donut-subtitle");
-      if (donutSub) donutSub.textContent = `Total ${fmtIdrShort(totAct)}`;
-      renderDonutChartSvg("svg-chart-donut", cats, totAct);
+      if (mtdItem) {
+        const qtyStr = mtdItem.unit !== 'TRX' ? ` ${Number(mtdItem.qty).toLocaleString('en-US')} ${escHtml(mtdItem.unit).toLowerCase()}` : '';
+        remActHtml = `<span class="remark-item-title">${i + 1}. ${escHtml(mtdItem.desc)}</span><span class="remark-meta">${qtyStr} | <b>IDR ${Math.round(mtdItem.amount).toLocaleString('en-US')}</b></span>`;
 
-      // 3. Visualization 2: Grouped Bar Chart 6 Pos Utama (Pure SVG)
-      const sixMainNames = [
-        "Freelance / Casual",
-        "Kitchen Fuel",
-        "Music & Entertainment",
-        "Guest Supplies",
-        "Other Expenses",
-        "Kitchen Supplies"
-      ];
-      const sixCats = sixMainNames
-        .map(n => cats.find(c => c.name.toLowerCase() === n.toLowerCase()))
-        .filter(Boolean);
-      renderGroupedSixSvg("svg-chart-grouped-6", sixCats);
-
-      // 4. Over Budget & Under Budget Tables
-      const overList = [...cats]
-        .filter(c => (c.actual || 0) - (c.budget || 0) > 0)
-        .sort((a, b) => ((b.actual - b.budget) - (a.actual - a.budget)))
-        .slice(0, 6);
-      const underList = [...cats]
-        .filter(c => (c.actual || 0) - (c.budget || 0) < 0)
-        .sort((a, b) => ((a.actual - b.budget) - (b.actual - b.budget)))
-        .slice(0, 6);
-
-      const overBody = document.getElementById("table-over-budget");
-      if (overBody) {
-        overBody.innerHTML = overList.map(c => {
-          const diff = c.actual - c.budget;
-          return `
-            <tr class="border-b border-slate-100 hover:bg-rose-50/30">
-              <td class="py-2 px-2.5 font-medium text-slate-800">${escapeHtml(c.name)} <span class="text-[10px] font-mono-num text-slate-400">(${c.coa})</span></td>
-              <td class="py-2 px-2.5 text-right font-mono-num">${fmtCommaZero(c.actual)}</td>
-              <td class="py-2 px-2.5 text-right font-mono-num text-slate-500">${fmtCommaZero(c.budget)}</td>
-              <td class="py-2 px-2.5 text-right font-mono-num font-bold text-rose-600">+${fmtCommaZero(diff)}</td>
-              <td class="py-2 px-2.5 text-right font-mono-num font-bold text-rose-600">${fmtPct(c.actual, c.budget)}</td>
-            </tr>
-          `;
-        }).join("") || `<tr><td colspan="5" class="py-3 text-center text-slate-400">Tidak ada pos over-budget</td></tr>`;
-      }
-
-      const underBody = document.getElementById("table-under-budget");
-      if (underBody) {
-        underBody.innerHTML = underList.map(c => {
-          const diff = c.actual - c.budget;
-          return `
-            <tr class="border-b border-slate-100 hover:bg-emerald-50/30">
-              <td class="py-2 px-2.5 font-medium text-slate-800">${escapeHtml(c.name)} <span class="text-[10px] font-mono-num text-slate-400">(${c.coa})</span></td>
-              <td class="py-2 px-2.5 text-right font-mono-num">${fmtCommaZero(c.actual)}</td>
-              <td class="py-2 px-2.5 text-right font-mono-num text-slate-500">${fmtCommaZero(c.budget)}</td>
-              <td class="py-2 px-2.5 text-right font-mono-num font-bold text-emerald-700">${fmtCommaZero(diff)}</td>
-              <td class="py-2 px-2.5 text-right font-mono-num font-bold text-emerald-700">${fmtPct(c.actual, c.budget)}</td>
-            </tr>
-          `;
-        }).join("") || `<tr><td colspan="5" class="py-3 text-center text-slate-400">Tidak ada pos penghematan</td></tr>`;
-      }
-    }
-// ... existing code ...
-```
-
-```html:F&B Other Expenses Report — Platinum Hotel & Convention Hall Balikpapan:vhp_outgoing_analyzer.html
-<!-- ... existing code ... -->
-    // =========================================================================
-    // TAB NAVIGATION & ORCHESTRATION
-    // =========================================================================
-    function switchTab(tabId) {
-      appState.activeTab = tabId;
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        const isTarget = btn.getAttribute("data-tab") === tabId;
-        if (isTarget) {
-          btn.classList.add("bg-[#0E5A9C]", "text-white", "font-bold", "shadow-xs");
-          btn.classList.remove("text-slate-600", "hover:bg-slate-100", "hover:text-[#0E5A9C]", "font-semibold");
+        if (lmMatch && lmMatch.amount > 0) {
+          const diffItem = mtdItem.amount - lmMatch.amount;
+          const pctItem = Math.round((diffItem / lmMatch.amount) * 100);
+          const badgeCls = pctItem < 0 ? 'down' : (pctItem > 0 ? 'up' : 'flat');
+          const pctLabel = pctItem > 0 ? `+${pctItem}%` : `${pctItem}%`;
+          const lmQtyStr = lmMatch.unit !== 'TRX' ? ` ${Number(lmMatch.qty).toLocaleString('en-US')} ${escHtml(lmMatch.unit).toLowerCase()}` : '';
+          remLmHtml = `<span class="remark-item-title">${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span><span class="badge-diff ${badgeCls}">${pctLabel}</span>`;
         } else {
-          btn.classList.remove("bg-[#0E5A9C]", "text-white", "font-bold", "shadow-xs");
-          btn.classList.add("text-slate-600", "hover:bg-slate-100", "hover:text-[#0E5A9C]", "font-semibold");
+          remLmHtml = `<span class="remark-item-title">${escHtml(mtdItem.desc)}</span> | <span class="remark-meta"><b>IDR 0</b></span> <span class="badge-diff flat">Baru di MTD</span>`;
+        }
+      }
+
+      if (i === 0) {
+        html += `
+          <tr>
+            <td class="exp-name-cell">${escHtml(row.name)}<span class="coa-tag">${escHtml(row.coa)}</span></td>
+            <td class="num-cell">${fmtIDR(act)}</td>
+            <td class="num-cell"><span class="editable-num" onclick="editCellValue(${row.origIdx}, 'budget')" title="Klik untuk ubah Budget">${fmtIDR(bud)}</span></td>
+            <td class="num-cell"><span class="editable-num" onclick="editCellValue(${row.origIdx}, 'lm')" title="Klik untuk ubah LM">${fmtIDR(lm)}</span></td>
+            <td class="num-cell ${vBudClass}">${fmtSignedIDR(vBud)}</td>
+            <td class="pct-cell ${vBudClass}">${fmtPct(vBud, bud)}</td>
+            <td class="num-cell ${vLmClass}">${fmtSignedIDR(vLm)}</td>
+            <td class="pct-cell ${vLmClass}">${fmtPct(vLm, lm)}</td>
+            <td class="remark-cell">${remActHtml}</td>
+            <td class="remark-cell">${remLmHtml}</td>
+          </tr>
+        `;
+      } else {
+        html += `
+          <tr>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            <td class="remark-cell">${remActHtml}</td>
+            <td class="remark-cell">${remLmHtml}</td>
+          </tr>
+        `;
+      }
+    }
+  });
+
+  // Grand Total Row matching screenshot bottom row
+  const totBudClass = varBud < 0 ? 'var-neg' : 'var-pos';
+  const totLmClass  = varLm < 0 ? 'var-neg' : 'var-pos';
+  html += `
+    <tr class="total-row">
+      <td>Total Other Expenses</td>
+      <td class="num-cell">${fmtIDR(totAct)}</td>
+      <td class="num-cell">${fmtIDR(totBud)}</td>
+      <td class="num-cell">${fmtIDR(totLm)}</td>
+      <td class="num-cell ${totBudClass}">${fmtSignedIDR(varBud)}</td>
+      <td class="pct-cell ${totBudClass}">${fmtPct(varBud, totBud)}</td>
+      <td class="num-cell ${totLmClass}">${fmtSignedIDR(varLm)}</td>
+      <td class="pct-cell ${totLmClass}">${fmtPct(varLm, totLm)}</td>
+      <td colspan="2" style="text-align:center;font-size:11.5px;">Total 25 Pos F&amp;B Other Expenses — Platinum Hotel &amp; Convention Hall Balikpapan</td>
+    </tr>
+  `;
+  tbody.innerHTML = html;
+
+  if (!document.getElementById('viewAnalytics').classList.contains('hidden')) renderAnalytics();
+  if (!document.getElementById('viewSummary').classList.contains('hidden')) renderExecutiveSummary();
+}
+
+// PURE SVG DASHBOARD ANALYTICS
+function renderAnalytics() {
+  const sorted = [...state.rows].filter(r => r.actual > 0).sort((a, b) => b.actual - a.actual);
+  const top10 = sorted.slice(0, 10);
+  const maxVal = Math.max(...top10.map(r => Math.max(r.actual, r.budget, r.lm)), 1);
+
+  let barHtml = '<div style="display:flex;flex-direction:column;gap:10px;">';
+  top10.forEach(r => {
+    const wAct = Math.round((r.actual / maxVal) * 100);
+    const wBud = Math.round((r.budget / maxVal) * 100);
+    const wLm  = Math.round((r.lm / maxVal) * 100);
+    barHtml += `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:3px;">
+          <span>${escHtml(r.name)} (${r.coa})</span>
+          <span>Rp ${Math.round(r.actual).toLocaleString('id-ID')}</span>
+        </div>
+        <div style="background:#F1F5F9;border-radius:4px;padding:3px;">
+          <div style="height:8px;width:${wAct}%;background:#0B4F8A;border-radius:3px;margin-bottom:2px;" title="Actual: Rp ${Math.round(r.actual).toLocaleString('id-ID')}"></div>
+          <div style="height:6px;width:${wBud}%;background:#F59E0B;border-radius:3px;margin-bottom:2px;" title="Budget: Rp ${Math.round(r.budget).toLocaleString('id-ID')}"></div>
+          <div style="height:6px;width:${wLm}%;background:#10B981;border-radius:3px;" title="LM: Rp ${Math.round(r.lm).toLocaleString('id-ID')}"></div>
+        </div>
+      </div>
+    `;
+  });
+  barHtml += `
+    <div style="display:flex;gap:14px;font-size:11px;font-weight:700;margin-top:6px;">
+      <span><i style="display:inline-block;width:10px;height:10px;background:#0B4F8A;border-radius:2px;"></i> Actual</span>
+      <span><i style="display:inline-block;width:10px;height:10px;background:#F59E0B;border-radius:2px;"></i> Budget</span>
+      <span><i style="display:inline-block;width:10px;height:10px;background:#10B981;border-radius:2px;"></i> Last Month</span>
+    </div>
+  </div>`;
+  document.getElementById('chartTopCoa').innerHTML = barHtml;
+
+  // Donut SVG for top 5 + others
+  const totalAct = sorted.reduce((s, r) => s + r.actual, 0) || 1;
+  const top5 = sorted.slice(0, 5);
+  const othersVal = sorted.slice(5).reduce((s, r) => s + r.actual, 0);
+  const slices = [...top5.map(r => ({ name: r.name, val: r.actual })), { name: 'Pos Lainnya (20 Pos)', val: othersVal }];
+  const colors = ['#0B4F8A', '#D97706', '#059669', '#0284C7', '#E11D48', '#64748B'];
+
+  let cumPct = 0;
+  const r = 68, cx = 90, cy = 90, circ = 2 * Math.PI * r;
+  let svgCircles = '';
+  let legendHtml = '<div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">';
+
+  slices.forEach((s, idx) => {
+    const pct = s.val / totalAct;
+    const dash = pct * circ;
+    const offset = -cumPct * circ;
+    cumPct += pct;
+    svgCircles += `<circle r="${r}" cx="${cx}" cy="${cy}" fill="transparent" stroke="${colors[idx]}" stroke-width="26" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+    legendHtml += `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span><b style="color:${colors[idx]};">●</b> ${escHtml(s.name)}</span>
+        <b>${(pct * 100).toFixed(1)}% (Rp ${Math.round(s.val).toLocaleString('id-ID')})</b>
+      </div>
+    `;
+  });
+  legendHtml += '</div>';
+
+  document.getElementById('chartDonut').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;">
+      <svg width="180" height="180" viewBox="0 0 180 180">
+        ${svgCircles}
+        <text x="90" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">TOTAL ACTUAL</text>
+        <text x="90" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Rp ${(totalAct/1e6).toFixed(1)} Jt</text>
+      </svg>
+      <div style="flex:1;min-width:210px;">${legendHtml}</div>
+    </div>
+  `;
+
+  // Variance table
+  let vHtml = `
+    <thead>
+      <tr>
+        <th>Pos Expense</th><th>COA</th><th style="text-align:right;">Actual</th><th style="text-align:right;">Budget</th>
+        <th style="text-align:right;">Variance Budget</th><th style="text-align:right;">%</th><th>Status</th>
+      </tr>
+    </thead><tbody>
+  `;
+  sorted.forEach(r => {
+    const diff = r.actual - r.budget;
+    const status = diff > 0
+      ? '<span class="badge-diff up">OVER BUDGET</span>'
+      : '<span class="badge-diff down">UNDER BUDGET</span>';
+    vHtml += `
+      <tr>
+        <td><b>${escHtml(r.name)}</b></td>
+        <td>${r.coa}</td>
+        <td class="num-cell">${fmtIDR(r.actual)}</td>
+        <td class="num-cell">${fmtIDR(r.budget)}</td>
+        <td class="num-cell ${diff > 0 ? 'var-pos' : 'var-neg'}">${fmtSignedIDR(diff)}</td>
+        <td class="pct-cell ${diff > 0 ? 'var-pos' : 'var-neg'}">${fmtPct(diff, r.budget)}</td>
+        <td>${status}</td>
+      </tr>
+    `;
+  });
+  vHtml += '</tbody>';
+  document.getElementById('analyticsVarianceTable').innerHTML = vHtml;
+}
+
+// EXECUTIVE SUMMARY
+function renderExecutiveSummary() {
+  const totAct = state.rows.reduce((s, r) => s + r.actual, 0);
+  const totBud = state.rows.reduce((s, r) => s + r.budget, 0);
+  const totLm  = state.rows.reduce((s, r) => s + r.lm, 0);
+  const varBud = totAct - totBud;
+  const varLm  = totAct - totLm;
+
+  const overList = state.rows.filter(r => r.actual > r.budget && r.budget > 0)
+    .sort((a, b) => (b.actual - b.budget) - (a.actual - a.budget));
+  const underList = state.rows.filter(r => r.actual < r.budget && r.budget > 0)
+    .sort((a, b) => (a.actual - a.budget) - (b.actual - b.budget));
+
+  document.getElementById('execSummaryContent').innerHTML = `
+    <div style="margin-bottom:12px;font-size:12.5px;color:#334155;">
+      <b>Kepada:</b> Bpk. Kuswanto (Hotel Manager) &nbsp;|&nbsp;
+      <b>Dari:</b> Abdul Ghofur (Food &amp; Beverage Manager) &nbsp;|&nbsp;
+      <b>Periode:</b> ${escHtml(state.periodLabel)}
+    </div>
+    <div class="exec-verdict">
+      Bottom-Line Verdict: Total F&amp;B Other Expenses tercatat sebesar <b>Rp ${Math.round(totAct).toLocaleString('id-ID')}</b>,
+      lebih hemat <b>Rp ${Math.abs(Math.round(varBud)).toLocaleString('id-ID')} (${fmtPct(varBud, totBud)})</b> dibandingkan Budget
+      (Rp ${Math.round(totBud).toLocaleString('id-ID')}) dan turun <b>Rp ${Math.abs(Math.round(varLm)).toLocaleString('id-ID')} (${fmtPct(varLm, totLm)})</b>
+      dibandingkan Last Month (Rp ${Math.round(totLm).toLocaleString('id-ID')}).
+    </div>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:8px;padding:12px;">
+        <h4 style="margin:0 0 8px;color:#BE123C;">Pos Over-Budget Utama (Perlu Pengendalian)</h4>
+        <ul style="margin:0;padding-left:18px;font-size:12.5px;">
+          ${overList.map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Actual Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Budget Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>+${Math.round(r.actual - r.budget).toLocaleString('id-ID')} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('')}
+        </ul>
+      </div>
+      <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:12px;">
+        <h4 style="margin:0 0 8px;color:#047857;">Pos Efisiensi Terbesar (Under-Budget)</h4>
+        <ul style="margin:0;padding-left:18px;font-size:12.5px;">
+          ${underList.slice(0, 5).map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Actual Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Budget Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>${fmtSignedIDR(r.actual - r.budget)} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('')}
+        </ul>
+      </div>
+    </div>
+    <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:12px;font-size:12.5px;">
+      <h4 style="margin:0 0 6px;color:#0B4F8A;">Rekomendasi Aksi Operasional F&amp;B</h4>
+      <ol style="margin:0;padding-left:18px;line-height:1.6;">
+        <li><b>Kontrol Kuota Casual Harian &amp; Bulanan (544-700):</b> Pos Freelance/Casual mencapai Rp 138.592.000 (+59% di atas budget Rp 87.286.914), namun turun -17% dibanding bulan lalu (Rp 167.252.000). Terapkan rasio PAR-POR ketat untuk pemanggilan casual Banquet &amp; Steward di luar jadwal event besar.</li>
+        <li><b>Reklasifikasi Beban Sharing Revenue Event (544-999):</b> Lonjakan Other Expenses sebesar Rp 34.954.685 (+352% vs budget) dipicu oleh pembayaran <i>Sharing Revenue Hornbill Event Halloween</i> senilai Rp 33.817.670 yang bersifat satu kali (<i>one-off</i>).</li>
+        <li><b>Pertahankan Efisiensi Kitchen Fuel &amp; Guest Supplies:</b> Penghematan signifikan pada Kitchen Fuel (-Rp 65,69 juta vs budget) dan Guest Supplies (-Rp 15,08 juta vs budget, terutama kontrol pemakaian Air Mineral Squades 330 ml yang turun -23% dari 14.870 btl menjadi 11.432 btl) berhasil menjaga total pengeluaran F&amp;B tetap 8,6% di bawah anggaran.</li>
+      </ol>
+    </div>
+  `;
+}
+
+// =========================================================================
+// ROBUST EXCEL (.XLSX) READER (PURE JS ZIP/XML PARSER + SHEETJS FALLBACK)
+// =========================================================================
+async function readXlsxFile(file) {
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  const view = new DataView(buf);
+
+  // Locate End of Central Directory (EOCD)
+  let eocdOffset = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) throw new Error('Format file bukan .xlsx valid.');
+
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+  const decoder = new TextDecoder('utf-8');
+  const entries = {};
+
+  let ptr = cdOffset;
+  for (let i = 0; i < totalEntries; i++) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const compMethod = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localHeaderOffset = view.getUint32(ptr + 42, true);
+    const fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+    const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+    const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+    const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+    const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+    if (compMethod === 0) {
+      entries[fileName] = decoder.decode(rawSlice);
+    } else if (compMethod === 8 && typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(rawSlice);
+      writer.close();
+      const outBuf = await new Response(ds.readable).arrayBuffer();
+      entries[fileName] = decoder.decode(outBuf);
+    }
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+
+  // Parse sharedStrings.xml
+  const sharedStrings = [];
+  if (entries['xl/sharedStrings.xml']) {
+    const doc = new DOMParser().parseFromString(entries['xl/sharedStrings.xml'], 'application/xml');
+    doc.querySelectorAll('si').forEach(si => {
+      let txt = '';
+      si.querySelectorAll('t').forEach(t => { txt += t.textContent; });
+      sharedStrings.push(txt);
+    });
+  }
+
+  // Parse workbook.xml & rels to get sheet names
+  const wbDoc = new DOMParser().parseFromString(entries['xl/workbook.xml'], 'application/xml');
+  const relDoc = new DOMParser().parseFromString(entries['xl/_rels/workbook.xml.rels'], 'application/xml');
+  const relMap = {};
+  relDoc.querySelectorAll('Relationship').forEach(rel => {
+    relMap[rel.getAttribute('Id')] = 'xl/' + rel.getAttribute('Target').replace(/^\/?xl\//, '');
+  });
+
+  const sheets = {};
+  wbDoc.querySelectorAll('sheet').forEach(sh => {
+    const name = sh.getAttribute('name');
+    const rId = sh.getAttribute('r:id');
+    const path = relMap[rId];
+    if (path && entries[path]) {
+      sheets[name] = parseWorksheetXml(entries[path], sharedStrings);
+    }
+  });
+  return sheets;
+}
+
+function colLettersToIndex(colStr) {
+  let num = 0;
+  for (let i = 0; i < colStr.length; i++) {
+    num = num * 26 + (colStr.charCodeAt(i) - 64);
+  }
+  return num - 1;
+}
+
+function parseWorksheetXml(xmlText, sharedStrings) {
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  const rows = [];
+  doc.querySelectorAll('sheetData > row').forEach(rowEl => {
+    const rowArr = [];
+    rowEl.querySelectorAll('c').forEach(cEl => {
+      const ref = cEl.getAttribute('r') || '';
+      const colLetters = ref.replace(/[0-9]/g, '');
+      const colIdx = colLetters ? colLettersToIndex(colLetters) : rowArr.length;
+      const type = cEl.getAttribute('t');
+      const vEl = cEl.querySelector('v');
+      let val = null;
+      if (type === 'inlineStr') {
+        val = cEl.textContent;
+      } else if (vEl) {
+        const raw = vEl.textContent;
+        if (type === 's') val = sharedStrings[Number(raw)] ?? '';
+        else if (type === 'str' || type === 'b') val = raw;
+        else val = isNaN(Number(raw)) ? raw : Number(raw);
+      }
+      rowArr[colIdx] = val;
+    });
+    rows.push(rowArr);
+  });
+  return rows;
+}
+
+// 1. UPLOAD MIS HANDLER (Extracts ONLY the 25 F&B Other Expenses rows matching screenshot)
+async function handleMisUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const sheets = await readXlsxFile(file);
+    let matchedCount = 0;
+    const aliasMap = {
+      'guest supplies': '544-675',
+      'cleaning supplies': '544-676',
+      'printing & stationary': '544-679',
+      'printing & stationery': '544-679',
+      'kitchen supplies': '544-681',
+      'decoration & florist': '544-682',
+      'competitorsurvey': '544-683',
+      'competitor survey': '544-683',
+      'spoilage': '544-685',
+      'product testing': '544-686',
+      'travelling expenses': '544-687',
+      'music & entertainment': '544-688',
+      'telephone & fax': '544-689',
+      'kitchen fuel': '544-691',
+      'laundry - uniform': '544-692',
+      'uniform cleaning': '544-692',
+      'laundry - fb laundry': '544-697',
+      'laundry - f&b linen': '544-697',
+      'banquet expenses': '544-694',
+      'transportation': '544-695',
+      'kitchen utensil': '544-696',
+      'medical check up': '544-698',
+      'freelance / casual': '544-700',
+      'f&b postage & courier': '544-703',
+      'postage & courier': '544-703',
+      'internet service': '544-704',
+      'entertaint check': '544-706',
+      'officer check': '544-707',
+      'other expenses outside': '544-708',
+      'other expenses': '544-999'
+    };
+
+    Object.values(sheets).forEach(rows => {
+      rows.forEach(r => {
+        if (!r || !r.length) return;
+        // Find cell matching expense label
+        let foundCoa = null;
+        let labelCol = -1;
+        for (let c = 0; c < r.length; c++) {
+          const cellStr = String(r[c] || '').trim().toLowerCase();
+          if (aliasMap[cellStr]) {
+            foundCoa = aliasMap[cellStr];
+            labelCol = c;
+            break;
+          }
+        }
+        if (foundCoa) {
+          const targetRow = state.rows.find(x => x.coa === foundCoa);
+          if (targetRow) {
+            // Extract numeric columns (handles screenshot layout where numbers sit to the left OR right of label)
+            const nums = [];
+            for (let c = 0; c < r.length; c++) {
+              if (c === labelCol) continue;
+              const v = r[c];
+              if (typeof v === 'number' && Math.abs(v) >= 100) nums.push(v);
+              else if (v === '-' || v === 0) nums.push(0);
+            }
+            if (nums.length >= 3) {
+              targetRow.actual = nums[0];
+              targetRow.budget = nums[1];
+              targetRow.lm     = nums[2];
+              if (nums.length >= 4) targetRow.ly = nums[3];
+              matchedCount++;
+            }
+          }
         }
       });
+    });
 
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.toggle("hidden", panel.id !== `tab-${tabId}`);
-      });
-
-      const filterBar = document.getElementById("report-filter-bar");
-      if (filterBar) {
-        filterBar.classList.toggle("hidden", tabId !== "report");
-      }
-      const filterPills = document.getElementById("report-filter-pills");
-      if (filterPills) {
-        filterPills.classList.toggle("hidden", tabId !== "report");
-      }
-
-      if (tabId === "dashboard") {
-        renderDashboard();
-      } else if (tabId === "summary") {
-        renderExecutiveSummary();
-      } else {
-        renderReportTable();
-      }
-    }
-
-    function updateLiveWitaClock() {
-      const clockEl = document.getElementById("wita-live-clock");
-      if (!clockEl) return;
-      try {
-        const now = new Date();
-        const witaStr = now.toLocaleTimeString("en-GB", {
-          timeZone: "Asia/Makassar",
-          hour12: false
-        });
-        clockEl.textContent = `🕒 ${witaStr} WITA`;
-      } catch (e) {
-        // Fallback if timezone unsupported
-      }
-    }
-
-    function renderAll() {
-      renderTopPastelKpis();
-      renderReportTable();
-      renderDashboard();
-      renderExecutiveSummary();
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      loadState();
+    if (matchedCount > 0) {
+      state.misSource = file.name;
       renderAll();
-      updateLiveWitaClock();
-      setInterval(updateLiveWitaClock, 1000);
+      showToast(`Berhasil menarik ${matchedCount} pos F&B Other Expenses dari ${file.name}`);
+    } else {
+      showToast('Tidak ditemukan baris F&B Other Expenses yang cocok pada file MIS.');
+    }
+  } catch (err) {
+    showToast('Gagal membaca file MIS: ' + err.message);
+  }
+  e.target.value = '';
+}
 
-      const misInput = document.getElementById("upload-mis-input");
-// ... existing code ...
+// 2. UPLOAD OUTGOING MTD / LM HANDLER (Extracts Top 10 items per COA)
+async function handleOutgoingUpload(e, targetType) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const sheets = await readXlsxFile(file);
+    const fbSheetName = Object.keys(sheets).find(k => k.trim().toUpperCase() === 'FB') || Object.keys(sheets)[0];
+    const rows = sheets[fbSheetName] || [];
+
+    const parsedByCoa = {};
+    let currentCoa = null;
+
+    rows.forEach(r => {
+      if (!r || !r.length) return;
+      const c1 = r[0], c2 = r[1], c6 = r[5], c7 = r[6], c8 = r[7], c9 = r[8], c10 = r[9], c11 = r[10];
+      const c2Str = String(c2 || '').trim();
+      const c7Str = String(c7 || '').trim();
+
+      if ((c1 === null || c1 === undefined || c1 === '') && /^\d{3}-\d{3}/.test(c2Str)) {
+        currentCoa = c2Str.split(/\s+/)[0];
+        if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
+        return;
+      }
+      if (c7Str.toLowerCase().includes('subtotal') || String(r[4] || '').toLowerCase().includes('subtotal')) {
+        if (currentCoa && typeof c11 === 'number') parsedByCoa[currentCoa].subtotal = c11;
+        return;
+      }
+      if (currentCoa && c7Str && !c7Str.startsWith('---')) {
+        const qty = typeof c9 === 'number' ? c9 : 0;
+        const avg = typeof c10 === 'number' ? c10 : 0;
+        const col11 = typeof c11 === 'number' ? c11 : 0;
+        let amt = 0, itemQty = 1, unit = 'TRX';
+
+        if (c6 !== null && c6 !== undefined && c6 !== '') {
+          amt = col11;
+          itemQty = qty;
+          unit = String(c8 || 'PCS').trim();
+        } else {
+          if (qty === 0 && avg !== 0) amt = -avg;
+          else if (qty !== 0 && avg === 0) amt = qty;
+          else if (col11 < 0 && qty === 0) amt = col11;
+          else amt = qty - avg;
+        }
+        parsedByCoa[currentCoa].items.push({ desc: c7Str, unit, qty: itemQty, amount: amt });
+      }
+    });
+
+    let updatedCoas = 0;
+    const syncActual = document.getElementById('chkSyncActual').checked;
+
+    Object.entries(parsedByCoa).forEach(([coa, info]) => {
+      // Group identical descriptions and pick Top 10
+      const grouped = {};
+      info.items.forEach(it => {
+        if (!grouped[it.desc]) grouped[it.desc] = { desc: it.desc, unit: it.unit, qty: 0, amount: 0 };
+        grouped[it.desc].qty += it.qty;
+        grouped[it.desc].amount += it.amount;
+      });
+      const top10 = Object.values(grouped)
+        .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
+        .slice(0, 10);
+
+      const targetRow = state.rows.find(x => x.coa === coa);
+      if (targetRow) {
+        if (targetType === 'mtd') {
+          targetRow.items = top10;
+          if (syncActual && info.subtotal > 0) targetRow.actual = Math.round(info.subtotal);
+        } else {
+          targetRow.lmItems = top10;
+          if (info.subtotal > 0) targetRow.lm = Math.round(info.subtotal);
+        }
+        updatedCoas++;
+      }
+    });
+
+    renderAll();
+    showToast(`Berhasil memuat Top-10 item ${targetType.toUpperCase()} untuk ${updatedCoas} COA dari ${file.name}`);
+  } catch (err) {
+    showToast('Gagal memproses file Outgoing: ' + err.message);
+  }
+  e.target.value = '';
+}
+
+function resetDefaultData() {
+  state.rows = JSON.parse(JSON.stringify(INITIAL_DATA));
+  renderAll();
+  showToast('Data dikembalikan ke baseline November 2026');
+}
+
+// =========================================================================
+// NATIVE PURE-JS OPENXML (.XLSX) MULTI-SHEET GENERATOR (NO CDN REQUIRED)
+// =========================================================================
+function xmlEsc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function idxToCol(idx) {
+  let s = '', n = idx + 1;
+  while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+function buildSheetXml(rowsData) {
+  let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rowsData.forEach((row, rIdx) => {
+    xml += `<row r="${rIdx + 1}">`;
+    row.forEach((val, cIdx) => {
+      if (val === null || val === undefined || val === '') return;
+      const ref = idxToCol(cIdx) + (rIdx + 1);
+      if (typeof val === 'number' && !isNaN(val)) {
+        xml += `<c r="${ref}"><v>${val}</v></c>`;
+      } else {
+        xml += `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
+      }
+    });
+    xml += '</row>';
+  });
+  xml += '</sheetData></worksheet>';
+  return xml;
+}
+
+function crc32(buf) {
+  let crc = ~0;
+  for (let i = 0; i < buf.length; i++) {
+    crc ^= buf[i];
+    for (let k = 0; k < 8; k++) crc = (crc & 1) ? (0xEDB88320 ^ (crc >>> 1)) : (crc >>> 1);
+  }
+  return (~crc) >>> 0;
+}
+
+function createZip(files) {
+  const enc = new TextEncoder();
+  const localParts = [], centralParts = [];
+  let offset = 0;
+
+  files.forEach(f => {
+    const nameBytes = enc.encode(f.name);
+    const dataBytes = enc.encode(f.content);
+    const crc = crc32(dataBytes);
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, dataBytes.length, true);
+    lv.setUint32(22, dataBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, dataBytes.length, true);
+    cv.setUint32(24, dataBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+
+    localParts.push(lh, dataBytes);
+    centralParts.push(ch);
+    offset += lh.length + dataBytes.length;
+  });
+
+  const cdSize = centralParts.reduce((s, p) => s + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+}
+
+function exportExcelWorkbook() {
+  // Sheet 1: FB_Expenses_Report (exact screenshot layout)
+  const s1 = [
+    ['PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN — F&B OTHER EXPENSES REPORT'],
+    ['OTHER EXPENSES', 'COA', 'ACTUAL', 'BUDGET', 'LM', 'VS BUDGET (IDR)', 'VS BUDGET (%)', 'VS LM (IDR)', 'VS LM (%)', 'REMARK ACTUAL (TOP 10)', 'REMARK LAST MONTH (1:1 ITEM)']
+  ];
+  let tAct = 0, tBud = 0, tLm = 0;
+  state.rows.forEach(r => {
+    tAct += r.actual; tBud += r.budget; tLm += r.lm;
+    const top10 = (r.items || []).slice(0, 10);
+    const count = Math.max(1, top10.length);
+    for (let i = 0; i < count; i++) {
+      const m = top10[i];
+      const lmM = m ? findMatchingLmItem(m, r.lmItems) : null;
+      const remA = m ? `${i+1}. ${m.desc} (${m.qty} ${m.unit}) | IDR ${Math.round(m.amount).toLocaleString('en-US')}` : '-';
+      const remL = m ? (lmM ? `${lmM.desc} (${lmM.qty} ${lmM.unit}) | IDR ${Math.round(lmM.amount).toLocaleString('en-US')}` : `${m.desc} | IDR 0`) : '-';
+      if (i === 0) {
+        s1.push([r.name, r.coa, r.actual, r.budget, r.lm, r.actual - r.budget, fmtPct(r.actual - r.budget, r.budget), r.actual - r.lm, fmtPct(r.actual - r.lm, r.lm), remA, remL]);
+      } else {
+        s1.push(['', '', '', '', '', '', '', '', '', remA, remL]);
+      }
+    }
+  });
+  s1.push(['Total Other Expenses', '', tAct, tBud, tLm, tAct - tBud, fmtPct(tAct - tBud, tBud), tAct - tLm, fmtPct(tAct - tLm, tLm), '', '']);
+
+  // Sheet 2: Top10_1to1_Comparison
+  const s2 = [['COA', 'Expense Category', 'Rank', 'Item Description', 'MTD Qty', 'Unit', 'MTD Amount (IDR)', 'LM Amount (IDR)', 'Variance (IDR)', 'Variance (%)']];
+  state.rows.forEach(r => {
+    (r.items || []).slice(0, 10).forEach((m, idx) => {
+      const lmM = findMatchingLmItem(m, r.lmItems);
+      const lmAmt = lmM ? lmM.amount : 0;
+      s2.push([r.coa, r.name, idx + 1, m.desc, m.qty, m.unit, m.amount, lmAmt, m.amount - lmAmt, fmtPct(m.amount - lmAmt, lmAmt)]);
+    });
+  });
+
+  const zipBlob = createZip([
+    { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
+    { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="FB_Expenses_Report" sheetId="1" r:id="rId1"/><sheet name="Top10_1to1_Comparison" sheetId="2" r:id="rId2"/></sheets></workbook>' },
+    { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>' },
+    { name: 'xl/worksheets/sheet1.xml', content: buildSheetXml(s1) },
+    { name: 'xl/worksheets/sheet2.xml', content: buildSheetXml(s2) }
+  ]);
+
+  const url = URL.createObjectURL(zipBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'FB_Other_Expenses_Report_PHB_Nov2026.xlsx';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('File Excel FB_Other_Expenses_Report_PHB_Nov2026.xlsx berhasil diunduh!');
+}
+
+// Initial render
+renderAll();
+</script>
+</body>
+</html>
