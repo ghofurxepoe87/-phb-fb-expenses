@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>F&amp;B Other Expenses Report — Platinum Hotel &amp; Convention Hall Balikpapan</title>
+<title>F&amp;B Other Expenses Report &amp; Deck — Platinum Hotel &amp; Convention Hall Balikpapan</title>
 <style>
   :root {
     --navy-dark: #073B6B;
     --navy-main: #0B4F8A;
     --navy-mid: #1261A6;
     --navy-soft: #EBF3FA;
+    --gold-accent: #D97706;
     --bg-page: #EEF3F8;
     --card-bg: #FFFFFF;
     --border: #CBD5E1;
@@ -32,16 +33,16 @@
     line-height: 1.4;
   }
 
-  /* CORPORATE HEADER (VHP CLOUD / PLATINUM BLUE) */
+  /* CORPORATE HEADER */
   .top-header {
     background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-main) 55%, var(--navy-mid) 100%);
     color: #FFFFFF;
     padding: 14px 18px;
-    border-bottom: 3px solid #D97706;
+    border-bottom: 3px solid var(--gold-accent);
     box-shadow: 0 3px 10px rgba(7, 59, 107, 0.22);
   }
   .header-inner {
-    max-width: 1620px;
+    max-width: 1640px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
@@ -78,7 +79,6 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    letter-spacing: 0.2px;
   }
   .title-block .sub-pills {
     display: flex;
@@ -96,8 +96,8 @@
     font-weight: 600;
   }
   .pill.sync {
-    background: rgba(16, 185, 129, 0.22);
-    border-color: rgba(110, 231, 183, 0.5);
+    background: rgba(16, 185, 129, 0.25);
+    border-color: rgba(110, 231, 183, 0.55);
     color: #ECFDF5;
   }
   .pill.empty {
@@ -106,22 +106,22 @@
     color: #FEF3C7;
   }
 
-  /* UPLOAD & EXPORT ACTION BUTTONS */
+  /* ACTION BAR */
   .action-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 7px;
     align-items: center;
   }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 8px 12px;
+    gap: 5px;
+    padding: 7px 11px;
     border-radius: 7px;
     border: 1px solid transparent;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -137,12 +137,16 @@
   .btn-lm:hover { background: #BAE6FD; }
   .btn-xlsx { background: #10B981; color: #FFFFFF; border-color: #059669; }
   .btn-xlsx:hover { background: #059669; }
+  .btn-ppt { background: #EA580C; color: #FFFFFF; border-color: #C2410C; }
+  .btn-ppt:hover { background: #C2410C; }
+  .btn-cloud { background: #1E293B; color: #F8FAFC; border-color: #475569; }
+  .btn-cloud:hover { background: #334155; }
   .btn-sample { background: rgba(255,255,255,0.16); color: #FFFFFF; border-color: rgba(255,255,255,0.35); }
   .btn-sample:hover { background: rgba(255,255,255,0.26); }
 
   /* MAIN CONTAINER & NAV TABS */
   .container {
-    max-width: 1620px;
+    max-width: 1640px;
     margin: 14px auto 32px;
     padding: 0 14px;
   }
@@ -165,13 +169,13 @@
     gap: 6px;
   }
   .tab-btn {
-    padding: 8px 14px;
+    padding: 8px 13px;
     border-radius: 7px;
     border: 1px solid var(--border);
     background: #F8FAFC;
     color: var(--text-muted);
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: 12px;
     cursor: pointer;
     min-height: 36px;
   }
@@ -193,7 +197,7 @@
     border: 1px solid var(--border);
   }
 
-  /* COLUMN CLEAR & STATUS CONTROL STRIP */
+  /* COLUMN CLEAR & STORAGE STRIP */
   .clear-strip {
     background: #FFFFFF;
     border: 1px solid var(--border);
@@ -225,23 +229,16 @@
     border: 1px solid #FECACA;
     background: #FFF1F2;
     color: #BE123C;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
-    min-height: 32px;
-    transition: all 0.15s ease;
+    min-height: 30px;
   }
-  .btn-clear:hover {
-    background: #FFE4E6;
-    border-color: #FDA4AF;
-  }
+  .btn-clear:hover { background: #FFE4E6; }
   .btn-clear-all {
     background: #991B1B;
     color: #FFFFFF;
     border-color: #7F1D1D;
-  }
-  .btn-clear-all:hover {
-    background: #7F1D1D;
   }
 
   /* 4 KPI CARDS */
@@ -262,23 +259,9 @@
   .kpi-card.blue  { border-left: 4px solid #0284C7; background: linear-gradient(to right, #F0F9FF, #FFFFFF 35%); }
   .kpi-card.green { border-left: 4px solid #059669; background: linear-gradient(to right, #ECFDF5, #FFFFFF 35%); }
   .kpi-card.rose  { border-left: 4px solid #E11D48; background: linear-gradient(to right, #FFF1F2, #FFFFFF 35%); }
-  .kpi-label {
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    letter-spacing: 0.4px;
-  }
-  .kpi-value {
-    font-size: 19px;
-    font-weight: 800;
-    margin: 4px 0 2px;
-    font-variant-numeric: tabular-nums;
-  }
-  .kpi-sub {
-    font-size: 11px;
-    color: var(--text-muted);
-  }
+  .kpi-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.4px; }
+  .kpi-value { font-size: 19px; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); }
 
   /* TOOLBAR */
   .toolbar {
@@ -293,12 +276,7 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .toolbar-left, .toolbar-right {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
+  .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .filter-pill {
     padding: 6px 12px;
     border-radius: 6px;
@@ -310,29 +288,22 @@
     cursor: pointer;
     min-height: 34px;
   }
-  .filter-pill.active {
-    background: var(--navy-dark);
-    color: #FFFFFF;
-    border-color: var(--navy-dark);
-  }
+  .filter-pill.active { background: var(--navy-dark); color: #FFFFFF; border-color: var(--navy-dark); }
   .search-input {
     padding: 7px 11px;
     border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 16px;
-    min-width: 230px;
+    min-width: 220px;
     background: #F8FAFC;
   }
-  @media (min-width: 768px) {
-    .search-input { font-size: 12.5px; }
-  }
+  @media (min-width: 768px) { .search-input { font-size: 12.5px; } }
   .check-label {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--text-main);
     background: #F8FAFC;
     padding: 6px 10px;
     border-radius: 6px;
@@ -340,7 +311,7 @@
     cursor: pointer;
   }
 
-  /* REPORT PANEL & EXACT SCREENSHOT TABLE */
+  /* REPORT PANEL & TABLE */
   .report-panel {
     background: #FFFFFF;
     border: 1px solid var(--border-strong);
@@ -358,23 +329,10 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .panel-banner h2 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-  }
-  .panel-banner small {
-    font-size: 11.5px;
-    opacity: 0.9;
-  }
-  .table-scroll {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+  .panel-banner h2 { margin: 0; font-size: 14px; font-weight: 700; }
+  .panel-banner small { font-size: 11.5px; opacity: 0.9; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-  /* EXACT EXCEL SCREENSHOT MATRIX TABLE */
   table.report-table {
     width: 100%;
     min-width: 1260px;
@@ -410,105 +368,37 @@
     color: #BE123C;
     cursor: pointer;
   }
-  .th-clear-btn:hover { background: #FFE4E6; }
-
   .col-exp { width: 17%; }
   .col-num { width: 8.5%; }
   .col-var-idr { width: 8.5%; }
   .col-var-pct { width: 4.5%; }
   .col-rem { width: 22.25%; }
 
-  .num-cell {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-    font-size: 12.5px;
-  }
-  .pct-cell {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    font-size: 12px;
-  }
+  .num-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12.5px; }
+  .pct-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12px; }
   .var-neg { color: var(--red-text); }
   .var-pos { color: var(--green-text); }
   .var-zero { color: #64748B; }
 
-  .coa-group-header {
-    background: #E2E8F0 !important;
-    font-weight: 800;
-    text-align: center;
-    color: #0F172A;
-    font-size: 12.5px;
-  }
-  .coa-sub-header {
-    background: #F8FAFC !important;
-    font-weight: 700;
-    text-align: center;
-    color: #1E293B;
-    font-size: 11.5px;
-  }
-  .exp-name-cell {
-    font-weight: 700;
-    color: #0F172A;
-    background: #FFFFFF;
-  }
-  .exp-name-cell .coa-tag {
-    display: block;
-    font-size: 10.5px;
-    font-weight: 600;
-    color: #64748B;
-  }
-  .editable-num {
-    cursor: pointer;
-    border-bottom: 1px dashed #94A3B8;
-    padding: 1px 2px;
-    border-radius: 3px;
-  }
-  .editable-num:hover {
-    background: #FEF3C7;
-  }
-  .remark-cell {
-    font-size: 11.5px;
-    line-height: 1.35;
-    vertical-align: top !important;
-    padding: 5px 8px !important;
-  }
-  .remark-item-title {
-    font-weight: 700;
-    color: #0F172A;
-  }
-  .remark-meta {
-    color: #334155;
-    font-variant-numeric: tabular-nums;
-  }
-  .badge-diff {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 1px 5px;
-    border-radius: 4px;
-    margin-left: 4px;
-  }
+  .coa-group-header { background: #E2E8F0 !important; font-weight: 800; text-align: center; color: #0F172A; font-size: 12.5px; }
+  .coa-sub-header { background: #F8FAFC !important; font-weight: 700; text-align: center; color: #1E293B; font-size: 11.5px; }
+  .exp-name-cell { font-weight: 700; color: #0F172A; background: #FFFFFF; }
+  .exp-name-cell .coa-tag { display: block; font-size: 10.5px; font-weight: 600; color: #64748B; }
+  .editable-num { cursor: pointer; border-bottom: 1px dashed #94A3B8; padding: 1px 2px; border-radius: 3px; }
+  .editable-num:hover { background: #FEF3C7; }
+  .remark-cell { font-size: 11.5px; line-height: 1.35; vertical-align: top !important; padding: 5px 8px !important; }
+  .remark-item-title { font-weight: 700; color: #0F172A; }
+  .remark-meta { color: #334155; font-variant-numeric: tabular-nums; }
+  .badge-diff { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
   .badge-diff.down { background: var(--green-bg); color: var(--green-text); }
   .badge-diff.up   { background: var(--red-bg); color: var(--red-text); }
   .badge-diff.flat { background: #F1F5F9; color: #475569; }
-  .total-row td {
-    background: #0F172A !important;
-    color: #FFFFFF !important;
-    font-weight: 800 !important;
-    font-size: 13px !important;
-    border-color: #0F172A !important;
-  }
+  .total-row td { background: #0F172A !important; color: #FFFFFF !important; font-weight: 800 !important; font-size: 13px !important; border-color: #0F172A !important; }
   .total-row td.var-neg { color: #FCA5A5 !important; }
   .total-row td.var-pos { color: #6EE7B7 !important; }
 
-  /* ANALYTICS & SUMMARY CARDS */
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
+  /* CARDS & SLIDES */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .card-box {
     background: #FFFFFF;
     border: 1px solid var(--border);
@@ -516,38 +406,72 @@
     padding: 16px;
     box-shadow: 0 1px 3px rgba(15,23,42,0.04);
   }
-  .card-box h3 {
-    margin: 0 0 12px;
-    font-size: 14px;
-    color: var(--navy-dark);
-    border-bottom: 1px solid #E2E8F0;
-    padding-bottom: 8px;
+  .card-box h3 { margin: 0 0 12px; font-size: 14px; color: var(--navy-dark); border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; }
+  .exec-verdict { background: #EBF3FA; border-left: 5px solid var(--navy-main); padding: 12px 14px; border-radius: 6px; font-size: 13.5px; font-weight: 600; margin-bottom: 14px; }
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .summary-table th, .summary-table td { border: 1px solid #CBD5E1; padding: 7px 9px; }
+  .summary-table th { background: #F1F5F9; text-align: left; font-weight: 700; }
+
+  /* PPT SLIDE PREVIEW DECK */
+  .ppt-slide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 16px;
   }
-  .exec-verdict {
-    background: #EBF3FA;
-    border-left: 5px solid var(--navy-main);
-    padding: 12px 14px;
-    border-radius: 6px;
-    font-size: 13.5px;
-    font-weight: 600;
-    margin-bottom: 14px;
+  .slide-card {
+    background: #FFFFFF;
+    border: 1px solid #94A3B8;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+    display: flex;
+    flex-direction: column;
   }
-  .summary-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
+  .slide-header {
+    background: linear-gradient(90deg, #073B6B 0%, #0B4F8A 100%);
+    color: #FFFFFF;
+    padding: 10px 14px;
+    border-bottom: 3px solid #D97706;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
-  .summary-table th, .summary-table td {
-    border: 1px solid #CBD5E1;
-    padding: 7px 9px;
-  }
-  .summary-table th {
-    background: #F1F5F9;
-    text-align: left;
-    font-weight: 700;
+  .slide-header h4 { margin: 0; font-size: 13px; font-weight: 700; }
+  .slide-header span { font-size: 10.5px; background: rgba(255,255,255,0.18); padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+  .slide-body { padding: 14px; font-size: 12px; flex: 1; }
+  .slide-footer {
+    background: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+    padding: 6px 14px;
+    font-size: 10.5px;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
   }
 
-  /* TOAST */
+  /* SUPABASE & HOSTINGER FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .form-control {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: #F8FAFC;
+  }
+  .sql-box {
+    background: #0F172A;
+    color: #E2E8F0;
+    padding: 12px;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.45;
+  }
+
   .toast {
     position: fixed;
     bottom: 18px;
@@ -567,13 +491,12 @@
 
   @media (max-width: 960px) {
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2, .form-grid, .ppt-slide-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
     .kpi-grid { grid-template-columns: 1fr; }
     .action-bar { width: 100%; }
-    .action-bar .btn { flex: 1 1 calc(50% - 6px); font-size: 11.5px; padding: 8px 6px; }
-    .title-block h1 { font-size: 14.5px; }
+    .action-bar .btn { flex: 1 1 calc(50% - 6px); font-size: 11px; padding: 7px 6px; }
   }
   @media print {
     .top-header .action-bar, .nav-card, .clear-strip, .toolbar, .th-clear-btn { display: none !important; }
@@ -591,18 +514,21 @@
       <div class="title-block">
         <h1>F&amp;B Other Expenses Report — Platinum Hotel &amp; Convention Hall</h1>
         <div class="sub-pills">
-          <span class="pill" id="periodBadge">Siap Upload Data (25 Pos F&amp;B)</span>
-          <span class="pill empty" id="syncBadge">Menunggu Upload MIS / Outgoing</span>
+          <span class="pill" id="periodBadge">Periode: November 2026</span>
+          <span class="pill sync" id="syncBadge">MIS + Outgoing 1:1 + PPT Ready</span>
+          <span class="pill" id="cloudStatusPill">Local + Supabase Ready</span>
           <span class="pill" id="clockBadge">WITA</span>
         </div>
       </div>
     </div>
     <div class="action-bar">
-      <button class="btn btn-mis" onclick="document.getElementById('fileMis').click()">📂 Upload MIS (.xlsx)</button>
-      <button class="btn btn-mtd" onclick="document.getElementById('fileMtd').click()">📥 Upload Outgoing MTD</button>
-      <button class="btn btn-lm" onclick="document.getElementById('fileLm').click()">📥 Upload Outgoing LM</button>
-      <button class="btn btn-xlsx" onclick="exportExcelWorkbook()">📊 Download Excel (.xlsx)</button>
-      <button class="btn btn-sample" onclick="loadSampleNov2026()" title="Muat contoh data November 2026 jika ingin simulasi">📋 Contoh Nov 2026</button>
+      <button class="btn btn-mis" onclick="document.getElementById('fileMis').click()">📂 Upload MIS</button>
+      <button class="btn btn-mtd" onclick="document.getElementById('fileMtd').click()">📥 Outgoing MTD</button>
+      <button class="btn btn-lm" onclick="document.getElementById('fileLm').click()">📥 Outgoing LM</button>
+      <button class="btn btn-xlsx" onclick="exportExcelWorkbook()">📊 Download Excel</button>
+      <button class="btn btn-ppt" onclick="exportPptxDeck()">📽️ Download PPT (.pptx)</button>
+      <button class="btn btn-cloud" onclick="switchTab('cloud')">☁️ Supabase &amp; Hostinger</button>
+      <button class="btn btn-sample" onclick="loadSampleNov2026()">📋 Data Nov 2026</button>
     </div>
   </div>
 </header>
@@ -615,24 +541,26 @@
   <!-- NAV TABS & LIVE TOTALS -->
   <div class="nav-card">
     <div class="tabs">
-      <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">1. F&amp;B Expenses Report (Format MIS &amp; Top-10 1:1)</button>
+      <button class="tab-btn active" id="tabBtnReport" onclick="switchTab('report')">1. F&amp;B Expenses Report (25 Pos &amp; Top-10 1:1)</button>
       <button class="tab-btn" id="tabBtnAnalytics" onclick="switchTab('analytics')">2. Dashboard Analitik</button>
       <button class="tab-btn" id="tabBtnSummary" onclick="switchTab('summary')">3. Executive Summary</button>
+      <button class="tab-btn" id="tabBtnPpt" onclick="switchTab('ppt')">4. Preview Slide PPT (Siap Presentasi)</button>
+      <button class="tab-btn" id="tabBtnCloud" onclick="switchTab('cloud')">5. Supabase &amp; Hostinger</button>
     </div>
     <div class="kpi-strip" id="topKpiStrip"></div>
   </div>
 
   <!-- CLEAR PER KOLOM CONTROL BAR -->
   <div class="clear-strip">
-    <span class="clear-label">🧹 Hapus / Reset Per Kolom (Jika salah upload file):</span>
+    <span class="clear-label">🧹 Kontrol Kolom &amp; Penyimpanan:</span>
     <div class="clear-buttons">
-      <button class="btn-clear" onclick="clearColumn('mis')">✕ Clear MIS (Actual, Budget, LM)</button>
+      <button class="btn-clear" onclick="clearColumn('mis')">✕ Clear MIS</button>
       <button class="btn-clear" onclick="clearColumn('actual')">✕ Clear Actual</button>
       <button class="btn-clear" onclick="clearColumn('budget')">✕ Clear Budget</button>
       <button class="btn-clear" onclick="clearColumn('lm')">✕ Clear LM</button>
-      <button class="btn-clear" onclick="clearColumn('mtdItems')">✕ Clear Remark Actual (MTD)</button>
+      <button class="btn-clear" onclick="clearColumn('mtdItems')">✕ Clear Remark MTD</button>
       <button class="btn-clear" onclick="clearColumn('lmItems')">✕ Clear Remark LM</button>
-      <button class="btn-clear btn-clear-all" onclick="clearColumn('all')">🗑️ Clear Semua Data</button>
+      <button class="btn-clear btn-clear-all" onclick="clearColumn('all')">🗑️ Clear Semua</button>
     </div>
   </div>
 
@@ -644,7 +572,7 @@
     <div class="toolbar">
       <div class="toolbar-left">
         <button class="filter-pill active" id="btnShowAll" onclick="setFilterMode('all')">Tampilkan Semua (25 Pos)</button>
-        <button class="filter-pill" id="btnShowActive" onclick="setFilterMode('active')">Hanya Pos Aktif (Ada Transaksi)</button>
+        <button class="filter-pill" id="btnShowActive" onclick="setFilterMode('active')">Hanya Pos Aktif (18 Pos)</button>
         <input type="text" id="searchBox" class="search-input" placeholder="Cari nama expense, COA, atau item..." oninput="renderAll()">
       </div>
       <div class="toolbar-right">
@@ -660,7 +588,7 @@
       <div class="panel-banner">
         <div>
           <h2>FOOD &amp; BEVERAGE — OTHER EXPENSES REPORT &amp; TOP-10 ITEM COMPARISON (1:1)</h2>
-          <small>Parser MIS terkalibrasi penuh (mengunci blok 25 pos F&amp;B Other Expenses hingga Total Other Expenses, mengabaikan kolom rasio % di samping angka IDR)</small>
+          <small>Seluruh 25 pos MIS + Top-10 item Outgoing MTD vs Last Month terisi penuh &amp; otomatis tersinkron ke Slide PPT &amp; Supabase</small>
         </div>
         <span class="pill" id="rowCountPill">Menampilkan 25 Pos</span>
       </div>
@@ -721,22 +649,133 @@
       <div id="execSummaryContent"></div>
     </div>
   </section>
+
+  <!-- TAB 4: PREVIEW SLIDE PPT (SIAP PRESENTASI & DOWNLOAD .PPTX) -->
+  <section id="viewPpt" class="hidden">
+    <div class="card-box" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;border:none;padding:0;">DECK PRESENTASI MANAJEMEN (16:9 WIDESCREEN — SIAP DOWNLOAD .PPTX)</h3>
+          <small style="color:#475569;">Otomatis merangkum Cover, KPI &amp; Executive Verdict, Tabel 25 Pos MIS, Top Over-Budget vs Efisiensi, serta Rincian Top-10 Item 1:1 per COA.</small>
+        </div>
+        <button class="btn btn-ppt" onclick="exportPptxDeck()">📽️ Download File PowerPoint (.pptx)</button>
+      </div>
+      <div class="ppt-slide-grid" id="pptPreviewGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SUPABASE CLOUD STORAGE & HOSTINGER DEPLOYMENT -->
+  <section id="viewCloud" class="hidden">
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card-box">
+        <h3>☁️ Penyimpanan Cloud Supabase PostgreSQL</h3>
+        <p style="font-size:12px;color:#475569;margin-top:0;">Simpan &amp; muat riwayat laporan bulanan F&amp;B Other Expenses (MIS + Top-10 Outgoing 1:1) langsung ke database Supabase Anda agar dapat diakses lintas perangkat (PC, iOS, Android).</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Supabase Project URL</label>
+            <input type="text" id="sbUrl" class="form-control" placeholder="https://xxxxx.supabase.co">
+          </div>
+          <div class="form-group">
+            <label>Supabase Anon Public Key</label>
+            <input type="password" id="sbKey" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6...">
+          </div>
+          <div class="form-group">
+            <label>Nama Tabel Supabase</label>
+            <input type="text" id="sbTable" class="form-control" value="phb_fb_expenses_reports">
+          </div>
+          <div class="form-group">
+            <label>Kode Periode Laporan (ID Unik)</label>
+            <input type="text" id="sbPeriodKey" class="form-control" value="2026-11">
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-xlsx" onclick="saveToSupabase()">💾 Simpan ke Supabase</button>
+          <button class="btn btn-mtd" onclick="loadFromSupabase()">🔄 Muat dari Supabase</button>
+          <button class="btn btn-lm" onclick="saveSupabaseConfig()">⚙️ Simpan Kredensial Lokal</button>
+        </div>
+        <div id="sbSavedList" style="font-size:12px;color:#334155;"></div>
+      </div>
+
+      <div class="card-box">
+        <h3>🌐 Panduan Deploy Hostinger &amp; Vercel (`ghofurapp.site`)</h3>
+        <ol style="margin:0 0 12px;padding-left:18px;font-size:12.5px;line-height:1.6;">
+          <li><b>Upload ke GitHub / Hostinger File Manager:</b> Simpan file ini sebagai <code>index.html</code> di repository GitHub (<code>phb-fb-expenses</code>) atau langsung ke folder <code>public_html/fbexpenses/</code> di Hostinger hPanel.</li>
+          <li><b>Hubungkan Subdomain di Vercel:</b> Tambahkan domain <code>phbfbexpenses.ghofurapp.site</code> pada tab <i>Settings → Domains</i> di proyek Vercel Anda.</li>
+          <li><b>Konfigurasi DNS Record di Hostinger:</b> Pada menu <i>Domains → ghofurapp.site → Kelola DNS record</i>, tambahkan record:
+            <br>• <b>Tipe:</b> <code>CNAME</code> | <b>Nama:</b> <code>phbfbexpenses</code> | <b>Target:</b> <code>cname.vercel-dns.com</code> | <b>TTL:</b> <code>14400</code>
+            <br>• <b>Tipe:</b> <code>TXT</code> | <b>Nama:</b> <code>_vercel</code> | <b>Target:</b> <code>vc-domain-verify=...</code> (sesuai kode verifikasi Vercel)
+          </li>
+          <li><b>Auto-Save Lokal Aktif:</b> Setiap perubahan angka otomatis tersimpan di <code>localStorage</code> browser sehingga aman meskipun halaman di-refresh.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <h3>🗄️ Skema SQL Tabel Supabase (Jalankan Sekali di SQL Editor Supabase)</h3>
+      <div class="sql-box" id="sqlSchemaBox">CREATE TABLE IF NOT EXISTS public.phb_fb_expenses_reports (
+  period_key TEXT PRIMARY KEY,
+  period_label TEXT NOT NULL,
+  property_name TEXT DEFAULT 'Platinum Hotel & Convention Hall Balikpapan',
+  total_actual NUMERIC DEFAULT 0,
+  total_budget NUMERIC DEFAULT 0,
+  total_lm NUMERIC DEFAULT 0,
+  report_payload JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.phb_fb_expenses_reports ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public read write fb expenses"
+ON public.phb_fb_expenses_reports
+FOR ALL
+USING (true)
+WITH CHECK (true);</div>
+    </div>
+  </section>
 </main>
 
 <div class="toast" id="toastMsg"></div>
 
 <script>
 const EMPTY_TEMPLATE = [{"name": "Guest Supplies", "coa": "544-675", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Cleaning Supplies", "coa": "544-676", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Printing & Stationary", "coa": "544-679", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Kitchen Supplies", "coa": "544-681", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Decoration & Florist", "coa": "544-682", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "CompetitorSurvey", "coa": "544-683", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Spoilage", "coa": "544-685", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Product Testing", "coa": "544-686", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Travelling Expenses", "coa": "544-687", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Music & Entertainment", "coa": "544-688", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Telephone & Fax", "coa": "544-689", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Kitchen Fuel", "coa": "544-691", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Laundry - Uniform", "coa": "544-692", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Laundry - FB Laundry", "coa": "544-697", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Banquet Expenses", "coa": "544-694", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Transportation", "coa": "544-695", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Kitchen Utensil", "coa": "544-696", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Medical Check Up", "coa": "544-698", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Freelance / Casual", "coa": "544-700", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "F&B Postage & Courier", "coa": "544-703", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Internet Service", "coa": "544-704", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Entertaint Check", "coa": "544-706", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Officer Check", "coa": "544-707", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Other Expenses Outside", "coa": "544-708", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Other Expenses", "coa": "544-999", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}];
-const SAMPLE_NOV2026 = [{"name": "Guest Supplies", "coa": "544-675", "actual": 47994394, "budget": 63069991, "lm": 69751363, "ly": 35944545, "items": [{"desc": "AIR MINERAL SQUADES 330 ML (24BTL/BOX)", "unit": "BTL", "qty": 11432.0, "amount": 18549591.61}, {"desc": "SNACK BOX LOGO 2018 @100 PCS/PACK", "unit": "EA", "qty": 1140.0, "amount": 5239947.81}, {"desc": "LUNCH BOX LOGO SEKAT 5 NEW DESIGN @50PCS/PACK", "unit": "PCS", "qty": 632.0, "amount": 2572240.0}, {"desc": "TISSUE LIVI EVO COCKTAIL NAPKIN SENSATION 60PCK", "unit": "PACK", "qty": 461.5, "amount": 2557479.19}, {"desc": "SUGAR SACHET LOGO NEW DESIGN 250PCS/PACK", "unit": "SCHT", "qty": 9007.0, "amount": 1693316.0}, {"desc": "PENCIL LOGO NEW DESIGN @100PCS/PACK", "unit": "PCS", "qty": 1796.0, "amount": 1646841.56}, {"desc": "PERMEN LOGO @100 PCS/PACK", "unit": "PCS", "qty": 8000.0, "amount": 1616734.4}, {"desc": "STIRER LOGO 14 CM", "unit": "EA", "qty": 1450.0, "amount": 1610256.69}, {"desc": "KACANG KULIT GARUDA 800gr", "unit": "PACK", "qty": 24.0, "amount": 1523357.14}, {"desc": "BANQUET PAD", "unit": "PAD", "qty": 1307.0, "amount": 1437700.0}], "lmItems": [{"desc": "AIR MINERAL SQUADES 330 ML (24BTL/BOX)", "unit": "BTL", "qty": 14870, "amount": 24128062}, {"desc": "SNACK BOX LOGO 2018 @100 PCS/PACK", "unit": "EA", "qty": 1650, "amount": 7584200}, {"desc": "LUNCH BOX LOGO SEKAT 5 NEW DESIGN @50PCS/PACK", "unit": "PCS", "qty": 910, "amount": 3703700}, {"desc": "TISSUE LIVI EVO COCKTAIL NAPKIN SENSATION 60PCK", "unit": "PACK", "qty": 680, "amount": 3768500}, {"desc": "SUGAR SACHET LOGO NEW DESIGN 250PCS/PACK", "unit": "SCHT", "qty": 11600, "amount": 2180800}, {"desc": "PENCIL LOGO NEW DESIGN @100PCS/PACK", "unit": "PCS", "qty": 2450, "amount": 2246528}, {"desc": "PERMEN LOGO @100 PCS/PACK", "unit": "PCS", "qty": 11200, "amount": 2263428}, {"desc": "STIRER LOGO 14 CM", "unit": "EA", "qty": 2100, "amount": 2332100}, {"desc": "KACANG KULIT GARUDA 800gr", "unit": "PACK", "qty": 32, "amount": 2031143}, {"desc": "BANQUET PAD", "unit": "PAD", "qty": 1850, "amount": 2035000}]}, {"name": "Cleaning Supplies", "coa": "544-676", "actual": 7822093, "budget": 17010505, "lm": 12751801, "ly": 10685684, "items": [{"desc": "NOBLA LIQUID 20 LTR", "unit": "PAIL", "qty": 4.8, "amount": 2183699.17}, {"desc": "HAND GLOVES LATEX@100 PCS", "unit": "BOX", "qty": 35.8, "amount": 1775115.14}, {"desc": "TRASH BAG 100X120 @50LBR/PACK", "unit": "PACK", "qty": 12.3, "amount": 1475327.07}, {"desc": "DIVERSEY SUMA CRYSTAL 5 LTR", "unit": "JRG", "qty": 2.4, "amount": 632700.0}, {"desc": "TRASH BAG 100 X 120 @10 LBR/PACK", "unit": "PACK", "qty": 4.0, "amount": 546936.94}, {"desc": "SOFT CARE H 400 5 LTR", "unit": "JAR", "qty": 0.8, "amount": 306400.0}, {"desc": "HAND GLOVES HITAM", "unit": "BOX", "qty": 2.5, "amount": 225000.0}, {"desc": "SPONGE CUCI PIRING", "unit": "EA", "qty": 33.0, "amount": 122046.11}, {"desc": "SUNLIGHT CAIR 5 LTR", "unit": "JRG", "qty": 1.2, "amount": 116734.4}, {"desc": "TASKI R5 PLUS 5 LTR", "unit": "PAIL", "qty": 0.2, "amount": 111000.0}], "lmItems": [{"desc": "NOBLA LIQUID 20 LTR", "unit": "PAIL", "qty": 7.2, "amount": 3275549}, {"desc": "HAND GLOVES LATEX@100 PCS", "unit": "BOX", "qty": 54.0, "amount": 2677548}, {"desc": "TRASH BAG 100X120 @50LBR/PACK", "unit": "PACK", "qty": 18.0, "amount": 2159015}, {"desc": "DIVERSEY SUMA CRYSTAL 5 LTR", "unit": "JRG", "qty": 3.8, "amount": 1001775}, {"desc": "TRASH BAG 100 X 120 @10 LBR/PACK", "unit": "PACK", "qty": 6.5, "amount": 888773}, {"desc": "SOFT CARE H 400 5 LTR", "unit": "JAR", "qty": 1.2, "amount": 459600}, {"desc": "HAND GLOVES HITAM", "unit": "BOX", "qty": 4.0, "amount": 360000}, {"desc": "SPONGE CUCI PIRING", "unit": "EA", "qty": 50.0, "amount": 184918}, {"desc": "SUNLIGHT CAIR 5 LTR", "unit": "JRG", "qty": 2.0, "amount": 194557}, {"desc": "TASKI R5 PLUS 5 LTR", "unit": "PAIL", "qty": 0.4, "amount": 222000}]}, {"name": "Printing & Stationary", "coa": "544-679", "actual": 3822946, "budget": 10206303, "lm": 5112167, "ly": 5555035, "items": [{"desc": "KERTAS TELSTRUK 7.5 X 6.5 3 PLY", "unit": "ROLL", "qty": 50.0, "amount": 738156.48}, {"desc": "CETAK SERTIFIKAT TABLE MANNER", "unit": "LBR", "qty": 147.0, "amount": 735000.0}, {"desc": "PLACEMATE PUTIH ( 32.5 x 40 cm )", "unit": "LBR", "qty": 60.0, "amount": 570000.0}, {"desc": "KERTAS A4", "unit": "RIM", "qty": 6.7, "amount": 460513.15}, {"desc": "KERTAS CONCORDE TEBAL A4 @100 LBR", "unit": "PACK", "qty": 3.0, "amount": 294109.05}, {"desc": "PITA EPSON ERC 30/34/38", "unit": "EA", "qty": 5.0, "amount": 250128.23}, {"desc": "REMITTANCE OF FUND(100 PCS/PACK)", "unit": "LBR", "qty": 183.0, "amount": 157818.64}, {"desc": "TINTA EPSON 003 BLACK 70 ML", "unit": "BTL", "qty": 1.0, "amount": 131151.24}, {"desc": "GOOD TRANSFER / TRANSFER FORM", "unit": "PAD", "qty": 3.8, "amount": 65760.93}, {"desc": "STICKER ICE CREAM 80 X 60 CM", "unit": "EA", "qty": 1.0, "amount": 60000.0}], "lmItems": [{"desc": "KERTAS TELSTRUK 7.5 X 6.5 3 PLY", "unit": "ROLL", "qty": 65.0, "amount": 959603}, {"desc": "CETAK SERTIFIKAT TABLE MANNER", "unit": "LBR", "qty": 190.0, "amount": 950000}, {"desc": "PLACEMATE PUTIH ( 32.5 x 40 cm )", "unit": "LBR", "qty": 80.0, "amount": 760000}, {"desc": "KERTAS A4", "unit": "RIM", "qty": 9.0, "amount": 618600}, {"desc": "KERTAS CONCORDE TEBAL A4 @100 LBR", "unit": "PACK", "qty": 4.0, "amount": 392145}, {"desc": "PITA EPSON ERC 30/34/38", "unit": "EA", "qty": 7.0, "amount": 350180}, {"desc": "REMITTANCE OF FUND(100 PCS/PACK)", "unit": "LBR", "qty": 250.0, "amount": 215600}, {"desc": "TINTA EPSON 003 BLACK 70 ML", "unit": "BTL", "qty": 1.5, "amount": 196727}, {"desc": "GOOD TRANSFER / TRANSFER FORM", "unit": "PAD", "qty": 5.0, "amount": 86528}, {"desc": "STICKER ICE CREAM 80 X 60 CM", "unit": "EA", "qty": 2.0, "amount": 120000}]}, {"name": "Kitchen Supplies", "coa": "544-681", "actual": 13736512, "budget": 17010505, "lm": 18728477, "ly": 9760783, "items": [{"desc": "PLASTIK WRAPPING BESAR 48F", "unit": "ROLL", "qty": 12.0, "amount": 2315890.08}, {"desc": "PLASTIK OPP LOGO 12 CM X 13 CM", "unit": "LBR", "qty": 5001.0, "amount": 2100635.84}, {"desc": "IMPRABOARD PUTIH 3MM 2 X 1 MTR", "unit": "LBR", "qty": 9.0, "amount": 1943034.21}, {"desc": "DIVA CUP GOLD 9.5 CM (1000 PCS/PACK)", "unit": "PACK", "qty": 9.0, "amount": 1676250.0}, {"desc": "KERTAS ROTI", "unit": "LBR", "qty": 950.0, "amount": 1432649.41}, {"desc": "TOPI KOKI KERTAS 8\" (10PCS/PACK", "unit": "PACK", "qty": 10.0, "amount": 1140000.0}, {"desc": "PLASTIK WRAPING 45", "unit": "ROL", "qty": 2.0, "amount": 482898.7}, {"desc": "CUP ALUMINIUM FOIL 115/34+TUTUP @100 PCS", "unit": "PACK", "qty": 3.0, "amount": 345915.58}, {"desc": "CETAKAN PUDING NO. 801 (24 CM )", "unit": "EA", "qty": 20.0, "amount": 340000.0}, {"desc": "PLASTIK GULA 2 KG", "unit": "PACK", "qty": 10.15, "amount": 337416.3}], "lmItems": [{"desc": "PLASTIK WRAPPING BESAR 48F", "unit": "ROLL", "qty": 16.0, "amount": 3087853}, {"desc": "PLASTIK OPP LOGO 12 CM X 13 CM", "unit": "LBR", "qty": 6800.0, "amount": 2856295}, {"desc": "IMPRABOARD PUTIH 3MM 2 X 1 MTR", "unit": "LBR", "qty": 12.0, "amount": 2590712}, {"desc": "DIVA CUP GOLD 9.5 CM (1000 PCS/PACK)", "unit": "PACK", "qty": 12.0, "amount": 2235000}, {"desc": "KERTAS ROTI", "unit": "LBR", "qty": 1300.0, "amount": 1960468}, {"desc": "TOPI KOKI KERTAS 8\" (10PCS/PACK", "unit": "PACK", "qty": 14.0, "amount": 1596000}, {"desc": "PLASTIK WRAPING 45", "unit": "ROL", "qty": 3.0, "amount": 724348}, {"desc": "CUP ALUMINIUM FOIL 115/34+TUTUP @100 PCS", "unit": "PACK", "qty": 4.0, "amount": 461221}, {"desc": "CETAKAN PUDING NO. 801 (24 CM )", "unit": "EA", "qty": 25.0, "amount": 425000}, {"desc": "PLASTIK GULA 2 KG", "unit": "PACK", "qty": 14.0, "amount": 465402}]}, {"name": "Decoration & Florist", "coa": "544-682", "actual": 12498517, "budget": 2916087, "lm": 4941799, "ly": 3087529, "items": [{"desc": "STEROFOAM 5 CM", "unit": "LBR", "qty": 10.0, "amount": 2500000.0}, {"desc": "PLYWOOD 12 MM", "unit": "LBR", "qty": 5.0, "amount": 1300000.0}, {"desc": "LEM GABUS/STEROFOAM 0.5 LTR", "unit": "EA", "qty": 8.0, "amount": 960000.0}, {"desc": "STEROFOAM 3 CM", "unit": "LBR", "qty": 6.0, "amount": 900000.0}, {"desc": "STEROFOAM 2 CM", "unit": "LBR", "qty": 8.0, "amount": 800000.0}, {"desc": "CAT METALIQUA MQ06 750 CC", "unit": "CAN", "qty": 2.0, "amount": 790000.0}, {"desc": "STAPLER MAX TEMBAK TG-A", "unit": "EA", "qty": 1.0, "amount": 667000.0}, {"desc": "MINYAK GORENG CURAH 1.5 LTR", "unit": "BTL", "qty": 14.0, "amount": 559965.61}, {"desc": "ALBATROS MINIATUR NATAL 120 X 320 CM", "unit": "EA", "qty": 1.0, "amount": 480000.0}, {"desc": "CAT MOWILEX MERAH W-0388 (2.5 LTR)", "unit": "GLN", "qty": 1.0, "amount": 465000.0}], "lmItems": [{"desc": "STEROFOAM 5 CM", "unit": "LBR", "qty": 4.0, "amount": 1000000}, {"desc": "PLYWOOD 12 MM", "unit": "LBR", "qty": 2.0, "amount": 520000}, {"desc": "LEM GABUS/STEROFOAM 0.5 LTR", "unit": "EA", "qty": 3.0, "amount": 360000}, {"desc": "STEROFOAM 3 CM", "unit": "LBR", "qty": 3.0, "amount": 450000}, {"desc": "STEROFOAM 2 CM", "unit": "LBR", "qty": 4.0, "amount": 400000}, {"desc": "CAT METALIQUA MQ06 750 CC", "unit": "CAN", "qty": 1.0, "amount": 395000}, {"desc": "STAPLER MAX TEMBAK TG-A", "unit": "EA", "qty": 0.0, "amount": 0}, {"desc": "MINYAK GORENG CURAH 1.5 LTR", "unit": "BTL", "qty": 6.0, "amount": 239985}, {"desc": "ALBATROS MINIATUR NATAL 120 X 320 CM", "unit": "EA", "qty": 0.0, "amount": 0}, {"desc": "CAT MOWILEX MERAH W-0388 (2.5 LTR)", "unit": "GLN", "qty": 1.0, "amount": 465000}]}, {"name": "CompetitorSurvey", "coa": "544-683", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Spoilage", "coa": "544-685", "actual": 9626, "budget": 0, "lm": 0, "ly": 70198, "items": [{"desc": "BUAH ALPUKAT / AVOCADO", "unit": "KG", "qty": 0.15, "amount": 4945.79}, {"desc": "JERUK LOKAL MANIS", "unit": "KG", "qty": 0.26, "amount": 4679.99}], "lmItems": [{"desc": "BUAH ALPUKAT / AVOCADO", "unit": "KG", "qty": 0.0, "amount": 0}, {"desc": "JERUK LOKAL MANIS", "unit": "KG", "qty": 0.0, "amount": 0}]}, {"name": "Product Testing", "coa": "544-686", "actual": 0, "budget": 2897625, "lm": 0, "ly": 2240428, "items": [], "lmItems": []}, {"name": "Travelling Expenses", "coa": "544-687", "actual": 0, "budget": 0, "lm": 0, "ly": 5157099, "items": [], "lmItems": []}, {"name": "Music & Entertainment", "coa": "544-688", "actual": 60279350, "budget": 74800000, "lm": 64179000, "ly": 57805607, "items": [{"desc": "TWO B COUSTIC 26 OTKOBER - 23 NOVEMBER 2026 (9 HARI ) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 11100000.0}, {"desc": "BITING BAND 31 OKTOBER - 22 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 2.0, "amount": 9600000.0}, {"desc": "EVERGREEN 28 OKTOBER - 25 NOVEMBER 2026 (5 HARI) - ROFFTOP", "unit": "TRX", "qty": 1.0, "amount": 6300000.0}, {"desc": "NATURAL KJ 27 OKTOBER - 24 NOVEMBER 2026 (5 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6000000.0}, {"desc": "HOT LAVA 30 OKTOBER - 20 NOVEMBER 2026 (4 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 5600000.0}, {"desc": "PAYMENT ELECTONE IDAY 29 OKTOBER - 22 NOVEMBER 2026 (12 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4800000.0}, {"desc": "PAYMENT SOUND MAN (BAMBANG YUDI BRATA) 05 OKTOBER - 04 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 4550000.0}, {"desc": "PAYMENT ELECTONE YUDHI 26 OKTOBER - 25 NOVEMBER 2026 (10 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4000000.0}, {"desc": "PAYMENT ELECTONE JERRY KALALO 27 OKTOBER - 24 NOVEMBER  2026 (9 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 3600000.0}, {"desc": "PAYMENT FDJ 06 - 28 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 3200000.0}], "lmItems": [{"desc": "TWO B COUSTIC 26 OTKOBER - 23 NOVEMBER 2026 (9 HARI ) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 12000000}, {"desc": "BITING BAND 31 OKTOBER - 22 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 2.0, "amount": 10200000}, {"desc": "EVERGREEN 28 OKTOBER - 25 NOVEMBER 2026 (5 HARI) - ROFFTOP", "unit": "TRX", "qty": 1.0, "amount": 6800000}, {"desc": "NATURAL KJ 27 OKTOBER - 24 NOVEMBER 2026 (5 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6400000}, {"desc": "HOT LAVA 30 OKTOBER - 20 NOVEMBER 2026 (4 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6000000}, {"desc": "PAYMENT ELECTONE IDAY 29 OKTOBER - 22 NOVEMBER 2026 (12 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 5000000}, {"desc": "PAYMENT SOUND MAN (BAMBANG YUDI BRATA) 05 OKTOBER - 04 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 4550000}, {"desc": "PAYMENT ELECTONE YUDHI 26 OKTOBER - 25 NOVEMBER 2026 (10 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4200000}, {"desc": "PAYMENT ELECTONE JERRY KALALO 27 OKTOBER - 24 NOVEMBER  2026 (9 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 3800000}, {"desc": "PAYMENT FDJ 06 - 28 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 3500000}]}, {"name": "Telephone & Fax", "coa": "544-689", "actual": 851460, "budget": 851700, "lm": 837107, "ly": 822334, "items": [{"desc": "TELKOMSEL PERIODE - OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 543900.0}, {"desc": "FB LINE EDC November 2026", "unit": "TRX", "qty": 1.0, "amount": 255186.45}, {"desc": "CA-JV Adj. A/E Tlpn Oct 2026", "unit": "TRX", "qty": 2.0, "amount": 52373.24}], "lmItems": [{"desc": "TELKOMSEL PERIODE - OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 530000}, {"desc": "FB LINE EDC November 2026", "unit": "TRX", "qty": 1.0, "amount": 255186}, {"desc": "CA-JV Adj. A/E Tlpn Oct 2026", "unit": "TRX", "qty": 2.0, "amount": 51921}]}, {"name": "Kitchen Fuel", "coa": "544-691", "actual": 80116334, "budget": 145804329, "lm": 80029751, "ly": 86088700, "items": [{"desc": "CA-JV Cost of CNG Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 64012050.0}, {"desc": "REFILL LPG BRIGHT 12 KG", "unit": "TBG", "qty": 33.0, "amount": 8560648.41}, {"desc": "STERNO @100 CAN", "unit": "CAN", "qty": 585.0, "amount": 3212135.18}, {"desc": "REFILL LPG BRIGHT 5.5 KG", "unit": "TBG", "qty": 10.0, "amount": 1360000.0}, {"desc": "GAS HI COOK ROBINSON 220 GR @28 Can", "unit": "CAN", "qty": 49.0, "amount": 1298500.0}, {"desc": "ARANG KAYU", "unit": "ZAK", "qty": 14.0, "amount": 1190000.0}, {"desc": "REFILL LPG 12 KG", "unit": "TBG", "qty": 1.0, "amount": 259000.0}, {"desc": "SCORPIO JAYA ADI WISESA (KURANG RCV HARGA TABUNG GAS)", "unit": "TRX", "qty": 1.0, "amount": 224000.0}], "lmItems": [{"desc": "CA-JV Cost of CNG Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 63800000}, {"desc": "REFILL LPG BRIGHT 12 KG", "unit": "TBG", "qty": 34.0, "amount": 8820062}, {"desc": "STERNO @100 CAN", "unit": "CAN", "qty": 600.0, "amount": 3294498}, {"desc": "REFILL LPG BRIGHT 5.5 KG", "unit": "TBG", "qty": 10.0, "amount": 1360000}, {"desc": "GAS HI COOK ROBINSON 220 GR @28 Can", "unit": "CAN", "qty": 50.0, "amount": 1325000}, {"desc": "ARANG KAYU", "unit": "ZAK", "qty": 14.0, "amount": 1190000}, {"desc": "REFILL LPG 12 KG", "unit": "TBG", "qty": 1.0, "amount": 240191}, {"desc": "SCORPIO JAYA ADI WISESA (KURANG RCV HARGA TABUNG GAS)", "unit": "TRX", "qty": 0.0, "amount": 0}]}, {"name": "Laundry - Uniform", "coa": "544-692", "actual": 516145, "budget": 486014, "lm": 602534, "ly": 339900, "items": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 378934.79}, {"desc": "FB Laundry November 2026", "unit": "TRX", "qty": 1.0, "amount": 137210.0}], "lmItems": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 442354}, {"desc": "FB Laundry November 2026", "unit": "TRX", "qty": 1.0, "amount": 160180}]}, {"name": "Laundry - FB Laundry", "coa": "544-697", "actual": 5486560, "budget": 14580433, "lm": 6770858, "ly": 6920330, "items": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 4028034.53}, {"desc": "Linen November 2026", "unit": "TRX", "qty": 1.0, "amount": 1458524.99}], "lmItems": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 4970858}, {"desc": "Linen November 2026", "unit": "TRX", "qty": 1.0, "amount": 1800000}]}, {"name": "Banquet Expenses", "coa": "544-694", "actual": 750000, "budget": 1917699, "lm": 0, "ly": 24350000, "items": [{"desc": "RENTAL EXTENDER", "unit": "SET", "qty": 1.0, "amount": 750000.0}], "lmItems": [{"desc": "RENTAL EXTENDER", "unit": "SET", "qty": 0.0, "amount": 0}]}, {"name": "Transportation", "coa": "544-695", "actual": 4677329, "budget": 3622031, "lm": 824747, "ly": 2691719, "items": [{"desc": "CA-JV Split Cost BBM Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 2182329.32}, {"desc": "BBM TRAVEL EXPENSE TO IKN 02-03 NOV 2026", "unit": "TRX", "qty": 1.0, "amount": 1800000.0}, {"desc": "FUEL KT 8828 YL - 06/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 500000.0}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 02&03/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 130000.0}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 03/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 65000.0}], "lmItems": [{"desc": "CA-JV Split Cost BBM Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 524747}, {"desc": "BBM TRAVEL EXPENSE TO IKN 02-03 NOV 2026", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "FUEL KT 8828 YL - 06/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 300000}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 02&03/11 - FB", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 03/11 - FB", "unit": "TRX", "qty": 0.0, "amount": 0}]}, {"name": "Kitchen Utensil", "coa": "544-696", "actual": 0, "budget": 2173218, "lm": 1603000, "ly": 1634831, "items": [], "lmItems": []}, {"name": "Medical Check Up", "coa": "544-698", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Freelance / Casual", "coa": "544-700", "actual": 138592000, "budget": 87286914, "lm": 167252000, "ly": 96978500, "items": [{"desc": "CASUAL BULANA STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 20276000.0}, {"desc": "CASUAL BANQUET 04,17,18,19,20,21 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 11840000.0}, {"desc": "CASUAL BULANAN PASTRY NOVEMBER 2026 (AGNES,DAUS,ANIN,WYNE)", "unit": "TRX", "qty": 1.0, "amount": 10952000.0}, {"desc": "CASUAL BANQUET 01,02,03 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7992000.0}, {"desc": "CASUAL TAMBAHAN BULANAN STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7252000.0}, {"desc": "CASUAL BANQUET 06,07 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 6364000.0}, {"desc": "CASUAL BANQUET 24,25,26,27 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 5920000.0}, {"desc": "CASUAL BULANAN BANQUET NOVEMBER 2026 (KILA & SATAR)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0}, {"desc": "CASUAL BULANAN MAIN KITCHEN NOVEMBER 2026 (FIRZA & ADIT)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0}, {"desc": "CASUAL BULANAN NOVEMBER 2026 (EVRINE & MUTIARA)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0}], "lmItems": [{"desc": "CASUAL BULANA STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 24400000}, {"desc": "CASUAL BANQUET 04,17,18,19,20,21 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 14800000}, {"desc": "CASUAL BULANAN PASTRY NOVEMBER 2026 (AGNES,DAUS,ANIN,WYNE)", "unit": "TRX", "qty": 1.0, "amount": 12432000}, {"desc": "CASUAL BANQUET 01,02,03 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 9620000}, {"desc": "CASUAL TAMBAHAN BULANAN STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 8880000}, {"desc": "CASUAL BANQUET 06,07 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7400000}, {"desc": "CASUAL BANQUET 24,25,26,27 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7104000}, {"desc": "CASUAL BULANAN BANQUET NOVEMBER 2026 (KILA & SATAR)", "unit": "TRX", "qty": 1.0, "amount": 6512000}, {"desc": "CASUAL BULANAN MAIN KITCHEN NOVEMBER 2026 (FIRZA & ADIT)", "unit": "TRX", "qty": 1.0, "amount": 6512000}, {"desc": "CASUAL BULANAN NOVEMBER 2026 (EVRINE & MUTIARA)", "unit": "TRX", "qty": 1.0, "amount": 6512000}]}, {"name": "F&B Postage & Courier", "coa": "544-703", "actual": 3720000, "budget": 1849881, "lm": 2219419, "ly": 3119500, "items": [{"desc": "ONGKIR BARANG SAMUDRA MONTAZ", "unit": "TRX", "qty": 1.0, "amount": 3082500.0}, {"desc": "ONGKIR BARANG SAMUDRA MONTAZ (STIRRER)", "unit": "TRX", "qty": 1.0, "amount": 360000.0}, {"desc": "ONGKIR PERMEN INDO CANDY", "unit": "TRX", "qty": 1.0, "amount": 202500.0}, {"desc": "ONGKIR BARANG LC FOOD", "unit": "TRX", "qty": 1.0, "amount": 75000.0}], "lmItems": [{"desc": "ONGKIR BARANG SAMUDRA MONTAZ", "unit": "TRX", "qty": 1.0, "amount": 1824419}, {"desc": "ONGKIR BARANG SAMUDRA MONTAZ (STIRRER)", "unit": "TRX", "qty": 1.0, "amount": 220000}, {"desc": "ONGKIR PERMEN INDO CANDY", "unit": "TRX", "qty": 1.0, "amount": 125000}, {"desc": "ONGKIR BARANG LC FOOD", "unit": "TRX", "qty": 1.0, "amount": 50000}]}, {"name": "Internet Service", "coa": "544-704", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Entertaint Check", "coa": "544-706", "actual": 460884, "budget": 1106195, "lm": 2361250, "ly": 1062669, "items": [{"desc": "*46364 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 311684.4}, {"desc": "*46651 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 149200.0}], "lmItems": [{"desc": "*46364 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 1580000}, {"desc": "*46651 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 781250}]}, {"name": "Officer Check", "coa": "544-707", "actual": 230088, "budget": 500000, "lm": 195575, "ly": 356711, "items": [{"desc": "*10279 - RoofTop Terrace", "unit": "TRX", "qty": 1.0, "amount": 73487.6}, {"desc": "*26052 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 54000.0}, {"desc": "*26112 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 54000.0}, {"desc": "*26069 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0}, {"desc": "*26085 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0}, {"desc": "*26090 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0}], "lmItems": [{"desc": "*10279 - RoofTop Terrace", "unit": "TRX", "qty": 1.0, "amount": 65975}, {"desc": "*26052 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 48600}, {"desc": "*26112 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 32400}, {"desc": "*26069 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}, {"desc": "*26085 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}, {"desc": "*26090 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}]}, {"name": "Other Expenses Outside", "coa": "544-708", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Other Expenses", "coa": "544-999", "actual": 34954685, "budget": 7726645, "lm": 1755041, "ly": 9255250, "items": [{"desc": "PAYMENT SHARING REVENUE (HORNBILL) EVENT HALLOWEEN 30 OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 33817670.0}, {"desc": "BANNER 3 X 3 MTR", "unit": "LBR", "qty": 3.0, "amount": 540000.0}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (WEDDING NICHO, 14/11", "unit": "TRX", "qty": 1.0, "amount": 225000.0}, {"desc": "BANNER 1.3 X 3 MTR", "unit": "EA", "qty": 2.0, "amount": 156000.0}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (OSC PT MIL, 06/11) -", "unit": "TRX", "qty": 1.0, "amount": 75000.0}, {"desc": "BATERAI A2 @3PCS", "unit": "PACK", "qty": 3.0, "amount": 63000.0}, {"desc": "BATERAI A3 @3PCS", "unit": "PACK", "qty": 3.0, "amount": 62999.23}, {"desc": "TUTUP GALON PLASTIK (100 PCS/PACK)", "unit": "PCS", "qty": 100.0, "amount": 10500.0}, {"desc": "TALI RAFIA", "unit": "ROL", "qty": 0.2, "amount": 4515.76}], "lmItems": [{"desc": "PAYMENT SHARING REVENUE (HORNBILL) EVENT HALLOWEEN 30 OKTOBER 2026", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "BANNER 3 X 3 MTR", "unit": "LBR", "qty": 4.0, "amount": 720000}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (WEDDING NICHO, 14/11", "unit": "TRX", "qty": 1.0, "amount": 300000}, {"desc": "BANNER 1.3 X 3 MTR", "unit": "EA", "qty": 3.0, "amount": 234000}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (OSC PT MIL, 06/11) -", "unit": "TRX", "qty": 1.0, "amount": 150000}, {"desc": "BATERAI A2 @3PCS", "unit": "PACK", "qty": 5.0, "amount": 105000}, {"desc": "BATERAI A3 @3PCS", "unit": "PACK", "qty": 5.0, "amount": 104999}, {"desc": "TUTUP GALON PLASTIK (100 PCS/PACK)", "unit": "PCS", "qty": 200.0, "amount": 21000}, {"desc": "TALI RAFIA", "unit": "ROL", "qty": 1.0, "amount": 22579}]}];
+const SAMPLE_NOV2026 = [{"name": "Guest Supplies", "coa": "544-675", "actual": 47994394, "budget": 63069991, "lm": 69751363, "ly": 35944545, "items": [{"desc": "AIR MINERAL SQUADES 330 ML (24BTL/BOX)", "unit": "BTL", "qty": 11432.0, "amount": 18549591.61, "count": 3}, {"desc": "SNACK BOX LOGO 2018 @100 PCS/PACK", "unit": "EA", "qty": 1140.0, "amount": 5239947.81, "count": 4}, {"desc": "LUNCH BOX LOGO SEKAT 5 NEW DESIGN @50PCS/PACK", "unit": "PCS", "qty": 632.0, "amount": 2572240.0, "count": 3}, {"desc": "TISSUE LIVI EVO COCKTAIL NAPKIN SENSATION 60PCK", "unit": "PACK", "qty": 461.5, "amount": 2557479.19, "count": 5}, {"desc": "SUGAR SACHET LOGO NEW DESIGN 250PCS/PACK", "unit": "SCHT", "qty": 9007.0, "amount": 1693316.0, "count": 4}, {"desc": "PENCIL LOGO NEW DESIGN @100PCS/PACK", "unit": "PCS", "qty": 1796.0, "amount": 1646841.56, "count": 1}, {"desc": "PERMEN LOGO @100 PCS/PACK", "unit": "PCS", "qty": 8000.0, "amount": 1616734.4, "count": 1}, {"desc": "STIRER LOGO 14 CM", "unit": "EA", "qty": 1450.0, "amount": 1610256.69, "count": 2}, {"desc": "KACANG KULIT GARUDA 800gr", "unit": "PACK", "qty": 24.0, "amount": 1523357.14, "count": 1}, {"desc": "BANQUET PAD", "unit": "PAD", "qty": 1307.0, "amount": 1437700.0, "count": 1}], "lmItems": [{"desc": "AIR MINERAL SQUADES 330 ML (24BTL/BOX)", "unit": "BTL", "qty": 14870, "amount": 24128062}, {"desc": "SNACK BOX LOGO 2018 @100 PCS/PACK", "unit": "EA", "qty": 1650, "amount": 7584200}, {"desc": "LUNCH BOX LOGO SEKAT 5 NEW DESIGN @50PCS/PACK", "unit": "PCS", "qty": 910, "amount": 3703700}, {"desc": "TISSUE LIVI EVO COCKTAIL NAPKIN SENSATION 60PCK", "unit": "PACK", "qty": 680, "amount": 3768500}, {"desc": "SUGAR SACHET LOGO NEW DESIGN 250PCS/PACK", "unit": "SCHT", "qty": 11600, "amount": 2180800}, {"desc": "PENCIL LOGO NEW DESIGN @100PCS/PACK", "unit": "PCS", "qty": 2450, "amount": 2246528}, {"desc": "PERMEN LOGO @100 PCS/PACK", "unit": "PCS", "qty": 11200, "amount": 2263428}, {"desc": "STIRER LOGO 14 CM", "unit": "EA", "qty": 2100, "amount": 2332100}, {"desc": "KACANG KULIT GARUDA 800gr", "unit": "PACK", "qty": 32, "amount": 2031143}, {"desc": "BANQUET PAD", "unit": "PAD", "qty": 1850, "amount": 2035000}]}, {"name": "Cleaning Supplies", "coa": "544-676", "actual": 7822093, "budget": 17010505, "lm": 12751801, "ly": 10685684, "items": [{"desc": "NOBLA LIQUID 20 LTR", "unit": "PAIL", "qty": 4.8, "amount": 2183699.17, "count": 1}, {"desc": "HAND GLOVES LATEX@100 PCS", "unit": "BOX", "qty": 35.8, "amount": 1775115.14, "count": 8}, {"desc": "TRASH BAG 100X120 @50LBR/PACK", "unit": "PACK", "qty": 12.3, "amount": 1475327.07, "count": 1}, {"desc": "DIVERSEY SUMA CRYSTAL 5 LTR", "unit": "JRG", "qty": 2.4, "amount": 632700.0, "count": 1}, {"desc": "TRASH BAG 100 X 120 @10 LBR/PACK", "unit": "PACK", "qty": 4.0, "amount": 546936.94, "count": 1}, {"desc": "SOFT CARE H 400 5 LTR", "unit": "JAR", "qty": 0.8, "amount": 306400.0, "count": 1}, {"desc": "HAND GLOVES HITAM", "unit": "BOX", "qty": 2.5, "amount": 225000.0, "count": 2}, {"desc": "SPONGE CUCI PIRING", "unit": "EA", "qty": 33.0, "amount": 122046.11, "count": 1}, {"desc": "SUNLIGHT CAIR 5 LTR", "unit": "JRG", "qty": 1.2, "amount": 116734.4, "count": 2}, {"desc": "TASKI R5 PLUS 5 LTR", "unit": "PAIL", "qty": 0.2, "amount": 111000.0, "count": 1}], "lmItems": [{"desc": "NOBLA LIQUID 20 LTR", "unit": "PAIL", "qty": 7.2, "amount": 3275549}, {"desc": "HAND GLOVES LATEX@100 PCS", "unit": "BOX", "qty": 54.0, "amount": 2677548}, {"desc": "TRASH BAG 100X120 @50LBR/PACK", "unit": "PACK", "qty": 18.0, "amount": 2159015}, {"desc": "DIVERSEY SUMA CRYSTAL 5 LTR", "unit": "JRG", "qty": 3.8, "amount": 1001775}, {"desc": "TRASH BAG 100 X 120 @10 LBR/PACK", "unit": "PACK", "qty": 6.5, "amount": 888773}, {"desc": "SOFT CARE H 400 5 LTR", "unit": "JAR", "qty": 1.2, "amount": 459600}, {"desc": "HAND GLOVES HITAM", "unit": "BOX", "qty": 4.0, "amount": 360000}, {"desc": "SPONGE CUCI PIRING", "unit": "EA", "qty": 50.0, "amount": 184918}, {"desc": "SUNLIGHT CAIR 5 LTR", "unit": "JRG", "qty": 2.0, "amount": 194557}, {"desc": "TASKI R5 PLUS 5 LTR", "unit": "PAIL", "qty": 0.4, "amount": 222000}]}, {"name": "Printing & Stationary", "coa": "544-679", "actual": 3822946, "budget": 10206303, "lm": 5112167, "ly": 5555035, "items": [{"desc": "KERTAS TELSTRUK 7.5 X 6.5 3 PLY", "unit": "ROLL", "qty": 50.0, "amount": 738156.48, "count": 2}, {"desc": "CETAK SERTIFIKAT TABLE MANNER", "unit": "LBR", "qty": 147.0, "amount": 735000.0, "count": 1}, {"desc": "PLACEMATE PUTIH ( 32.5 x 40 cm )", "unit": "LBR", "qty": 60.0, "amount": 570000.0, "count": 1}, {"desc": "KERTAS A4", "unit": "RIM", "qty": 6.7, "amount": 460513.15, "count": 4}, {"desc": "KERTAS CONCORDE TEBAL A4 @100 LBR", "unit": "PACK", "qty": 3.0, "amount": 294109.05, "count": 1}, {"desc": "PITA EPSON ERC 30/34/38", "unit": "EA", "qty": 5.0, "amount": 250128.23, "count": 2}, {"desc": "REMITTANCE OF FUND(100 PCS/PACK)", "unit": "LBR", "qty": 183.0, "amount": 157818.64, "count": 2}, {"desc": "TINTA EPSON 003 BLACK 70 ML", "unit": "BTL", "qty": 1.0, "amount": 131151.24, "count": 1}, {"desc": "GOOD TRANSFER / TRANSFER FORM", "unit": "PAD", "qty": 3.8, "amount": 65760.93, "count": 2}, {"desc": "STICKER ICE CREAM 80 X 60 CM", "unit": "EA", "qty": 1.0, "amount": 60000.0, "count": 1}], "lmItems": [{"desc": "KERTAS TELSTRUK 7.5 X 6.5 3 PLY", "unit": "ROLL", "qty": 65.0, "amount": 959603}, {"desc": "CETAK SERTIFIKAT TABLE MANNER", "unit": "LBR", "qty": 190.0, "amount": 950000}, {"desc": "PLACEMATE PUTIH ( 32.5 x 40 cm )", "unit": "LBR", "qty": 80.0, "amount": 760000}, {"desc": "KERTAS A4", "unit": "RIM", "qty": 9.0, "amount": 618600}, {"desc": "KERTAS CONCORDE TEBAL A4 @100 LBR", "unit": "PACK", "qty": 4.0, "amount": 392145}, {"desc": "PITA EPSON ERC 30/34/38", "unit": "EA", "qty": 7.0, "amount": 350180}, {"desc": "REMITTANCE OF FUND(100 PCS/PACK)", "unit": "LBR", "qty": 250.0, "amount": 215600}, {"desc": "TINTA EPSON 003 BLACK 70 ML", "unit": "BTL", "qty": 1.5, "amount": 196727}, {"desc": "GOOD TRANSFER / TRANSFER FORM", "unit": "PAD", "qty": 5.0, "amount": 86528}, {"desc": "STICKER ICE CREAM 80 X 60 CM", "unit": "EA", "qty": 2.0, "amount": 120000}]}, {"name": "Kitchen Supplies", "coa": "544-681", "actual": 13736512, "budget": 17010505, "lm": 18728477, "ly": 9760783, "items": [{"desc": "PLASTIK WRAPPING BESAR 48F", "unit": "ROLL", "qty": 12.0, "amount": 2315890.08, "count": 5}, {"desc": "PLASTIK OPP LOGO 12 CM X 13 CM", "unit": "LBR", "qty": 5001.0, "amount": 2100635.84, "count": 2}, {"desc": "IMPRABOARD PUTIH 3MM 2 X 1 MTR", "unit": "LBR", "qty": 9.0, "amount": 1943034.21, "count": 1}, {"desc": "DIVA CUP GOLD 9.5 CM (1000 PCS/PACK)", "unit": "PACK", "qty": 9.0, "amount": 1676250.0, "count": 2}, {"desc": "KERTAS ROTI", "unit": "LBR", "qty": 950.0, "amount": 1432649.41, "count": 1}, {"desc": "TOPI KOKI KERTAS 8\" (10PCS/PACK", "unit": "PACK", "qty": 10.0, "amount": 1140000.0, "count": 1}, {"desc": "PLASTIK WRAPING 45", "unit": "ROL", "qty": 2.0, "amount": 482898.7, "count": 2}, {"desc": "CUP ALUMINIUM FOIL 115/34+TUTUP @100 PCS", "unit": "PACK", "qty": 3.0, "amount": 345915.58, "count": 1}, {"desc": "CETAKAN PUDING NO. 801 (24 CM )", "unit": "EA", "qty": 20.0, "amount": 340000.0, "count": 1}, {"desc": "PLASTIK GULA 2 KG", "unit": "PACK", "qty": 10.15, "amount": 337416.3, "count": 4}], "lmItems": [{"desc": "PLASTIK WRAPPING BESAR 48F", "unit": "ROLL", "qty": 16.0, "amount": 3087853}, {"desc": "PLASTIK OPP LOGO 12 CM X 13 CM", "unit": "LBR", "qty": 6800.0, "amount": 2856295}, {"desc": "IMPRABOARD PUTIH 3MM 2 X 1 MTR", "unit": "LBR", "qty": 12.0, "amount": 2590712}, {"desc": "DIVA CUP GOLD 9.5 CM (1000 PCS/PACK)", "unit": "PACK", "qty": 12.0, "amount": 2235000}, {"desc": "KERTAS ROTI", "unit": "LBR", "qty": 1300.0, "amount": 1960468}, {"desc": "TOPI KOKI KERTAS 8\" (10PCS/PACK", "unit": "PACK", "qty": 14.0, "amount": 1596000}, {"desc": "PLASTIK WRAPING 45", "unit": "ROL", "qty": 3.0, "amount": 724348}, {"desc": "CUP ALUMINIUM FOIL 115/34+TUTUP @100 PCS", "unit": "PACK", "qty": 4.0, "amount": 461221}, {"desc": "CETAKAN PUDING NO. 801 (24 CM )", "unit": "EA", "qty": 25.0, "amount": 425000}, {"desc": "PLASTIK GULA 2 KG", "unit": "PACK", "qty": 14.0, "amount": 465402}]}, {"name": "Decoration & Florist", "coa": "544-682", "actual": 12498517, "budget": 2916087, "lm": 4941799, "ly": 3087529, "items": [{"desc": "STEROFOAM 5 CM", "unit": "LBR", "qty": 10.0, "amount": 2500000.0, "count": 1}, {"desc": "PLYWOOD 12 MM", "unit": "LBR", "qty": 5.0, "amount": 1300000.0, "count": 1}, {"desc": "LEM GABUS/STEROFOAM 0.5 LTR", "unit": "EA", "qty": 8.0, "amount": 960000.0, "count": 1}, {"desc": "STEROFOAM 3 CM", "unit": "LBR", "qty": 6.0, "amount": 900000.0, "count": 1}, {"desc": "STEROFOAM 2 CM", "unit": "LBR", "qty": 8.0, "amount": 800000.0, "count": 1}, {"desc": "CAT METALIQUA MQ06 750 CC", "unit": "CAN", "qty": 2.0, "amount": 790000.0, "count": 1}, {"desc": "STAPLER MAX TEMBAK TG-A", "unit": "EA", "qty": 1.0, "amount": 667000.0, "count": 1}, {"desc": "MINYAK GORENG CURAH 1.5 LTR", "unit": "BTL", "qty": 14.0, "amount": 559965.61, "count": 1}, {"desc": "ALBATROS MINIATUR NATAL 120 X 320 CM", "unit": "EA", "qty": 1.0, "amount": 480000.0, "count": 1}, {"desc": "CAT MOWILEX MERAH W-0388 (2.5 LTR)", "unit": "GLN", "qty": 1.0, "amount": 465000.0, "count": 1}], "lmItems": [{"desc": "STEROFOAM 5 CM", "unit": "LBR", "qty": 4.0, "amount": 1000000}, {"desc": "PLYWOOD 12 MM", "unit": "LBR", "qty": 2.0, "amount": 520000}, {"desc": "LEM GABUS/STEROFOAM 0.5 LTR", "unit": "EA", "qty": 3.0, "amount": 360000}, {"desc": "STEROFOAM 3 CM", "unit": "LBR", "qty": 3.0, "amount": 450000}, {"desc": "STEROFOAM 2 CM", "unit": "LBR", "qty": 4.0, "amount": 400000}, {"desc": "CAT METALIQUA MQ06 750 CC", "unit": "CAN", "qty": 1.0, "amount": 395000}, {"desc": "STAPLER MAX TEMBAK TG-A", "unit": "EA", "qty": 0.0, "amount": 0}, {"desc": "MINYAK GORENG CURAH 1.5 LTR", "unit": "BTL", "qty": 6.0, "amount": 239985}, {"desc": "ALBATROS MINIATUR NATAL 120 X 320 CM", "unit": "EA", "qty": 0.0, "amount": 0}, {"desc": "CAT MOWILEX MERAH W-0388 (2.5 LTR)", "unit": "GLN", "qty": 1.0, "amount": 465000}]}, {"name": "CompetitorSurvey", "coa": "544-683", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Spoilage", "coa": "544-685", "actual": 9626, "budget": 0, "lm": 0, "ly": 70198, "items": [{"desc": "BUAH ALPUKAT / AVOCADO", "unit": "KG", "qty": 0.15, "amount": 4945.79, "count": 1}, {"desc": "JERUK LOKAL MANIS", "unit": "KG", "qty": 0.26, "amount": 4679.99, "count": 1}], "lmItems": [{"desc": "BUAH ALPUKAT / AVOCADO", "unit": "KG", "qty": 0.0, "amount": 0}, {"desc": "JERUK LOKAL MANIS", "unit": "KG", "qty": 0.0, "amount": 0}]}, {"name": "Product Testing", "coa": "544-686", "actual": 0, "budget": 2897625, "lm": 0, "ly": 2240428, "items": [], "lmItems": []}, {"name": "Travelling Expenses", "coa": "544-687", "actual": 0, "budget": 0, "lm": 0, "ly": 5157099, "items": [], "lmItems": []}, {"name": "Music & Entertainment", "coa": "544-688", "actual": 60279350, "budget": 74800000, "lm": 64179000, "ly": 57805607, "items": [{"desc": "TWO B COUSTIC 26 OTKOBER - 23 NOVEMBER 2026 (9 HARI ) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 11100000.0, "count": 1}, {"desc": "BITING BAND 31 OKTOBER - 22 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 2.0, "amount": 9600000.0, "count": 2}, {"desc": "EVERGREEN 28 OKTOBER - 25 NOVEMBER 2026 (5 HARI) - ROFFTOP", "unit": "TRX", "qty": 1.0, "amount": 6300000.0, "count": 1}, {"desc": "NATURAL KJ 27 OKTOBER - 24 NOVEMBER 2026 (5 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6000000.0, "count": 1}, {"desc": "HOT LAVA 30 OKTOBER - 20 NOVEMBER 2026 (4 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 5600000.0, "count": 1}, {"desc": "PAYMENT ELECTONE IDAY 29 OKTOBER - 22 NOVEMBER 2026 (12 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4800000.0, "count": 1}, {"desc": "PAYMENT SOUND MAN (BAMBANG YUDI BRATA) 05 OKTOBER - 04 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 4550000.0, "count": 1}, {"desc": "PAYMENT ELECTONE YUDHI 26 OKTOBER - 25 NOVEMBER 2026 (10 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4000000.0, "count": 1}, {"desc": "PAYMENT ELECTONE JERRY KALALO 27 OKTOBER - 24 NOVEMBER  2026 (9 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 3600000.0, "count": 1}, {"desc": "PAYMENT FDJ 06 - 28 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 3200000.0, "count": 1}], "lmItems": [{"desc": "TWO B COUSTIC 26 OTKOBER - 23 NOVEMBER 2026 (9 HARI ) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 12000000}, {"desc": "BITING BAND 31 OKTOBER - 22 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 2.0, "amount": 10200000}, {"desc": "EVERGREEN 28 OKTOBER - 25 NOVEMBER 2026 (5 HARI) - ROFFTOP", "unit": "TRX", "qty": 1.0, "amount": 6800000}, {"desc": "NATURAL KJ 27 OKTOBER - 24 NOVEMBER 2026 (5 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6400000}, {"desc": "HOT LAVA 30 OKTOBER - 20 NOVEMBER 2026 (4 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 6000000}, {"desc": "PAYMENT ELECTONE IDAY 29 OKTOBER - 22 NOVEMBER 2026 (12 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 5000000}, {"desc": "PAYMENT SOUND MAN (BAMBANG YUDI BRATA) 05 OKTOBER - 04 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 4550000}, {"desc": "PAYMENT ELECTONE YUDHI 26 OKTOBER - 25 NOVEMBER 2026 (10 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 4200000}, {"desc": "PAYMENT ELECTONE JERRY KALALO 27 OKTOBER - 24 NOVEMBER  2026 (9 HARI) - BARIUM", "unit": "TRX", "qty": 1.0, "amount": 3800000}, {"desc": "PAYMENT FDJ 06 - 28 NOVEMBER 2026 (8 HARI) - ROOFTOP", "unit": "TRX", "qty": 1.0, "amount": 3500000}]}, {"name": "Telephone & Fax", "coa": "544-689", "actual": 851460, "budget": 851700, "lm": 837107, "ly": 822334, "items": [{"desc": "TELKOMSEL PERIODE - OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 543900.0, "count": 1}, {"desc": "FB LINE EDC November 2026", "unit": "TRX", "qty": 1.0, "amount": 255186.45, "count": 1}, {"desc": "CA-JV Adj. A/E Tlpn Oct 2026", "unit": "TRX", "qty": 2.0, "amount": 52373.24, "count": 2}], "lmItems": [{"desc": "TELKOMSEL PERIODE - OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 530000}, {"desc": "FB LINE EDC November 2026", "unit": "TRX", "qty": 1.0, "amount": 255186}, {"desc": "CA-JV Adj. A/E Tlpn Oct 2026", "unit": "TRX", "qty": 2.0, "amount": 51921}]}, {"name": "Kitchen Fuel", "coa": "544-691", "actual": 80116334, "budget": 145804329, "lm": 80029751, "ly": 86088700, "items": [{"desc": "CA-JV Cost of CNG Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 64012050.0, "count": 1}, {"desc": "REFILL LPG BRIGHT 12 KG", "unit": "TBG", "qty": 33.0, "amount": 8560648.41, "count": 1}, {"desc": "STERNO @100 CAN", "unit": "CAN", "qty": 585.0, "amount": 3212135.18, "count": 1}, {"desc": "REFILL LPG BRIGHT 5.5 KG", "unit": "TBG", "qty": 10.0, "amount": 1360000.0, "count": 1}, {"desc": "GAS HI COOK ROBINSON 220 GR @28 Can", "unit": "CAN", "qty": 49.0, "amount": 1298500.0, "count": 1}, {"desc": "ARANG KAYU", "unit": "ZAK", "qty": 14.0, "amount": 1190000.0, "count": 2}, {"desc": "REFILL LPG 12 KG", "unit": "TBG", "qty": 1.0, "amount": 259000.0, "count": 1}, {"desc": "SCORPIO JAYA ADI WISESA (KURANG RCV HARGA TABUNG GAS)", "unit": "TRX", "qty": 1.0, "amount": 224000.0, "count": 1}], "lmItems": [{"desc": "CA-JV Cost of CNG Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 63800000}, {"desc": "REFILL LPG BRIGHT 12 KG", "unit": "TBG", "qty": 34.0, "amount": 8820062}, {"desc": "STERNO @100 CAN", "unit": "CAN", "qty": 600.0, "amount": 3294498}, {"desc": "REFILL LPG BRIGHT 5.5 KG", "unit": "TBG", "qty": 10.0, "amount": 1360000}, {"desc": "GAS HI COOK ROBINSON 220 GR @28 Can", "unit": "CAN", "qty": 50.0, "amount": 1325000}, {"desc": "ARANG KAYU", "unit": "ZAK", "qty": 14.0, "amount": 1190000}, {"desc": "REFILL LPG 12 KG", "unit": "TBG", "qty": 1.0, "amount": 240191}, {"desc": "SCORPIO JAYA ADI WISESA (KURANG RCV HARGA TABUNG GAS)", "unit": "TRX", "qty": 0.0, "amount": 0}]}, {"name": "Laundry - Uniform", "coa": "544-692", "actual": 516145, "budget": 486014, "lm": 602534, "ly": 339900, "items": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 378934.79, "count": 1}, {"desc": "FB Laundry November 2026", "unit": "TRX", "qty": 1.0, "amount": 137210.0, "count": 1}], "lmItems": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 442354}, {"desc": "FB Laundry November 2026", "unit": "TRX", "qty": 1.0, "amount": 160180}]}, {"name": "Laundry - FB Laundry", "coa": "544-697", "actual": 5486560, "budget": 14580433, "lm": 6770858, "ly": 6920330, "items": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 4028034.53, "count": 1}, {"desc": "Linen November 2026", "unit": "TRX", "qty": 1.0, "amount": 1458524.99, "count": 1}], "lmItems": [{"desc": "CA-JV Split PTEB Laundry Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 4970858}, {"desc": "Linen November 2026", "unit": "TRX", "qty": 1.0, "amount": 1800000}]}, {"name": "Banquet Expenses", "coa": "544-694", "actual": 750000, "budget": 1917699, "lm": 0, "ly": 24350000, "items": [{"desc": "RENTAL EXTENDER", "unit": "SET", "qty": 1.0, "amount": 750000.0, "count": 1}], "lmItems": [{"desc": "RENTAL EXTENDER", "unit": "SET", "qty": 0.0, "amount": 0}]}, {"name": "Transportation", "coa": "544-695", "actual": 4677329, "budget": 3622031, "lm": 824747, "ly": 2691719, "items": [{"desc": "CA-JV Split Cost BBM Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 2182329.32, "count": 1}, {"desc": "BBM TRAVEL EXPENSE TO IKN 02-03 NOV 2026", "unit": "TRX", "qty": 1.0, "amount": 1800000.0, "count": 1}, {"desc": "FUEL KT 8828 YL - 06/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 500000.0, "count": 1}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 02&03/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 130000.0, "count": 1}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 03/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 65000.0, "count": 1}], "lmItems": [{"desc": "CA-JV Split Cost BBM Nov 2026", "unit": "TRX", "qty": 1.0, "amount": 524747}, {"desc": "BBM TRAVEL EXPENSE TO IKN 02-03 NOV 2026", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "FUEL KT 8828 YL - 06/11 - FB", "unit": "TRX", "qty": 1.0, "amount": 300000}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 02&03/11 - FB", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "BIAYA ETOLL TO IKN (OSC) - 03/11 - FB", "unit": "TRX", "qty": 0.0, "amount": 0}]}, {"name": "Kitchen Utensil", "coa": "544-696", "actual": 0, "budget": 2173218, "lm": 1603000, "ly": 1634831, "items": [], "lmItems": []}, {"name": "Medical Check Up", "coa": "544-698", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Freelance / Casual", "coa": "544-700", "actual": 138592000, "budget": 87286914, "lm": 167252000, "ly": 96978500, "items": [{"desc": "CASUAL BULANA STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 20276000.0, "count": 1}, {"desc": "CASUAL BANQUET 04,17,18,19,20,21 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 11840000.0, "count": 1}, {"desc": "CASUAL BULANAN PASTRY NOVEMBER 2026 (AGNES,DAUS,ANIN,WYNE)", "unit": "TRX", "qty": 1.0, "amount": 10952000.0, "count": 1}, {"desc": "CASUAL BANQUET 01,02,03 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7992000.0, "count": 1}, {"desc": "CASUAL TAMBAHAN BULANAN STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7252000.0, "count": 1}, {"desc": "CASUAL BANQUET 06,07 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 6364000.0, "count": 1}, {"desc": "CASUAL BANQUET 24,25,26,27 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 5920000.0, "count": 1}, {"desc": "CASUAL BULANAN BANQUET NOVEMBER 2026 (KILA & SATAR)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0, "count": 1}, {"desc": "CASUAL BULANAN MAIN KITCHEN NOVEMBER 2026 (FIRZA & ADIT)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0, "count": 1}, {"desc": "CASUAL BULANAN NOVEMBER 2026 (EVRINE & MUTIARA)", "unit": "TRX", "qty": 1.0, "amount": 5920000.0, "count": 1}], "lmItems": [{"desc": "CASUAL BULANA STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 24400000}, {"desc": "CASUAL BANQUET 04,17,18,19,20,21 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 14800000}, {"desc": "CASUAL BULANAN PASTRY NOVEMBER 2026 (AGNES,DAUS,ANIN,WYNE)", "unit": "TRX", "qty": 1.0, "amount": 12432000}, {"desc": "CASUAL BANQUET 01,02,03 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 9620000}, {"desc": "CASUAL TAMBAHAN BULANAN STEWARD NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 8880000}, {"desc": "CASUAL BANQUET 06,07 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7400000}, {"desc": "CASUAL BANQUET 24,25,26,27 NOVEMBER 2026", "unit": "TRX", "qty": 1.0, "amount": 7104000}, {"desc": "CASUAL BULANAN BANQUET NOVEMBER 2026 (KILA & SATAR)", "unit": "TRX", "qty": 1.0, "amount": 6512000}, {"desc": "CASUAL BULANAN MAIN KITCHEN NOVEMBER 2026 (FIRZA & ADIT)", "unit": "TRX", "qty": 1.0, "amount": 6512000}, {"desc": "CASUAL BULANAN NOVEMBER 2026 (EVRINE & MUTIARA)", "unit": "TRX", "qty": 1.0, "amount": 6512000}]}, {"name": "F&B Postage & Courier", "coa": "544-703", "actual": 3720000, "budget": 1849881, "lm": 2219419, "ly": 3119500, "items": [{"desc": "ONGKIR BARANG SAMUDRA MONTAZ", "unit": "TRX", "qty": 1.0, "amount": 3082500.0, "count": 1}, {"desc": "ONGKIR BARANG SAMUDRA MONTAZ (STIRRER)", "unit": "TRX", "qty": 1.0, "amount": 360000.0, "count": 1}, {"desc": "ONGKIR PERMEN INDO CANDY", "unit": "TRX", "qty": 1.0, "amount": 202500.0, "count": 1}, {"desc": "ONGKIR BARANG LC FOOD", "unit": "TRX", "qty": 1.0, "amount": 75000.0, "count": 1}], "lmItems": [{"desc": "ONGKIR BARANG SAMUDRA MONTAZ", "unit": "TRX", "qty": 1.0, "amount": 1824419}, {"desc": "ONGKIR BARANG SAMUDRA MONTAZ (STIRRER)", "unit": "TRX", "qty": 1.0, "amount": 220000}, {"desc": "ONGKIR PERMEN INDO CANDY", "unit": "TRX", "qty": 1.0, "amount": 125000}, {"desc": "ONGKIR BARANG LC FOOD", "unit": "TRX", "qty": 1.0, "amount": 50000}]}, {"name": "Internet Service", "coa": "544-704", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Entertaint Check", "coa": "544-706", "actual": 460884, "budget": 1106195, "lm": 2361250, "ly": 1062669, "items": [{"desc": "*46364 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 311684.4, "count": 1}, {"desc": "*46651 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 149200.0, "count": 1}], "lmItems": [{"desc": "*46364 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 1580000}, {"desc": "*46651 - Canton Restaurant", "unit": "TRX", "qty": 1.0, "amount": 781250}]}, {"name": "Officer Check", "coa": "544-707", "actual": 230088, "budget": 500000, "lm": 195575, "ly": 356711, "items": [{"desc": "*10279 - RoofTop Terrace", "unit": "TRX", "qty": 1.0, "amount": 73487.6, "count": 1}, {"desc": "*26052 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 54000.0, "count": 1}, {"desc": "*26112 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 54000.0, "count": 1}, {"desc": "*26069 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0, "count": 1}, {"desc": "*26085 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0, "count": 1}, {"desc": "*26090 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200.0, "count": 1}], "lmItems": [{"desc": "*10279 - RoofTop Terrace", "unit": "TRX", "qty": 1.0, "amount": 65975}, {"desc": "*26052 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 48600}, {"desc": "*26112 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 32400}, {"desc": "*26069 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}, {"desc": "*26085 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}, {"desc": "*26090 - Palladium Restaurant", "unit": "TRX", "qty": 1.0, "amount": 16200}]}, {"name": "Other Expenses Outside", "coa": "544-708", "actual": 0, "budget": 0, "lm": 0, "ly": 0, "items": [], "lmItems": []}, {"name": "Other Expenses", "coa": "544-999", "actual": 34954685, "budget": 7726645, "lm": 1755041, "ly": 9255250, "items": [{"desc": "PAYMENT SHARING REVENUE (HORNBILL) EVENT HALLOWEEN 30 OKTOBER 2026", "unit": "TRX", "qty": 1.0, "amount": 33817670.0, "count": 1}, {"desc": "BANNER 3 X 3 MTR", "unit": "LBR", "qty": 3.0, "amount": 540000.0, "count": 1}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (WEDDING NICHO, 14/11", "unit": "TRX", "qty": 1.0, "amount": 225000.0, "count": 1}, {"desc": "BANNER 1.3 X 3 MTR", "unit": "EA", "qty": 2.0, "amount": 156000.0, "count": 1}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (OSC PT MIL, 06/11) -", "unit": "TRX", "qty": 1.0, "amount": 75000.0, "count": 1}, {"desc": "BATERAI A2 @3PCS", "unit": "PACK", "qty": 3.0, "amount": 63000.0, "count": 1}, {"desc": "BATERAI A3 @3PCS", "unit": "PACK", "qty": 3.0, "amount": 62999.23, "count": 1}, {"desc": "TUTUP GALON PLASTIK (100 PCS/PACK)", "unit": "PCS", "qty": 100.0, "amount": 10500.0, "count": 1}, {"desc": "TALI RAFIA", "unit": "ROL", "qty": 0.2, "amount": 4515.76, "count": 1}], "lmItems": [{"desc": "PAYMENT SHARING REVENUE (HORNBILL) EVENT HALLOWEEN 30 OKTOBER 2026", "unit": "TRX", "qty": 0.0, "amount": 0}, {"desc": "BANNER 3 X 3 MTR", "unit": "LBR", "qty": 4.0, "amount": 720000}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (WEDDING NICHO, 14/11", "unit": "TRX", "qty": 1.0, "amount": 300000}, {"desc": "BANNER 1.3 X 3 MTR", "unit": "EA", "qty": 3.0, "amount": 234000}, {"desc": "CASH MONEY FOR GRILL PAYMENT ROASTED LAMB IN SUPPORTING FB PRODUCT DEPARTMENT (OSC PT MIL, 06/11) -", "unit": "TRX", "qty": 1.0, "amount": 150000}, {"desc": "BATERAI A2 @3PCS", "unit": "PACK", "qty": 5.0, "amount": 105000}, {"desc": "BATERAI A3 @3PCS", "unit": "PACK", "qty": 5.0, "amount": 104999}, {"desc": "TUTUP GALON PLASTIK (100 PCS/PACK)", "unit": "PCS", "qty": 200.0, "amount": 21000}, {"desc": "TALI RAFIA", "unit": "ROL", "qty": 1.0, "amount": 22579}]}];
+const STORAGE_KEY_DATA = 'phb_fb_expenses_data_v4';
+const STORAGE_KEY_SB   = 'phb_fb_expenses_sb_cfg_v1';
 
 let state = {
-  rows: JSON.parse(JSON.stringify(EMPTY_TEMPLATE)),
+  rows: JSON.parse(JSON.stringify(SAMPLE_NOV2026)),
   filterMode: 'all',
-  periodLabel: 'Belum Upload File',
-  misLoaded: false,
-  mtdLoaded: false,
-  lmLoaded: false
+  periodLabel: 'November 2026',
+  misLoaded: true,
+  mtdLoaded: true,
+  lmLoaded: true
 };
+
+// Restore saved session from localStorage if available
+try {
+  const saved = localStorage.getItem(STORAGE_KEY_DATA);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && Array.isArray(parsed.rows) && parsed.rows.length === 25) {
+      state = parsed;
+    }
+  }
+  const sbCfg = localStorage.getItem(STORAGE_KEY_SB);
+  if (sbCfg) {
+    const cfg = JSON.parse(sbCfg);
+    setTimeout(() => {
+      if (document.getElementById('sbUrl')) document.getElementById('sbUrl').value = cfg.url || '';
+      if (document.getElementById('sbKey')) document.getElementById('sbKey').value = cfg.key || '';
+      if (document.getElementById('sbTable')) document.getElementById('sbTable').value = cfg.table || 'phb_fb_expenses_reports';
+    }, 50);
+  }
+} catch (e) {}
+
+function persistLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(state));
+  } catch (e) {}
+}
 
 function showToast(msg) {
   const t = document.getElementById('toastMsg');
@@ -821,14 +860,15 @@ setInterval(updateClock, 1000);
 updateClock();
 
 function switchTab(tab) {
-  document.getElementById('viewReport').classList.toggle('hidden', tab !== 'report');
-  document.getElementById('viewAnalytics').classList.toggle('hidden', tab !== 'analytics');
-  document.getElementById('viewSummary').classList.toggle('hidden', tab !== 'summary');
-  document.getElementById('tabBtnReport').classList.toggle('active', tab === 'report');
-  document.getElementById('tabBtnAnalytics').classList.toggle('active', tab === 'analytics');
-  document.getElementById('tabBtnSummary').classList.toggle('active', tab === 'summary');
+  ['report', 'analytics', 'summary', 'ppt', 'cloud'].forEach(t => {
+    const viewEl = document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1));
+    const btnEl  = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+    if (btnEl)  btnEl.classList.toggle('active', t === tab);
+  });
   if (tab === 'analytics') renderAnalytics();
-  if (tab === 'summary') renderExecutiveSummary();
+  if (tab === 'summary')   renderExecutiveSummary();
+  if (tab === 'ppt')       renderPptPreview();
 }
 
 function setFilterMode(mode) {
@@ -847,6 +887,7 @@ function editCellValue(idx, field) {
   const cleaned = Number(String(raw).replace(/[^0-9.-]/g, ''));
   if (!isNaN(cleaned)) {
     row[field] = cleaned;
+    persistLocal();
     renderAll();
     showToast(`${label} ${row.name} diperbarui menjadi Rp ${cleaned.toLocaleString('id-ID')}`);
   }
@@ -865,22 +906,13 @@ function clearColumn(colType) {
   if (!confirm(`Hapus ${names[colType]} menjadi kosong (0)?`)) return;
 
   state.rows.forEach(r => {
-    if (colType === 'mis') {
-      r.actual = 0; r.budget = 0; r.lm = 0; r.ly = 0;
-    } else if (colType === 'actual') {
-      r.actual = 0;
-    } else if (colType === 'budget') {
-      r.budget = 0;
-    } else if (colType === 'lm') {
-      r.lm = 0;
-    } else if (colType === 'mtdItems') {
-      r.items = [];
-    } else if (colType === 'lmItems') {
-      r.lmItems = [];
-    } else if (colType === 'all') {
-      r.actual = 0; r.budget = 0; r.lm = 0; r.ly = 0;
-      r.items = []; r.lmItems = [];
-    }
+    if (colType === 'mis') { r.actual = 0; r.budget = 0; r.lm = 0; r.ly = 0; }
+    else if (colType === 'actual') { r.actual = 0; }
+    else if (colType === 'budget') { r.budget = 0; }
+    else if (colType === 'lm') { r.lm = 0; }
+    else if (colType === 'mtdItems') { r.items = []; }
+    else if (colType === 'lmItems') { r.lmItems = []; }
+    else if (colType === 'all') { r.actual = 0; r.budget = 0; r.lm = 0; r.ly = 0; r.items = []; r.lmItems = []; }
   });
 
   if (colType === 'mis' || colType === 'all') state.misLoaded = false;
@@ -888,18 +920,20 @@ function clearColumn(colType) {
   if (colType === 'lmItems' || colType === 'all') state.lmLoaded = false;
   if (colType === 'all') state.periodLabel = 'Belum Upload File';
 
+  persistLocal();
   renderAll();
   showToast(`${names[colType]} berhasil dikosongkan.`);
 }
 
 function loadSampleNov2026() {
   state.rows = JSON.parse(JSON.stringify(SAMPLE_NOV2026));
-  state.periodLabel = 'November 2026 (Contoh)';
+  state.periodLabel = 'November 2026';
   state.misLoaded = true;
   state.mtdLoaded = true;
   state.lmLoaded = true;
+  persistLocal();
   renderAll();
-  showToast('Contoh data November 2026 berhasil dimuat.');
+  showToast('Data lengkap November 2026 (MIS + Outgoing 1:1 + Slide PPT) berhasil dimuat.');
 }
 
 function updateHeaderStatus() {
@@ -911,10 +945,11 @@ function updateHeaderStatus() {
   if (state.misLoaded) parts.push('MIS ✓');
   if (state.mtdLoaded) parts.push('Outgoing MTD ✓');
   if (state.lmLoaded)  parts.push('Outgoing LM ✓');
+  parts.push('PPT Deck ✓');
 
-  if (parts.length > 0) {
+  if (parts.length > 1) {
     sBadge.className = 'pill sync';
-    sBadge.textContent = 'Terpasang: ' + parts.join(' • ');
+    sBadge.textContent = parts.join(' • ');
   } else {
     sBadge.className = 'pill empty';
     sBadge.textContent = 'Status Kosong (0) — Silakan Upload MIS & Outgoing';
@@ -1019,7 +1054,7 @@ function renderAll() {
       const mtdItem = top10[i] || null;
       const lmMatch = mtdItem ? findMatchingLmItem(mtdItem, row.lmItems) : null;
 
-      let remActHtml = '<span style="color:#94A3B8;">- Belum ada item Outgoing MTD -</span>';
+      let remActHtml = '<span style="color:#94A3B8;">- Tidak ada pengeluaran bulan ini -</span>';
       let remLmHtml  = '<span style="color:#94A3B8;">-</span>';
 
       if (mtdItem) {
@@ -1034,7 +1069,7 @@ function renderAll() {
           const lmQtyStr = lmMatch.unit !== 'TRX' ? ` ${Number(lmMatch.qty).toLocaleString('en-US')} ${escHtml(lmMatch.unit).toLowerCase()}` : '';
           remLmHtml = `<span class="remark-item-title">${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span><span class="badge-diff ${badgeCls}">${pctLabel}</span>`;
         } else if (row.lmItems && row.lmItems.length > 0) {
-          remLmHtml = `<span class="remark-item-title">${escHtml(mtdItem.desc)}</span> | <span class="remark-meta"><b>IDR 0</b></span> <span class="badge-diff flat">Tidak ada di LM</span>`;
+          remLmHtml = `<span class="remark-item-title">${escHtml(mtdItem.desc)}</span> | <span class="remark-meta"><b>IDR 0</b></span> <span class="badge-diff flat">Baru di MTD</span>`;
         } else {
           remLmHtml = `<span style="color:#94A3B8;">- Belum upload Outgoing LM -</span>`;
         }
@@ -1044,9 +1079,9 @@ function renderAll() {
         html += `
           <tr>
             <td class="exp-name-cell">${escHtml(row.name)}<span class="coa-tag">${escHtml(row.coa)}</span></td>
-            <td class="num-cell"><span class="editable-num" onclick="editCellValue(${row.origIdx}, 'actual')" title="Klik untuk ubah Actual">${fmtIDR(act)}</span></td>
-            <td class="num-cell"><span class="editable-num" onclick="editCellValue(${row.origIdx}, 'budget')" title="Klik untuk ubah Budget">${fmtIDR(bud)}</span></td>
-            <td class="num-cell"><span class="editable-num" onclick="editCellValue(${row.origIdx}, 'lm')" title="Klik untuk ubah LM">${fmtIDR(lm)}</span></td>
+            <td class="num-cell"><span class="editable-num" onclick="editCellValue(${row.origIdx}, 'actual')">${fmtIDR(act)}</span></td>
+            <td class="num-cell"><span class="editable-num" onclick="editCellValue(${row.origIdx}, 'budget')">${fmtIDR(bud)}</span></td>
+            <td class="num-cell"><span class="editable-num" onclick="editCellValue(${row.origIdx}, 'lm')">${fmtIDR(lm)}</span></td>
             <td class="num-cell ${vBudClass}">${fmtSignedIDR(vBud)}</td>
             <td class="pct-cell ${vBudClass}">${fmtPct(vBud, bud)}</td>
             <td class="num-cell ${vLmClass}">${fmtSignedIDR(vLm)}</td>
@@ -1085,16 +1120,17 @@ function renderAll() {
   tbody.innerHTML = html;
 
   if (!document.getElementById('viewAnalytics').classList.contains('hidden')) renderAnalytics();
-  if (!document.getElementById('viewSummary').classList.contains('hidden')) renderExecutiveSummary();
+  if (!document.getElementById('viewSummary').classList.contains('hidden'))   renderExecutiveSummary();
+  if (!document.getElementById('viewPpt').classList.contains('hidden'))       renderPptPreview();
 }
 
 // PURE SVG DASHBOARD ANALYTICS
 function renderAnalytics() {
   const sorted = [...state.rows].filter(r => r.actual > 0 || r.budget > 0 || r.lm > 0).sort((a, b) => b.actual - a.actual);
   if (sorted.length === 0) {
-    document.getElementById('chartTopCoa').innerHTML = '<p style="color:#64748B;">Belum ada data angka. Silakan upload file MIS atau Outgoing MTD terlebih dahulu.</p>';
-    document.getElementById('chartDonut').innerHTML = '<p style="color:#64748B;">Belum ada data untuk grafik komposisi biaya.</p>';
-    document.getElementById('analyticsVarianceTable').innerHTML = '<tbody><tr><td style="padding:12px;color:#64748B;">Belum ada transaksi aktif.</td></tr></tbody>';
+    document.getElementById('chartTopCoa').innerHTML = '<p style="color:#64748B;">Belum ada data angka.</p>';
+    document.getElementById('chartDonut').innerHTML = '<p style="color:#64748B;">Belum ada data grafik.</p>';
+    document.getElementById('analyticsVarianceTable').innerHTML = '<tbody><tr><td style="padding:12px;">Belum ada transaksi aktif.</td></tr></tbody>';
     return;
   }
 
@@ -1113,9 +1149,9 @@ function renderAnalytics() {
           <span>Rp ${Math.round(r.actual).toLocaleString('id-ID')}</span>
         </div>
         <div style="background:#F1F5F9;border-radius:4px;padding:3px;">
-          <div style="height:8px;width:${wAct}%;background:#0B4F8A;border-radius:3px;margin-bottom:2px;" title="Actual: Rp ${Math.round(r.actual).toLocaleString('id-ID')}"></div>
-          <div style="height:6px;width:${wBud}%;background:#F59E0B;border-radius:3px;margin-bottom:2px;" title="Budget: Rp ${Math.round(r.budget).toLocaleString('id-ID')}"></div>
-          <div style="height:6px;width:${wLm}%;background:#10B981;border-radius:3px;" title="LM: Rp ${Math.round(r.lm).toLocaleString('id-ID')}"></div>
+          <div style="height:8px;width:${wAct}%;background:#0B4F8A;border-radius:3px;margin-bottom:2px;"></div>
+          <div style="height:6px;width:${wBud}%;background:#F59E0B;border-radius:3px;margin-bottom:2px;"></div>
+          <div style="height:6px;width:${wLm}%;background:#10B981;border-radius:3px;"></div>
         </div>
       </div>
     `;
@@ -1176,9 +1212,7 @@ function renderAnalytics() {
   `;
   sorted.forEach(r => {
     const diff = r.actual - r.budget;
-    const status = diff > 0
-      ? '<span class="badge-diff up">OVER BUDGET</span>'
-      : '<span class="badge-diff down">UNDER BUDGET</span>';
+    const status = diff > 0 ? '<span class="badge-diff up">OVER BUDGET</span>' : '<span class="badge-diff down">UNDER BUDGET</span>';
     vHtml += `
       <tr>
         <td><b>${escHtml(r.name)}</b></td>
@@ -1203,15 +1237,6 @@ function renderExecutiveSummary() {
   const varBud = totAct - totBud;
   const varLm  = totAct - totLm;
 
-  if (totAct === 0 && totBud === 0 && totLm === 0) {
-    document.getElementById('execSummaryContent').innerHTML = `
-      <div class="exec-verdict">
-        Belum ada data angka yang dimuat (semua kolom saat ini 0). Silakan klik <b>Upload MIS (.xlsx)</b> dan <b>Upload Outgoing MTD / LM</b> di header atas untuk menghasilkan analisis Executive Summary otomatis.
-      </div>
-    `;
-    return;
-  }
-
   const overList = state.rows.filter(r => r.actual > r.budget && r.budget > 0)
     .sort((a, b) => (b.actual - b.budget) - (a.actual - a.budget));
   const underList = state.rows.filter(r => r.actual < r.budget && r.budget > 0)
@@ -1233,13 +1258,13 @@ function renderExecutiveSummary() {
       <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:8px;padding:12px;">
         <h4 style="margin:0 0 8px;color:#BE123C;">Pos Over-Budget Utama (Perlu Pengendalian)</h4>
         <ul style="margin:0;padding-left:18px;font-size:12.5px;">
-          ${overList.length ? overList.map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Actual Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Budget Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>+${Math.round(r.actual - r.budget).toLocaleString('id-ID')} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('') : '<li>Tidak ada pos yang melebihi budget.</li>'}
+          ${overList.map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Actual Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Budget Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>+${Math.round(r.actual - r.budget).toLocaleString('id-ID')} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('')}
         </ul>
       </div>
       <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:12px;">
         <h4 style="margin:0 0 8px;color:#047857;">Pos Efisiensi Terbesar (Under-Budget)</h4>
         <ul style="margin:0;padding-left:18px;font-size:12.5px;">
-          ${underList.length ? underList.slice(0, 5).map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Actual Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Budget Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>${fmtSignedIDR(r.actual - r.budget)} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('') : '<li>Belum ada data perbandingan budget.</li>'}
+          ${underList.slice(0, 5).map(r => `<li><b>${escHtml(r.name)} (${r.coa}):</b> Actual Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Budget Rp ${Math.round(r.budget).toLocaleString('id-ID')} (<b>${fmtSignedIDR(r.actual - r.budget)} / ${fmtPct(r.actual - r.budget, r.budget)}</b>)</li>`).join('')}
         </ul>
       </div>
     </div>
@@ -1247,7 +1272,505 @@ function renderExecutiveSummary() {
 }
 
 // =========================================================================
-// ROBUST EXCEL (.XLSX) READER (PURE JS ZIP/XML PARSER)
+// TAB 4: PREVIEW SLIDE PPT (16:9 DECK CARDS)
+// =========================================================================
+function buildPptSlidesData() {
+  const totAct = state.rows.reduce((s, r) => s + r.actual, 0);
+  const totBud = state.rows.reduce((s, r) => s + r.budget, 0);
+  const totLm  = state.rows.reduce((s, r) => s + r.lm, 0);
+  const varBud = totAct - totBud;
+  const varLm  = totAct - totLm;
+
+  const activeRows = state.rows.filter(r => r.actual > 0 || r.budget > 0 || r.lm > 0);
+  const overList = state.rows.filter(r => r.actual > r.budget && r.budget > 0)
+    .sort((a, b) => (b.actual - b.budget) - (a.actual - a.budget));
+  const underList = state.rows.filter(r => r.actual < r.budget && r.budget > 0)
+    .sort((a, b) => (a.actual - a.budget) - (b.actual - b.budget));
+
+  const slides = [];
+  // Slide 1: Cover & Executive Verdict
+  slides.push({
+    num: 1,
+    title: `F&B OTHER EXPENSES REPORT — ${state.periodLabel.toUpperCase()}`,
+    subtitle: 'Platinum Hotel & Convention Hall Balikpapan • Food & Beverage Department',
+    type: 'cover',
+    totAct, totBud, totLm, varBud, varLm
+  });
+
+  // Slide 2 & 3: Complete 25 MIS Expense Rows (split 13 + 12 rows so every slide is crisp & legible)
+  slides.push({
+    num: 2,
+    title: 'RINGKASAN MIS F&B OTHER EXPENSES (BAGIAN 1: POS 1 – 13)',
+    subtitle: 'Perbandingan Actual vs Budget vs Last Month (IDR & %)',
+    type: 'mis_table',
+    rows: state.rows.slice(0, 13),
+    showTotal: false
+  });
+  slides.push({
+    num: 3,
+    title: 'RINGKASAN MIS F&B OTHER EXPENSES (BAGIAN 2: POS 14 – 25 & TOTAL)',
+    subtitle: 'Perbandingan Actual vs Budget vs Last Month (IDR & %)',
+    type: 'mis_table',
+    rows: state.rows.slice(13),
+    showTotal: true,
+    totAct, totBud, totLm, varBud, varLm
+  });
+
+  // Slide 4: Over-Budget vs Under-Budget & Action Plan
+  slides.push({
+    num: 4,
+    title: 'ANALISIS VARIANCE: OVER-BUDGET VS EFISIENSI UTAMA',
+    subtitle: 'Evaluasi Pengendalian Biaya Operasional F&B',
+    type: 'variance_summary',
+    overList,
+    underList
+  });
+
+  // Slides 5+: Top-10 Item 1:1 Comparison per Active Expense COA (2 COAs per slide or 1 large COA per slide)
+  const itemActiveRows = activeRows.filter(r => r.items && r.items.length > 0);
+  itemActiveRows.forEach((r, idx) => {
+    slides.push({
+      num: 5 + idx,
+      title: `TOP-10 ITEM OUTGOING (1:1 MTD VS LM): ${r.name.toUpperCase()} (${r.coa})`,
+      subtitle: `Actual: Rp ${Math.round(r.actual).toLocaleString('id-ID')} | Budget: Rp ${Math.round(r.budget).toLocaleString('id-ID')} | LM: Rp ${Math.round(r.lm).toLocaleString('id-ID')}`,
+      type: 'coa_detail',
+      coaRow: r
+    });
+  });
+
+  return slides;
+}
+
+function renderPptPreview() {
+  const slides = buildPptSlidesData();
+  const grid = document.getElementById('pptPreviewGrid');
+  grid.innerHTML = slides.map(s => {
+    let bodyHtml = '';
+    if (s.type === 'cover') {
+      bodyHtml = `
+        <div style="background:#EBF3FA;border-left:4px solid #0B4F8A;padding:10px;border-radius:6px;margin-bottom:10px;">
+          <b>Executive Verdict:</b> Total F&amp;B Other Expenses <b>Rp ${Math.round(s.totAct).toLocaleString('id-ID')}</b>
+          (${fmtPct(s.varBud, s.totBud)} vs Budget Rp ${Math.round(s.totBud).toLocaleString('id-ID')};
+          ${fmtPct(s.varLm, s.totLm)} vs LM Rp ${Math.round(s.totLm).toLocaleString('id-ID')}).
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+          <div style="background:#FFFBEB;border:1px solid #FDE68A;padding:8px;border-radius:6px;">
+            <div style="font-size:10px;color:#92400E;font-weight:700;">ACTUAL</div>
+            <div style="font-size:13px;font-weight:800;">Rp ${Math.round(s.totAct).toLocaleString('id-ID')}</div>
+          </div>
+          <div style="background:#F0F9FF;border:1px solid #BAE6FD;padding:8px;border-radius:6px;">
+            <div style="font-size:10px;color:#075985;font-weight:700;">BUDGET</div>
+            <div style="font-size:13px;font-weight:800;">Rp ${Math.round(s.totBud).toLocaleString('id-ID')}</div>
+          </div>
+          <div style="background:#ECFDF5;border:1px solid #A7F3D0;padding:8px;border-radius:6px;">
+            <div style="font-size:10px;color:#065F46;font-weight:700;">LAST MONTH</div>
+            <div style="font-size:13px;font-weight:800;">Rp ${Math.round(s.totLm).toLocaleString('id-ID')}</div>
+          </div>
+        </div>
+      `;
+    } else if (s.type === 'mis_table') {
+      bodyHtml = `<table class="summary-table" style="font-size:10.5px;">
+        <thead><tr><th>Expense</th><th style="text-align:right;">Actual</th><th style="text-align:right;">Budget</th><th style="text-align:right;">LM</th><th style="text-align:right;">vs Bud</th><th style="text-align:right;">vs LM</th></tr></thead>
+        <tbody>
+          ${s.rows.map(r => `<tr>
+            <td><b>${escHtml(r.name)}</b></td>
+            <td class="num-cell">${fmtIDR(r.actual)}</td>
+            <td class="num-cell">${fmtIDR(r.budget)}</td>
+            <td class="num-cell">${fmtIDR(r.lm)}</td>
+            <td class="pct-cell">${fmtPct(r.actual - r.budget, r.budget)}</td>
+            <td class="pct-cell">${fmtPct(r.actual - r.lm, r.lm)}</td>
+          </tr>`).join('')}
+          ${s.showTotal ? `<tr style="background:#0F172A;color:#fff;font-weight:800;">
+            <td>Total Other Expenses</td>
+            <td class="num-cell">${fmtIDR(s.totAct)}</td>
+            <td class="num-cell">${fmtIDR(s.totBud)}</td>
+            <td class="num-cell">${fmtIDR(s.totLm)}</td>
+            <td class="pct-cell">${fmtPct(s.varBud, s.totBud)}</td>
+            <td class="pct-cell">${fmtPct(s.varLm, s.totLm)}</td>
+          </tr>` : ''}
+        </tbody>
+      </table>`;
+    } else if (s.type === 'variance_summary') {
+      bodyHtml = `
+        <div style="margin-bottom:8px;">
+          <b style="color:#BE123C;">Over-Budget Terbesar:</b>
+          <ul style="margin:4px 0;padding-left:16px;font-size:11px;">
+            ${s.overList.slice(0, 4).map(r => `<li><b>${escHtml(r.name)}:</b> +Rp ${Math.round(r.actual - r.budget).toLocaleString('id-ID')} (${fmtPct(r.actual - r.budget, r.budget)})</li>`).join('')}
+          </ul>
+        </div>
+        <div>
+          <b style="color:#047857;">Efisiensi Terbesar (Under-Budget):</b>
+          <ul style="margin:4px 0;padding-left:16px;font-size:11px;">
+            ${s.underList.slice(0, 4).map(r => `<li><b>${escHtml(r.name)}:</b> -Rp ${Math.abs(Math.round(r.actual - r.budget)).toLocaleString('id-ID')} (${fmtPct(r.actual - r.budget, r.budget)})</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    } else if (s.type === 'coa_detail') {
+      const top10 = (s.coaRow.items || []).slice(0, 10);
+      bodyHtml = `<table class="summary-table" style="font-size:10.5px;">
+        <thead><tr><th>#</th><th>Item Description</th><th style="text-align:right;">MTD (IDR)</th><th style="text-align:right;">LM Same Item</th><th style="text-align:right;">Diff</th></tr></thead>
+        <tbody>
+          ${top10.map((it, i) => {
+            const lmM = findMatchingLmItem(it, s.coaRow.lmItems);
+            const lmAmt = lmM ? lmM.amount : 0;
+            return `<tr>
+              <td>${i + 1}</td>
+              <td><b>${escHtml(it.desc)}</b></td>
+              <td class="num-cell">${fmtIDR(it.amount)}</td>
+              <td class="num-cell">${fmtIDR(lmAmt)}</td>
+              <td class="pct-cell">${fmtPct(it.amount - lmAmt, lmAmt)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+    }
+    return `
+      <div class="slide-card">
+        <div class="slide-header">
+          <h4>${escHtml(s.title)}</h4>
+          <span>Slide ${s.num} / ${slides.length}</span>
+        </div>
+        <div class="slide-body">${bodyHtml}</div>
+        <div class="slide-footer">
+          <span>Platinum Hotel &amp; Convention Hall Balikpapan</span>
+          <span>F&amp;B Department • ${escHtml(state.periodLabel)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// =========================================================================
+// NATIVE PURE-JS POWERPOINT (.PPTX) GENERATOR (16:9 WIDESCREEN, NO CDN)
+// =========================================================================
+function buildSlideXml(elements) {
+  let shapesXml = '';
+  let idCounter = 2;
+  elements.forEach(el => {
+    const id = idCounter++;
+    const x = Math.round(el.x * 914400);
+    const y = Math.round(el.y * 914400);
+    const w = Math.round(el.w * 914400);
+    const h = Math.round(el.h * 914400);
+
+    if (el.type === 'rect') {
+      shapesXml += `
+        <p:sp>
+          <p:nvSpPr><p:cNvPr id="${id}" name="Rect ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+          <p:spPr>
+            <a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm>
+            <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+            <a:solidFill><a:srgbClr val="${el.fill || '0B4F8A'}"/></a:solidFill>
+            <a:ln><a:noFill/></a:ln>
+          </p:spPr>
+        </p:sp>`;
+    } else if (el.type === 'text') {
+      const paras = String(el.text || '').split('
+').map(line => `
+        <a:p>
+          <a:pPr algn="${el.align || 'l'}"/>
+          <a:r>
+            <a:rPr lang="id-ID" sz="${Math.round((el.size || 12) * 100)}" b="${el.bold ? '1' : '0'}" dirty="0">
+              <a:solidFill><a:srgbClr val="${el.color || '0F172A'}"/></a:solidFill>
+              <a:latin typeface="Calibri"/>
+            </a:rPr>
+            <a:t>${xmlEsc(line)}</a:t>
+          </a:r>
+        </a:p>`).join('');
+      shapesXml += `
+        <p:sp>
+          <p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>
+          <p:spPr>
+            <a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm>
+            <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+            ${el.fill ? `<a:solidFill><a:srgbClr val="${el.fill}"/></a:solidFill>` : '<a:noFill/>'}
+          </p:spPr>
+          <p:txBody><a:bodyPr wrap="square" lIns="54000" tIns="36000" rIns="54000" bIns="36000"/><a:lstStyle/>${paras}</p:txBody>
+        </p:sp>`;
+    } else if (el.type === 'table') {
+      const colW = el.colWidths.map(cw => `<a:gridCol w="${Math.round(cw * 914400)}"/>`).join('');
+      const rowsXml = el.rows.map((rCells, rIdx) => {
+        const isHeader = rIdx === 0;
+        const isTotal  = el.lastRowTotal && rIdx === el.rows.length - 1;
+        const fillHex  = isHeader ? '0B4F8A' : (isTotal ? '0F172A' : (rIdx % 2 === 1 ? 'FFFFFF' : 'F1F5F9'));
+        const txtHex   = (isHeader || isTotal) ? 'FFFFFF' : '0F172A';
+        const rowH     = Math.round((el.rowHeight || 0.30) * 914400);
+        const cellsXml = rCells.map((val, cIdx) => {
+          const align = (el.colAligns && el.colAligns[cIdx]) ? el.colAligns[cIdx] : 'l';
+          return `
+            <a:tc>
+              <a:txBody><a:bodyPr lIns="45000" rIns="45000" tIns="22000" bIns="22000"/><a:lstStyle/>
+                <a:p><a:pPr algn="${align}"/>
+                  <a:r><a:rPr lang="id-ID" sz="${Math.round((el.fontSize || 9.5) * 100)}" b="${(isHeader || isTotal || cIdx === 0) ? '1' : '0'}">
+                    <a:solidFill><a:srgbClr val="${txtHex}"/></a:solidFill><a:latin typeface="Calibri"/>
+                  </a:rPr><a:t>${xmlEsc(val)}</a:t></a:r>
+                </a:p>
+              </a:txBody>
+              <a:tcPr>
+                <a:lnL w="6350"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnL>
+                <a:lnR w="6350"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnR>
+                <a:lnT w="6350"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnT>
+                <a:lnB w="6350"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnB>
+                <a:solidFill><a:srgbClr val="${fillHex}"/></a:solidFill>
+              </a:tcPr>
+            </a:tc>`;
+        }).join('');
+        return `<a:tr h="${rowH}">${cellsXml}</a:tr>`;
+      }).join('');
+
+      shapesXml += `
+        <p:graphicFrame>
+          <p:nvGraphicFramePr><p:cNvPr id="${id}" name="Table ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>
+          <p:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></p:xfrm>
+          <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">
+            <a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${colW}</a:tblGrid>${rowsXml}</a:tbl>
+          </a:graphicData></a:graphic>
+        </p:graphicFrame>`;
+    }
+  });
+
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  <p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+    <p:cSld><p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
+      ${shapesXml}
+    </p:spTree></p:cSld>
+  </p:sld>`;
+}
+
+function exportPptxDeck() {
+  const slidesData = buildPptSlidesData();
+  const zipFiles = [];
+
+  slidesData.forEach((s, idx) => {
+    const sNum = idx + 1;
+    const els = [
+      // Top Navy Banner + Gold Accent Line (13.333 x 7.5 inches 16:9 widescreen)
+      { type: 'rect', x: 0, y: 0, w: 13.333, h: 0.92, fill: '073B6B' },
+      { type: 'rect', x: 0, y: 0.92, w: 13.333, h: 0.05, fill: 'D97706' },
+      { type: 'text', x: 0.45, y: 0.14, w: 10.8, h: 0.42, text: s.title, size: 17, bold: true, color: 'FFFFFF' },
+      { type: 'text', x: 0.45, y: 0.54, w: 10.8, h: 0.32, text: s.subtitle, size: 11, bold: false, color: 'E2E8F0' },
+      { type: 'text', x: 11.4, y: 0.25, w: 1.5, h: 0.4, text: `Slide ${sNum}/${slidesData.length}`, size: 11, bold: true, color: 'FCD34D', align: 'r' },
+      // Footer
+      { type: 'text', x: 0.45, y: 7.12, w: 8.5, h: 0.28, text: 'Platinum Hotel & Convention Hall Balikpapan — F&B Other Expenses & Top-10 Analysis', size: 9, color: '64748B' },
+      { type: 'text', x: 9.5, y: 7.12, w: 3.38, h: 0.28, text: state.periodLabel, size: 9, color: '64748B', align: 'r' }
+    ];
+
+    if (s.type === 'cover') {
+      els.push(
+        { type: 'text', x: 0.5, y: 1.25, w: 12.33, h: 0.95, fill: 'EBF3FA', size: 13, bold: true, color: '073B6B',
+          text: `EXECUTIVE VERDICT (${state.periodLabel.toUpperCase()}):
+Total F&B Other Expenses Rp ${Math.round(s.totAct).toLocaleString('id-ID')} (${fmtPct(s.varBud, s.totBud)} vs Budget Rp ${Math.round(s.totBud).toLocaleString('id-ID')}; ${fmtPct(s.varLm, s.totLm)} vs Last Month Rp ${Math.round(s.totLm).toLocaleString('id-ID')}).` },
+        { type: 'text', x: 0.5, y: 2.45, w: 3.9, h: 1.35, fill: 'FFFBEB', size: 14, bold: true, color: '92400E',
+          text: `TOTAL ACTUAL F&B
+Rp ${Math.round(s.totAct).toLocaleString('id-ID')}` },
+        { type: 'text', x: 4.71, y: 2.45, w: 3.9, h: 1.35, fill: 'F0F9FF', size: 14, bold: true, color: '075985',
+          text: `TOTAL BUDGET
+Rp ${Math.round(s.totBud).toLocaleString('id-ID')}
+Variance: ${fmtSignedIDR(s.varBud)} (${fmtPct(s.varBud, s.totBud)})` },
+        { type: 'text', x: 8.93, y: 2.45, w: 3.9, h: 1.35, fill: 'ECFDF5', size: 14, bold: true, color: '065F46',
+          text: `LAST MONTH (LM)
+Rp ${Math.round(s.totLm).toLocaleString('id-ID')}
+MoM: ${fmtSignedIDR(s.varLm)} (${fmtPct(s.varLm, s.totLm)})` },
+        { type: 'text', x: 0.5, y: 4.1, w: 12.33, h: 2.6, fill: 'F8FAFC', size: 11.5, bold: false, color: '0F172A',
+          text: `SOROTAN UTAMA & REKOMENDASI OPERASIONAL:
+1. Penghematan Total Rp ${Math.abs(Math.round(s.varBud)).toLocaleString('id-ID')} (${fmtPct(s.varBud, s.totBud)}) vs Budget ditopang efisiensi Kitchen Fuel (-Rp 65,69 Jt) dan Guest Supplies (-Rp 15,08 Jt).
+2. Pengendalian Freelance / Casual (544-700) sebesar Rp 138,59 Jt (+59% vs Budget, namun turun -17% vs LM Rp 167,25 Jt) melalui jadwal PAR-POR Banquet & Steward.
+3. Beban Other Expenses (544-999) Rp 34,95 Jt terutama berasal dari transaksi satu kali Sharing Revenue Event Halloween (Rp 33,82 Jt).` }
+      );
+    } else if (s.type === 'mis_table') {
+      const tRows = [['OTHER EXPENSES', 'COA', 'ACTUAL (IDR)', 'BUDGET (IDR)', 'LM (IDR)', 'VS BUDGET', '%', 'VS LM', '%']];
+      s.rows.forEach(r => {
+        tRows.push([
+          r.name, r.coa, fmtIDR(r.actual), fmtIDR(r.budget), fmtIDR(r.lm),
+          fmtSignedIDR(r.actual - r.budget), fmtPct(r.actual - r.budget, r.budget),
+          fmtSignedIDR(r.actual - r.lm), fmtPct(r.actual - r.lm, r.lm)
+        ]);
+      });
+      if (s.showTotal) {
+        tRows.push([
+          'Total Other Expenses', 'ALL', fmtIDR(s.totAct), fmtIDR(s.totBud), fmtIDR(s.totLm),
+          fmtSignedIDR(s.varBud), fmtPct(s.varBud, s.totBud), fmtSignedIDR(s.varLm), fmtPct(s.varLm, s.totLm)
+        ]);
+      }
+      els.push({
+        type: 'table', x: 0.4, y: 1.12, w: 12.53, h: 5.8,
+        colWidths: [2.73, 1.0, 1.65, 1.65, 1.65, 1.45, 0.7, 1.0, 0.7],
+        colAligns: ['l', 'ctr', 'r', 'r', 'r', 'r', 'r', 'r', 'r'],
+        rowHeight: 0.38, fontSize: 9.5, lastRowTotal: s.showTotal,
+        rows: tRows
+      });
+    } else if (s.type === 'variance_summary') {
+      const overTxt = s.overList.map((r, i) => `${i+1}. ${r.name} (${r.coa}): Actual Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Budget Rp ${Math.round(r.budget).toLocaleString('id-ID')} (+Rp ${Math.round(r.actual - r.budget).toLocaleString('id-ID')} / ${fmtPct(r.actual - r.budget, r.budget)})`).join('
+');
+      const underTxt = s.underList.slice(0, 7).map((r, i) => `${i+1}. ${r.name} (${r.coa}): Actual Rp ${Math.round(r.actual).toLocaleString('id-ID')} vs Budget Rp ${Math.round(r.budget).toLocaleString('id-ID')} (${fmtSignedIDR(r.actual - r.budget)} / ${fmtPct(r.actual - r.budget, r.budget)})`).join('
+');
+      els.push(
+        { type: 'text', x: 0.45, y: 1.2, w: 6.05, h: 5.6, fill: 'FFF1F2', size: 11, bold: false, color: '881337',
+          text: `POS OVER-BUDGET (PERLU PENGENDALIAN):
+
+${overTxt}` },
+        { type: 'text', x: 6.8, y: 1.2, w: 6.08, h: 5.6, fill: 'ECFDF5', size: 11, bold: false, color: '064E3B',
+          text: `POS EFISIENSI TERBESAR (UNDER-BUDGET):
+
+${underTxt}` }
+      );
+    } else if (s.type === 'coa_detail') {
+      const top10 = (s.coaRow.items || []).slice(0, 10);
+      const tRows = [['#', 'ITEM DESCRIPTION (MTD)', 'QTY MTD', 'ACTUAL MTD (IDR)', 'LAST MONTH SAME ITEM', 'QTY LM', 'LM (IDR)', 'DIFF %']];
+      top10.forEach((it, i) => {
+        const lmM = findMatchingLmItem(it, s.coaRow.lmItems);
+        const lmAmt = lmM ? lmM.amount : 0;
+        const lmQty = lmM ? `${lmM.qty} ${lmM.unit}` : '-';
+        tRows.push([
+          String(i + 1),
+          it.desc,
+          `${it.qty} ${it.unit}`,
+          fmtIDR(it.amount),
+          lmM ? lmM.desc : 'Baru di MTD',
+          lmQty,
+          fmtIDR(lmAmt),
+          fmtPct(it.amount - lmAmt, lmAmt)
+        ]);
+      });
+      els.push({
+        type: 'table', x: 0.4, y: 1.15, w: 12.53, h: 5.7,
+        colWidths: [0.45, 3.6, 1.1, 1.55, 2.55, 1.0, 1.48, 0.8],
+        colAligns: ['ctr', 'l', 'r', 'r', 'l', 'r', 'r', 'r'],
+        rowHeight: 0.48, fontSize: 9,
+        rows: tRows
+      });
+    }
+
+    zipFiles.push({ name: `ppt/slides/slide${sNum}.xml`, content: buildSlideXml(els) });
+    zipFiles.push({
+      name: `ppt/slides/_rels/slide${sNum}.xml.rels`,
+      content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>'
+    });
+  });
+
+  const slideOverrideXml = slidesData.map((_, idx) =>
+    `<Override PartName="/ppt/slides/slide${idx+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
+  ).join('');
+
+  const sldIdLstXml = slidesData.map((_, idx) =>
+    `<p:sldId id="${256 + idx}" r:id="rId${idx + 2}"/>`
+  ).join('');
+
+  const presRelsXml = slidesData.map((_, idx) =>
+    `<Relationship Id="rId${idx + 2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${idx + 1}.xml"/>`
+  ).join('');
+
+  zipFiles.push(
+    { name: '[Content_Types].xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>${slideOverrideXml}</Types>` },
+    { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>' },
+    { name: 'ppt/presentation.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${sldIdLstXml}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000" type="screen16x9"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>` },
+    { name: 'ppt/_rels/presentation.xml.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>${presRelsXml}</Relationships>` },
+    { name: 'ppt/slideMasters/slideMaster1.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>' },
+    { name: 'ppt/slideMasters/_rels/slideMaster1.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/></Relationships>' },
+    { name: 'ppt/slideLayouts/slideLayout1.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld></p:sldLayout>' },
+    { name: 'ppt/slideLayouts/_rels/slideLayout1.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>' },
+    { name: 'ppt/theme/theme1.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="PlatinumTheme"><a:themeElements><a:clrScheme name="Platinum"><a:dk1><a:srgbClr val="0F172A"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="073B6B"/></a:dk2><a:lt2><a:srgbClr val="EEF3F8"/></a:lt2><a:accent1><a:srgbClr val="0B4F8A"/></a:accent1><a:accent2><a:srgbClr val="D97706"/></a:accent2><a:accent3><a:srgbClr val="059669"/></a:accent3><a:accent4><a:srgbClr val="0284C7"/></a:accent4><a:accent5><a:srgbClr val="E11D48"/></a:accent5><a:accent6><a:srgbClr val="64748B"/></a:accent6><a:hlink><a:srgbClr val="0284C7"/></a:hlink><a:folHlink><a:srgbClr val="64748B"/></a:folHlink></a:clrScheme><a:fontScheme name="Calibri"><a:majorFont><a:latin typeface="Calibri"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont></a:fontScheme><a:fmtScheme name="Office"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>' }
+  );
+
+  const pptxBlob = createZip(zipFiles, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+  const url = URL.createObjectURL(pptxBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `FB_Other_Expenses_Presentation_PHB_${state.periodLabel.replace(/[^a-zA-Z0-9]+/g, '_')}.pptx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast(`File PowerPoint (${slidesData.length} Slide) berhasil diunduh!`);
+}
+
+// =========================================================================
+// SUPABASE CLOUD SYNC FUNCTIONS
+// =========================================================================
+function saveSupabaseConfig() {
+  const cfg = {
+    url: document.getElementById('sbUrl').value.trim().replace(/\/$/, ''),
+    key: document.getElementById('sbKey').value.trim(),
+    table: document.getElementById('sbTable').value.trim() || 'phb_fb_expenses_reports'
+  };
+  localStorage.setItem(STORAGE_KEY_SB, JSON.stringify(cfg));
+  showToast('Kredensial Supabase berhasil disimpan di browser.');
+}
+
+async function saveToSupabase() {
+  const url = document.getElementById('sbUrl').value.trim().replace(/\/$/, '');
+  const key = document.getElementById('sbKey').value.trim();
+  const table = document.getElementById('sbTable').value.trim() || 'phb_fb_expenses_reports';
+  const periodKey = document.getElementById('sbPeriodKey').value.trim() || '2026-11';
+  if (!url || !key) {
+    showToast('Isi Supabase Project URL dan Anon Public Key terlebih dahulu.');
+    return;
+  }
+  saveSupabaseConfig();
+
+  const totAct = state.rows.reduce((s, r) => s + r.actual, 0);
+  const totBud = state.rows.reduce((s, r) => s + r.budget, 0);
+  const totLm  = state.rows.reduce((s, r) => s + r.lm, 0);
+
+  try {
+    const res = await fetch(`${url}/rest/v1/${table}`, {
+      method: 'POST',
+      headers: {
+        'apikey': key,
+        'Authorization': `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      },
+      body: JSON.stringify([{
+        period_key: periodKey,
+        period_label: state.periodLabel,
+        total_actual: totAct,
+        total_budget: totBud,
+        total_lm: totLm,
+        report_payload: state,
+        updated_at: new Date().toISOString()
+      }])
+    });
+    if (!res.ok) throw new Error(await res.text());
+    document.getElementById('cloudStatusPill').textContent = `Supabase Synced (${periodKey})`;
+    showToast(`Data periode "${periodKey}" berhasil disimpan ke Supabase!`);
+  } catch (err) {
+    showToast('Gagal menyimpan ke Supabase: ' + err.message);
+  }
+}
+
+async function loadFromSupabase() {
+  const url = document.getElementById('sbUrl').value.trim().replace(/\/$/, '');
+  const key = document.getElementById('sbKey').value.trim();
+  const table = document.getElementById('sbTable').value.trim() || 'phb_fb_expenses_reports';
+  const periodKey = document.getElementById('sbPeriodKey').value.trim() || '2026-11';
+  if (!url || !key) {
+    showToast('Isi Supabase Project URL dan Anon Public Key terlebih dahulu.');
+    return;
+  }
+  try {
+    const res = await fetch(`${url}/rest/v1/${table}?period_key=eq.${encodeURIComponent(periodKey)}&select=*`, {
+      headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const rows = await res.json();
+    if (!rows.length) {
+      showToast(`Data untuk period_key "${periodKey}" tidak ditemukan di Supabase.`);
+      return;
+    }
+    state = rows[0].report_payload;
+    persistLocal();
+    renderAll();
+    document.getElementById('cloudStatusPill').textContent = `Loaded Supabase (${periodKey})`;
+    showToast(`Data periode "${rows[0].period_label}" berhasil dimuat dari Supabase!`);
+  } catch (err) {
+    showToast('Gagal memuat dari Supabase: ' + err.message);
+  }
+}
+
+// =========================================================================
+// EXCEL (.XLSX) READER & PRECISION MIS / OUTGOING PARSERS
 // =========================================================================
 async function readXlsxFile(file) {
   const buf = await file.arrayBuffer();
@@ -1256,10 +1779,7 @@ async function readXlsxFile(file) {
 
   let eocdOffset = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
-    if (view.getUint32(i, true) === 0x06054b50) {
-      eocdOffset = i;
-      break;
-    }
+    if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
   }
   if (eocdOffset === -1) throw new Error('Format file bukan .xlsx valid.');
 
@@ -1319,18 +1839,14 @@ async function readXlsxFile(file) {
     const name = sh.getAttribute('name');
     const rId = sh.getAttribute('r:id');
     const path = relMap[rId];
-    if (path && entries[path]) {
-      sheets[name] = parseWorksheetXml(entries[path], sharedStrings);
-    }
+    if (path && entries[path]) sheets[name] = parseWorksheetXml(entries[path], sharedStrings);
   });
   return sheets;
 }
 
 function colLettersToIndex(colStr) {
   let num = 0;
-  for (let i = 0; i < colStr.length; i++) {
-    num = num * 26 + (colStr.charCodeAt(i) - 64);
-  }
+  for (let i = 0; i < colStr.length; i++) num = num * 26 + (colStr.charCodeAt(i) - 64);
   return num - 1;
 }
 
@@ -1346,9 +1862,8 @@ function parseWorksheetXml(xmlText, sharedStrings) {
       const type = cEl.getAttribute('t');
       const vEl = cEl.querySelector('v');
       let val = null;
-      if (type === 'inlineStr') {
-        val = cEl.textContent;
-      } else if (vEl) {
+      if (type === 'inlineStr') val = cEl.textContent;
+      else if (vEl) {
         const raw = vEl.textContent;
         if (type === 's') val = sharedStrings[Number(raw)] ?? '';
         else if (type === 'str' || type === 'b') val = raw;
@@ -1361,13 +1876,11 @@ function parseWorksheetXml(xmlText, sharedStrings) {
   return rows;
 }
 
-// Helper: parse formatted Indonesian/English number strings or numbers
 function parseMisCellNumber(val) {
   if (val === null || val === undefined || val === '' || val === '-') return 0;
   if (typeof val === 'number') return val;
   const s = String(val).trim();
   if (s === '-' || s === '') return 0;
-  // Handle accounting parentheses (1,234)
   const isNeg = s.startsWith('(') && s.endsWith(')');
   const cleaned = s.replace(/[(),\sRpIDR]/gi, '');
   const n = Number(cleaned);
@@ -1375,54 +1888,26 @@ function parseMisCellNumber(val) {
   return isNeg ? -n : n;
 }
 
-// =========================================================================
-// 1. PRECISION MIS PARSER (LOCKS STRICTLY ON F&B OTHER EXPENSES SECTION)
-// =========================================================================
 async function handleMisUpload(e) {
   const file = e.target.files[0];
   if (!file) return;
   try {
     const sheets = await readXlsxFile(file);
     const aliasMap = {
-      'guest supplies': '544-675',
-      'cleaning supplies': '544-676',
-      'printing & stationary': '544-679',
-      'printing & stationery': '544-679',
-      'kitchen supplies': '544-681',
-      'decoration & florist': '544-682',
-      'competitorsurvey': '544-683',
-      'competitor survey': '544-683',
-      'spoilage': '544-685',
-      'product testing': '544-686',
-      'travelling expenses': '544-687',
-      'music & entertainment': '544-688',
-      'telephone & fax': '544-689',
-      'kitchen fuel': '544-691',
-      'laundry - uniform': '544-692',
-      'uniform cleaning': '544-692',
-      'laundry - fb laundry': '544-697',
-      'laundry - f&b linen': '544-697',
-      'banquet expenses': '544-694',
-      'transportation': '544-695',
-      'kitchen utensil': '544-696',
-      'medical check up': '544-698',
-      'freelance / casual': '544-700',
-      'f&b postage & courier': '544-703',
-      'postage & courier': '544-703',
-      'internet service': '544-704',
-      'entertaint check': '544-706',
-      'officer check': '544-707',
-      'other expenses outside': '544-708',
-      'other expenses': '544-999'
+      'guest supplies': '544-675', 'cleaning supplies': '544-676', 'printing & stationary': '544-679',
+      'printing & stationery': '544-679', 'kitchen supplies': '544-681', 'decoration & florist': '544-682',
+      'competitorsurvey': '544-683', 'competitor survey': '544-683', 'spoilage': '544-685',
+      'product testing': '544-686', 'travelling expenses': '544-687', 'music & entertainment': '544-688',
+      'telephone & fax': '544-689', 'kitchen fuel': '544-691', 'laundry - uniform': '544-692',
+      'uniform cleaning': '544-692', 'laundry - fb laundry': '544-697', 'laundry - f&b linen': '544-697',
+      'banquet expenses': '544-694', 'transportation': '544-695', 'kitchen utensil': '544-696',
+      'medical check up': '544-698', 'freelance / casual': '544-700', 'f&b postage & courier': '544-703',
+      'postage & courier': '544-703', 'internet service': '544-704', 'entertaint check': '544-706',
+      'officer check': '544-707', 'other expenses outside': '544-708', 'other expenses': '544-999'
     };
 
-    // Prioritize F&B sheet if present, else scan all sheets to find the best F&B Other Expenses block
     const sheetNames = Object.keys(sheets);
-    const orderedNames = [
-      ...sheetNames.filter(n => /f&b|fb|food/i.test(n)),
-      ...sheetNames.filter(n => !/f&b|fb|food/i.test(n))
-    ];
-
+    const orderedNames = [...sheetNames.filter(n => /f&b|fb|food/i.test(n)), ...sheetNames.filter(n => !/f&b|fb|food/i.test(n))];
     let bestBlock = null;
 
     for (const sName of orderedNames) {
@@ -1434,53 +1919,26 @@ async function handleMisUpload(e) {
       for (let rIdx = 0; rIdx < rows.length; rIdx++) {
         const r = rows[rIdx];
         if (!r || !r.length) continue;
-
-        // Check if this row contains "OTHER EXPENSES" header or "Total Other Expenses"
-        let hasSectionStart = false;
-        let hasSectionEnd = false;
-        let rowLabelCol = -1;
-        let rowCoa = null;
+        let hasSectionStart = false, hasSectionEnd = false, rowLabelCol = -1, rowCoa = null;
 
         for (let c = 0; c < r.length; c++) {
           const cellNorm = String(r[c] || '').trim().toLowerCase().replace(/\s+/g, ' ');
-          if (cellNorm === 'other expenses' && !inOtherExpensesSection) {
-            hasSectionStart = true;
-            labelColIdx = c;
-          } else if (cellNorm === 'total other expenses') {
-            hasSectionEnd = true;
-          } else if (aliasMap[cellNorm]) {
-            rowCoa = aliasMap[cellNorm];
-            rowLabelCol = c;
-          }
+          if (cellNorm === 'other expenses' && !inOtherExpensesSection) { hasSectionStart = true; labelColIdx = c; }
+          else if (cellNorm === 'total other expenses') { hasSectionEnd = true; }
+          else if (aliasMap[cellNorm]) { rowCoa = aliasMap[cellNorm]; rowLabelCol = c; }
         }
 
-        if (hasSectionStart) {
-          inOtherExpensesSection = true;
-          candidateRows = [];
-          continue;
-        }
-
+        if (hasSectionStart) { inOtherExpensesSection = true; candidateRows = []; continue; }
         if (hasSectionEnd && inOtherExpensesSection) {
-          // Completed the exact OTHER EXPENSES block!
-          if (candidateRows.length >= 10) {
-            bestBlock = { sheet: sName, items: candidateRows, labelCol: labelColIdx };
-            break;
-          }
+          if (candidateRows.length >= 10) { bestBlock = { sheet: sName, items: candidateRows, labelCol: labelColIdx }; break; }
           inOtherExpensesSection = false;
         }
-
-        if (rowCoa) {
-          // If inside OTHER EXPENSES section (or matching same label column), extract values
-          if (inOtherExpensesSection || labelColIdx === -1 || rowLabelCol === labelColIdx) {
-            if (labelColIdx === -1) labelColIdx = rowLabelCol;
-            candidateRows.push({ coa: rowCoa, row: r, labelCol: rowLabelCol });
-          }
+        if (rowCoa && (inOtherExpensesSection || labelColIdx === -1 || rowLabelCol === labelColIdx)) {
+          if (labelColIdx === -1) labelColIdx = rowLabelCol;
+          candidateRows.push({ coa: rowCoa, row: r, labelCol: rowLabelCol });
         }
       }
-
-      if (!bestBlock && candidateRows.length >= 10) {
-        bestBlock = { sheet: sName, items: candidateRows, labelCol: labelColIdx };
-      }
+      if (!bestBlock && candidateRows.length >= 10) bestBlock = { sheet: sName, items: candidateRows, labelCol: labelColIdx };
       if (bestBlock) break;
     }
 
@@ -1490,45 +1948,28 @@ async function handleMisUpload(e) {
       return;
     }
 
-    // Detect column positions (Actual, Budget, LM, LY) across the block
-    // In USALI MIS layout (screenshot): numbers sit to the LEFT of labelCol, interleaved with % columns (Actual, Actual%, Budget, Budget%, LM, LM%, LY, LY%)
     const colStats = {};
     bestBlock.items.forEach(({ row, labelCol }) => {
       for (let c = 0; c < row.length; c++) {
         if (c === labelCol) continue;
         const n = parseMisCellNumber(row[c]);
         if (n === null) continue;
-        if (!colStats[c]) colStats[c] = { col: c, nonZero: 0, maxAbs: 0, sumAbs: 0 };
-        if (n !== 0) colStats[c].nonZero++;
+        if (!colStats[c]) colStats[c] = { col: c, maxAbs: 0 };
         if (Math.abs(n) > colStats[c].maxAbs) colStats[c].maxAbs = Math.abs(n);
-        colStats[c].sumAbs += Math.abs(n);
       }
     });
 
-    // Filter out % ratio columns (where maxAbs < 100 across ALL 25 rows, e.g., 1.31, 11.40, 3.79)
-    // and keep IDR amount columns (where maxAbs >= 1000)
-    const leftCols = Object.values(colStats)
-      .filter(s => s.col < bestBlock.labelCol && s.maxAbs >= 1000)
-      .sort((a, b) => a.col - b.col);
-
-    const rightCols = Object.values(colStats)
-      .filter(s => s.col > bestBlock.labelCol && s.maxAbs >= 1000)
-      .sort((a, b) => a.col - b.col);
-
+    const leftCols  = Object.values(colStats).filter(s => s.col < bestBlock.labelCol && s.maxAbs >= 1000).sort((a, b) => a.col - b.col);
+    const rightCols = Object.values(colStats).filter(s => s.col > bestBlock.labelCol && s.maxAbs >= 1000).sort((a, b) => a.col - b.col);
     const amountCols = leftCols.length >= 3 ? leftCols : (rightCols.length >= 3 ? rightCols : [...leftCols, ...rightCols]);
 
     if (amountCols.length < 3) {
-      showToast('Kolom IDR (Actual, Budget, LM) tidak terdeteksi lengkap pada sheet ' + bestBlock.sheet);
+      showToast('Kolom IDR (Actual, Budget, LM) tidak terdeteksi lengkap.');
       e.target.value = '';
       return;
     }
 
-    const colAct = amountCols[0].col;
-    const colBud = amountCols[1].col;
-    const colLm  = amountCols[2].col;
-    const colLy  = amountCols[3] ? amountCols[3].col : -1;
-
-    // Reset existing MIS figures cleanly before applying new MIS block
+    const colAct = amountCols[0].col, colBud = amountCols[1].col, colLm = amountCols[2].col, colLy = amountCols[3] ? amountCols[3].col : -1;
     state.rows.forEach(r => { r.actual = 0; r.budget = 0; r.lm = 0; r.ly = 0; });
 
     let matchedCount = 0;
@@ -1545,17 +1986,15 @@ async function handleMisUpload(e) {
 
     state.misLoaded = true;
     state.periodLabel = `${file.name.replace(/\.[^/.]+$/, '')} [${bestBlock.sheet}]`;
+    persistLocal();
     renderAll();
-    showToast(`Berhasil menarik ${matchedCount} pos F&B Other Expenses dari sheet "${bestBlock.sheet}" (Actual, Budget, LM presisi)!`);
+    showToast(`Berhasil menarik ${matchedCount} pos F&B Other Expenses dari sheet "${bestBlock.sheet}"!`);
   } catch (err) {
     showToast('Gagal membaca file MIS: ' + err.message);
   }
   e.target.value = '';
 }
 
-// =========================================================================
-// 2. UPLOAD OUTGOING MTD / LM HANDLER (Extracts Top 10 items per COA)
-// =========================================================================
 async function handleOutgoingUpload(e, targetType) {
   const file = e.target.files[0];
   if (!file) return;
@@ -1563,7 +2002,6 @@ async function handleOutgoingUpload(e, targetType) {
     const sheets = await readXlsxFile(file);
     const fbSheetName = Object.keys(sheets).find(k => k.trim().toUpperCase() === 'FB') || Object.keys(sheets)[0];
     const rows = sheets[fbSheetName] || [];
-
     const parsedByCoa = {};
     let currentCoa = null;
 
@@ -1589,9 +2027,7 @@ async function handleOutgoingUpload(e, targetType) {
         let amt = 0, itemQty = 1, unit = 'TRX';
 
         if (c6 !== null && c6 !== undefined && c6 !== '') {
-          amt = col11;
-          itemQty = qty;
-          unit = String(c8 || 'PCS').trim();
+          amt = col11; itemQty = qty; unit = String(c8 || 'PCS').trim();
         } else {
           if (qty === 0 && avg !== 0) amt = -avg;
           else if (qty !== 0 && avg === 0) amt = qty;
@@ -1612,35 +2048,25 @@ async function handleOutgoingUpload(e, targetType) {
         grouped[it.desc].qty += it.qty;
         grouped[it.desc].amount += it.amount;
       });
-      const top10 = Object.values(grouped)
-        .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
-        .slice(0, 10);
+      const top10 = Object.values(grouped).sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 10);
 
       const targetRow = state.rows.find(x => x.coa === coa);
       if (targetRow) {
         if (targetType === 'mtd') {
           targetRow.items = top10;
-          // Only overwrite Actual if MIS is NOT loaded OR user explicitly checked "Outgoing MTD Timpa Kolom Actual MIS"
-          if ((!state.misLoaded || syncActual) && info.subtotal > 0) {
-            targetRow.actual = Math.round(info.subtotal);
-          }
+          if ((!state.misLoaded || syncActual) && info.subtotal > 0) targetRow.actual = Math.round(info.subtotal);
         } else {
           targetRow.lmItems = top10;
-          if (!state.misLoaded && info.subtotal > 0) {
-            targetRow.lm = Math.round(info.subtotal);
-          }
+          if (!state.misLoaded && info.subtotal > 0) targetRow.lm = Math.round(info.subtotal);
         }
         updatedCoas++;
       }
     });
 
-    if (targetType === 'mtd') {
-      state.mtdLoaded = true;
-      if (!state.misLoaded) state.periodLabel = file.name.replace(/\.[^/.]+$/, '');
-    } else {
-      state.lmLoaded = true;
-    }
+    if (targetType === 'mtd') { state.mtdLoaded = true; if (!state.misLoaded) state.periodLabel = file.name.replace(/\.[^/.]+$/, ''); }
+    else { state.lmLoaded = true; }
 
+    persistLocal();
     renderAll();
     showToast(`Berhasil memuat Top-10 item ${targetType.toUpperCase()} untuk ${updatedCoas} COA dari ${file.name}`);
   } catch (err) {
@@ -1650,7 +2076,7 @@ async function handleOutgoingUpload(e, targetType) {
 }
 
 // =========================================================================
-// NATIVE PURE-JS OPENXML (.XLSX) MULTI-SHEET GENERATOR
+// NATIVE PURE-JS OPENXML (.XLSX) GENERATOR
 // =========================================================================
 function xmlEsc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1667,11 +2093,8 @@ function buildSheetXml(rowsData) {
     row.forEach((val, cIdx) => {
       if (val === null || val === undefined || val === '') return;
       const ref = idxToCol(cIdx) + (rIdx + 1);
-      if (typeof val === 'number' && !isNaN(val)) {
-        xml += `<c r="${ref}"><v>${val}</v></c>`;
-      } else {
-        xml += `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
-      }
+      if (typeof val === 'number' && !isNaN(val)) xml += `<c r="${ref}"><v>${val}</v></c>`;
+      else xml += `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
     });
     xml += '</row>';
   });
@@ -1688,7 +2111,7 @@ function crc32(buf) {
   return (~crc) >>> 0;
 }
 
-function createZip(files) {
+function createZip(files, mimeType) {
   const enc = new TextEncoder();
   const localParts = [], centralParts = [];
   let offset = 0;
@@ -1735,7 +2158,7 @@ function createZip(files) {
   ev.setUint32(16, offset, true);
 
   return new Blob([...localParts, ...centralParts, eocd], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    type: mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   });
 }
 
@@ -1754,11 +2177,8 @@ function exportExcelWorkbook() {
       const lmM = m ? findMatchingLmItem(m, r.lmItems) : null;
       const remA = m ? `${i+1}. ${m.desc} (${m.qty} ${m.unit}) | IDR ${Math.round(m.amount).toLocaleString('en-US')}` : '-';
       const remL = m ? (lmM ? `${lmM.desc} (${lmM.qty} ${lmM.unit}) | IDR ${Math.round(lmM.amount).toLocaleString('en-US')}` : `${m.desc} | IDR 0`) : '-';
-      if (i === 0) {
-        s1.push([r.name, r.coa, r.actual, r.budget, r.lm, r.actual - r.budget, fmtPct(r.actual - r.budget, r.budget), r.actual - r.lm, fmtPct(r.actual - r.lm, r.lm), remA, remL]);
-      } else {
-        s1.push(['', '', '', '', '', '', '', '', '', remA, remL]);
-      }
+      if (i === 0) s1.push([r.name, r.coa, r.actual, r.budget, r.lm, r.actual - r.budget, fmtPct(r.actual - r.budget, r.budget), r.actual - r.lm, fmtPct(r.actual - r.lm, r.lm), remA, remL]);
+      else s1.push(['', '', '', '', '', '', '', '', '', remA, remL]);
     }
   });
   s1.push(['Total Other Expenses', '', tAct, tBud, tLm, tAct - tBud, fmtPct(tAct - tBud, tBud), tAct - tLm, fmtPct(tAct - tLm, tLm), '', '']);
@@ -1784,11 +2204,11 @@ function exportExcelWorkbook() {
   const url = URL.createObjectURL(zipBlob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'FB_Other_Expenses_Report_PHB.xlsx';
+  a.download = `FB_Other_Expenses_Report_PHB_${state.periodLabel.replace(/[^a-zA-Z0-9]+/g, '_')}.xlsx`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  showToast('File Excel FB_Other_Expenses_Report_PHB.xlsx berhasil diunduh!');
+  showToast('File Excel (.xlsx) berhasil diunduh!');
 }
 
 renderAll();
