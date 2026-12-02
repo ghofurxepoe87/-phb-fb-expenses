@@ -532,34 +532,6 @@
     font-size: 13px;
     background: #F8FAFC;
   }
-  .sql-box {
-    background: #0F172A;
-    color: #E2E8F0;
-    padding: 12px;
-    border-radius: 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11.5px;
-    overflow-x: auto;
-    white-space: pre;
-    line-height: 1.45;
-  }
-  .saved-period-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    color: #1E40AF;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    margin: 3px;
-  }
-  .saved-period-chip:hover {
-    background: #DBEAFE;
-  }
 
   .toast {
     position: fixed;
@@ -668,7 +640,6 @@
       <button type="button" class="tab-btn" id="tabBtnAnalytics" onclick="switchTab('analytics')">2. Dashboard Analitik</button>
       <button type="button" class="tab-btn" id="tabBtnSummary" onclick="switchTab('summary')">3. Executive Summary</button>
       <button type="button" class="tab-btn" id="tabBtnPpt" onclick="switchTab('ppt')">4. Preview Slide PPT (.pptx)</button>
-      <button type="button" class="tab-btn" id="tabBtnCloud" onclick="switchTab('cloud')">5. Arsip &amp; Supabase Cloud</button>
     </div>
     <div class="kpi-strip" id="topKpiStrip"></div>
   </div>
@@ -787,62 +758,6 @@
     </div>
   </section>
 
-  <!-- TAB 5: ARSIP PERIODE & SUPABASE ONLINE STORAGE -->
-  <section id="viewCloud" class="hidden">
-    <div class="card-box" style="margin-bottom:14px;">
-      <h3 id="sbCardTitle">☁️ Arsip Periode &amp; Penyimpanan Cloud Supabase Online</h3>
-      <p id="sbCardDesc" style="font-size:12px;color:#475569;margin-top:0;">Setiap bulan &amp; tahun disimpan berdasarkan kunci unik (misalnya <code>2026-11</code> untuk November 2026, <code>2026-12</code> untuk Desember 2026). Saat Anda memilih Bulan &amp; Tahun di header atas, sistem otomatis memuat data lokal maupun online dari Supabase tanpa menghilangkan bulan lainnya.</p>
-
-      <div style="margin-bottom:14px;">
-        <div style="font-size:12px;font-weight:700;color:#073B6B;margin-bottom:6px;">📚 Daftar Periode Tersimpan (Klik untuk langsung membuka):</div>
-        <div id="savedPeriodsContainer"></div>
-      </div>
-
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Supabase Project URL</label>
-          <input type="text" id="sbUrl" class="form-control" value="https://hupvhnvztvzqbdhuukpt.supabase.co">
-        </div>
-        <div class="form-group">
-          <label>Supabase Publishable / Anon Key</label>
-          <input type="text" id="sbKey" class="form-control" value="sb_publishable_AvLLrrZ0-7F2_AXjC1LQhg_H_bolEmB">
-        </div>
-        <div class="form-group">
-          <label>Supabase Table Name</label>
-          <input type="text" id="sbTable" class="form-control" value="phb_fb_expenses_reports">
-        </div>
-        <div class="form-group">
-          <label>Periode Aktif Saat Ini (Otomatis dari Filter Bulan &amp; Tahun)</label>
-          <input type="text" id="sbPeriodKey" class="form-control" value="2026-11" readonly>
-        </div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-        <button type="button" class="btn btn-xlsx" id="btnSbSave" onclick="saveCurrentPeriodToSupabase()">💾 Simpan Periode Ini ke Supabase</button>
-        <button type="button" class="btn btn-mtd" id="btnSbLoad" onclick="loadPeriodFromSupabase(getActivePeriodKey(), true)">🔄 Muat Ulang Periode Ini dari Supabase</button>
-        <button type="button" class="btn btn-lm" id="btnSbRefreshList" onclick="fetchAllSavedPeriodsFromSupabase()">📋 Segarkan Daftar Arsip Online</button>
-      </div>
-      <div id="sbStatusBox" style="font-size:12px;color:#047857;font-weight:600;margin-bottom:10px;">Terhubung ke: https://hupvhnvztvzqbdhuukpt.supabase.co</div>
-      <h4 style="margin:10px 0 6px;font-size:12.5px;color:#073B6B;">SQL Setup (Jalankan sekali di Supabase SQL Editor):</h4>
-      <div class="sql-box">CREATE TABLE IF NOT EXISTS public.phb_fb_expenses_reports (
-  period_key TEXT PRIMARY KEY,
-  period_label TEXT NOT NULL,
-  property_name TEXT DEFAULT 'Platinum Hotel &amp; Convention Hall Balikpapan',
-  total_actual NUMERIC DEFAULT 0,
-  total_budget NUMERIC DEFAULT 0,
-  total_lm NUMERIC DEFAULT 0,
-  report_payload JSONB NOT NULL,
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE public.phb_fb_expenses_reports ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Allow public read write fb expenses"
-ON public.phb_fb_expenses_reports
-FOR ALL
-USING (true)
-WITH CHECK (true);</div>
-    </div>
-  </section>
 </main>
 
 <div class="toast" id="toastMsg"></div>
@@ -872,7 +787,6 @@ const I18N = {
     tabAnalytics: '2. Dashboard Analitik',
     tabSummary: '3. Executive Summary',
     tabPpt: '4. Preview Slide PPT (.pptx)',
-    tabCloud: '5. Arsip & Supabase Cloud',
     btnUploadMis: '📂 Upload MIS',
     btnUploadMtd: '📥 Outgoing MTD',
     btnUploadLm: '📥 Outgoing LM',
@@ -900,12 +814,7 @@ const I18N = {
     varTableTitle: 'Daftar Pos Over-Budget & Efisiensi Terbesar',
     execSummaryTitle: 'EXECUTIVE SUMMARY — F&B OTHER EXPENSES ANALYSIS',
     pptDeckTitle: 'DECK PRESENTASI MANAJEMEN (16:9 WIDESCREEN — SIAP DOWNLOAD .PPTX)',
-    pptDeckSub: 'Otomatis merangkum Cover, KPI & Executive Verdict, Tabel 25 Pos MIS, Top Over-Budget vs Efisiensi, serta Rincian Top-10 Item 1:1 per COA.',
-    sbCardTitle: '☁️ Arsip Periode & Penyimpanan Cloud Supabase Online',
-    sbCardDesc: 'Setiap bulan & tahun disimpan berdasarkan kunci unik (misalnya 2026-11 untuk November 2026, 2026-12 untuk Desember 2026). Saat Anda memilih Bulan & Tahun di header atas, sistem otomatis memuat data lokal maupun online dari Supabase tanpa menghilangkan bulan lainnya.',
-    btnSbSave: '💾 Simpan Periode Ini ke Supabase',
-    btnSbLoad: '🔄 Muat Ulang Periode Ini dari Supabase',
-    btnSbRefreshList: '📋 Segarkan Daftar Arsip Online'
+    pptDeckSub: 'Otomatis merangkum Cover, KPI & Executive Verdict, Tabel 25 Pos MIS, Top Over-Budget vs Efisiensi, serta Rincian Top-10 Item 1:1 per COA.'
   },
   en: {
     appTitle: 'F&B Other Expenses Report — Platinum Hotel & Convention Hall',
@@ -913,7 +822,6 @@ const I18N = {
     tabAnalytics: '2. Analytics Dashboard',
     tabSummary: '3. Executive Summary',
     tabPpt: '4. PPT Slide Preview (.pptx)',
-    tabCloud: '5. Archive & Supabase Cloud',
     btnUploadMis: '📂 Upload MIS',
     btnUploadMtd: '📥 Outgoing MTD',
     btnUploadLm: '📥 Outgoing LM',
@@ -941,12 +849,7 @@ const I18N = {
     varTableTitle: 'Over-Budget & Efficiency Accounts Breakdown',
     execSummaryTitle: 'EXECUTIVE SUMMARY — F&B OTHER EXPENSES ANALYSIS',
     pptDeckTitle: 'MANAGEMENT PRESENTATION DECK (16:9 WIDESCREEN — READY FOR .PPTX EXPORT)',
-    pptDeckSub: 'Automatically compiles Cover, KPI & Executive Verdict, 25-Account MIS Table, Over-Budget vs Efficiency, and Top-10 1:1 Item Breakdown per COA.',
-    sbCardTitle: '☁️ Period Archive & Supabase Online Storage',
-    sbCardDesc: 'Each month & year is stored by unique key (e.g., 2026-11 for November 2026, 2026-12 for December 2026). Selecting a Month & Year automatically loads local or Supabase cloud data without losing other months.',
-    btnSbSave: '💾 Save Current Period to Supabase',
-    btnSbLoad: '🔄 Reload Current Period from Supabase',
-    btnSbRefreshList: '📋 Refresh Online Archive List'
+    pptDeckSub: 'Automatically compiles Cover, KPI & Executive Verdict, 25-Account MIS Table, Over-Budget vs Efficiency, and Top-10 1:1 Item Breakdown per COA.'
   }
 };
 
@@ -1112,7 +1015,6 @@ function applyLanguageUI() {
   document.getElementById('tabBtnAnalytics').textContent = t.tabAnalytics;
   document.getElementById('tabBtnSummary').textContent = t.tabSummary;
   document.getElementById('tabBtnPpt').textContent = t.tabPpt;
-  document.getElementById('tabBtnCloud').textContent = t.tabCloud;
 
   document.getElementById('btnUploadMis').textContent = t.btnUploadMis;
   document.getElementById('btnUploadMtd').textContent = t.btnUploadMtd;
@@ -1136,11 +1038,6 @@ function applyLanguageUI() {
   document.getElementById('execSummaryTitle').textContent = t.execSummaryTitle;
   document.getElementById('pptDeckTitle').textContent = t.pptDeckTitle;
   document.getElementById('pptDeckSub').textContent = t.pptDeckSub;
-  document.getElementById('sbCardTitle').textContent = t.sbCardTitle;
-  document.getElementById('sbCardDesc').textContent = t.sbCardDesc;
-  document.getElementById('btnSbSave').textContent = t.btnSbSave;
-  document.getElementById('btnSbLoad').textContent = t.btnSbLoad;
-  document.getElementById('btnSbRefreshList').textContent = t.btnSbRefreshList;
 }
 
 function setLanguage(lang) {
@@ -1266,7 +1163,7 @@ setInterval(updateClock, 1000);
 updateClock();
 
 function switchTab(tab) {
-  ['report', 'analytics', 'summary', 'ppt', 'cloud'].forEach(t => {
+  ['report', 'analytics', 'summary', 'ppt'].forEach(t => {
     const viewEl = document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1));
     const btnEl  = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
     if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
@@ -1275,7 +1172,6 @@ function switchTab(tab) {
   if (tab === 'analytics') renderAnalytics();
   if (tab === 'summary')   renderExecutiveSummary();
   if (tab === 'ppt')       renderPptPreview();
-  if (tab === 'cloud')     { renderSavedPeriodsChips(); fetchAllSavedPeriodsFromSupabase(); }
 }
 
 function setFilterMode(mode) {
