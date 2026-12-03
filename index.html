@@ -190,6 +190,13 @@
   .btn-save-cloud { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
   .btn-save-cloud:hover { background: #1D4ED8; }
 
+
+  .btn.locked, .btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+    filter: grayscale(35%);
+  }
+
   /* MAIN CONTAINER & NAV TABS */
   .container {
     max-width: 1640px;
@@ -675,9 +682,9 @@
       </div>
     </div>
     <div class="action-bar">
-      <button type="button" class="btn btn-mis" id="btnUploadMis" onclick="document.getElementById('fileMis').click()">📂 Upload MIS</button>
-      <button type="button" class="btn btn-mtd" id="btnUploadMtd" onclick="document.getElementById('fileMtd').click()">📥 Outgoing MTD</button>
-      <button type="button" class="btn btn-lm" id="btnUploadLm" onclick="document.getElementById('fileLm').click()">📥 Outgoing LM</button>
+      <button type="button" class="btn btn-mis" id="btnUploadMis" onclick="triggerUploadIfUnlocked('mis', 'fileMis')">📂 Upload MIS</button>
+      <button type="button" class="btn btn-mtd" id="btnUploadMtd" onclick="triggerUploadIfUnlocked('mtd', 'fileMtd')">📥 Outgoing MTD</button>
+      <button type="button" class="btn btn-lm" id="btnUploadLm" onclick="triggerUploadIfUnlocked('lm', 'fileLm')">📥 Outgoing LM</button>
       <button type="button" class="btn btn-save-cloud" id="btnQuickSaveCloud" onclick="saveCurrentPeriodToSupabase()">☁️ Simpan Periode</button>
       <button type="button" class="btn btn-xlsx" id="btnDownloadExcel" onclick="exportExcelWorkbook()">📊 Download Excel</button>
       <button type="button" class="btn btn-ppt" id="btnDownloadPpt" onclick="exportPptxDeck()">📽️ Download PPT (.pptx)</button>
@@ -1361,13 +1368,55 @@ function clearColumn(colType) {
     else if (colType === 'all') { r.actual = 0; r.budget = 0; r.lm = 0; r.ly = 0; r.items = []; r.lmItems = []; }
   });
 
-  if (colType === 'mis' || colType === 'all') state.misLoaded = false;
+  if (colType === 'mis' || colType === 'actual' || colType === 'budget' || colType === 'all') state.misLoaded = false;
   if (colType === 'mtdItems' || colType === 'all') state.mtdLoaded = false;
-  if (colType === 'lmItems' || colType === 'all') state.lmLoaded = false;
+  if (colType === 'lmItems' || colType === 'lm' || colType === 'all') state.lmLoaded = false;
 
   persistLocal();
   renderAll();
   showToast(`${names[colType]} cleared.`);
+}
+
+
+function isUploadLocked(type) {
+  if (type === 'mis') return !!state.misLoaded;
+  if (type === 'mtd') return !!state.mtdLoaded;
+  if (type === 'lm')  return !!state.lmLoaded;
+  return false;
+}
+
+function triggerUploadIfUnlocked(type, inputId) {
+  if (isUploadLocked(type)) {
+    const labelMap = { mis: 'MIS', mtd: 'Outgoing MTD', lm: 'Outgoing LM' };
+    const msg = currentLang === 'en'
+      ? `${labelMap[type]} is already uploaded for ${state.periodLabel}. Clear that column first to upload again.`
+      : `${labelMap[type]} sudah diupload untuk ${state.periodLabel}. Gunakan tombol Clear kolom terkait jika ingin upload ulang.`;
+    showToast(msg);
+    return;
+  }
+  const el = document.getElementById(inputId);
+  if (el) el.click();
+}
+
+function syncUploadLockState() {
+  const configs = [
+    { btnId: 'btnUploadMis', type: 'mis', idText: '📂 Upload MIS', enText: '📂 Upload MIS', idLocked: '🔒 MIS Terupload', enLocked: '🔒 MIS Uploaded' },
+    { btnId: 'btnUploadMtd', type: 'mtd', idText: '📥 Outgoing MTD', enText: '📥 Outgoing MTD', idLocked: '🔒 MTD Terupload', enLocked: '🔒 MTD Uploaded' },
+    { btnId: 'btnUploadLm',  type: 'lm',  idText: '📥 Outgoing LM',  enText: '📥 Outgoing LM',  idLocked: '🔒 LM Terupload',  enLocked: '🔒 LM Uploaded' }
+  ];
+  configs.forEach(c => {
+    const btn = document.getElementById(c.btnId);
+    if (!btn) return;
+    const locked = isUploadLocked(c.type);
+    btn.classList.toggle('locked', locked);
+    btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+    btn.title = locked
+      ? (currentLang === 'en' ? 'Already uploaded for this period (click Clear to unlock)' : 'Sudah diupload untuk periode ini (klik Clear untuk membuka kunci)')
+      : (currentLang === 'en' ? 'Click to upload file' : 'Klik untuk mengupload file');
+    const baseLabel = currentLang === 'en' ? c.enText : c.idText;
+    const lockLabel = currentLang === 'en' ? c.enLocked : c.idLocked;
+    btn.textContent = locked ? lockLabel : baseLabel;
+  });
 }
 
 function updateHeaderStatus() {
@@ -1385,6 +1434,7 @@ function updateHeaderStatus() {
     sBadge.className = 'pill empty';
     sBadge.textContent = currentLang === 'en' ? `${state.periodLabel}: Empty (0)` : `${state.periodLabel}: Kosong (0)`;
   }
+  syncUploadLockState();
 }
 
 function renderAll() {
