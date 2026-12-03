@@ -154,19 +154,21 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    padding: 4px 8px;
+    background: #FFFBEB;
+    color: #1E1B18;
+    border: 2px solid #F59E0B;
+    padding: 4px 9px;
     border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   }
   .period-select {
     background: #FFFFFF;
     color: var(--navy-dark);
-    border: 1px solid #CBD5E1;
+    border: 1px solid #94A3B8;
     border-radius: 6px;
-    padding: 5px 8px;
-    font-size: 12px;
-    font-weight: 700;
+    padding: 5px 9px;
+    font-size: 12.5px;
+    font-weight: 800;
     min-height: 32px;
     cursor: pointer;
   }
@@ -211,6 +213,25 @@
     opacity: 0.52;
     cursor: not-allowed;
     filter: grayscale(35%);
+  }
+
+
+  .tab-range-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(11, 79, 138, 0.12);
+    color: #073B6B;
+    border: 1px solid rgba(11, 79, 138, 0.25);
+    vertical-align: middle;
+  }
+  .tab-btn.active .tab-range-badge {
+    background: #F59E0B;
+    color: #1E1B18;
+    border-color: #FBBF24;
   }
 
   /* MAIN CONTAINER & NAV TABS */
@@ -402,6 +423,39 @@
     background: #F8FAFC;
   }
   @media (min-width: 768px) { .search-input { font-size: 12.5px; } }
+
+  .toolbar-range-box {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    background: #EFF6FF;
+    border: 1px solid #93C5FD;
+    padding: 4px 8px;
+    border-radius: 7px;
+  }
+  .toolbar-range-box select {
+    min-height: 30px;
+    padding: 3px 6px;
+    font-size: 12px;
+  }
+  .range-active-banner {
+    background: #EBF3FA;
+    border: 1px solid #93C5FD;
+    border-left: 4px solid #0B4F8A;
+    color: #073B6B;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
   .check-label {
     display: inline-flex;
     align-items: center;
@@ -728,7 +782,7 @@
       <button type="button" class="tab-btn" id="tabBtnAnalytics" onclick="switchTab('analytics')">2. Analytics Dashboard</button>
       <button type="button" class="tab-btn" id="tabBtnSummary" onclick="switchTab('summary')">3. Executive Summary</button>
       <button type="button" class="tab-btn" id="tabBtnPpt" onclick="switchTab('ppt')">4. PPT Slide Preview (.pptx)</button>
-      <button type="button" class="tab-btn" id="tabBtnRangeSummary" onclick="switchTab('rangeSummary')">5. Summary Expenses (Monthly / YTD)</button>
+      <button type="button" class="tab-btn" id="tabBtnRangeSummary" onclick="switchTab('rangeSummary')"><span id="tabRangeSummaryLbl">5. Summary Expenses (Monthly / YTD)</span> <span class="tab-range-badge" id="tabRangeIndicator">Jan – Nov 2026</span></button>
     </div>
     <div class="kpi-strip" id="topKpiStrip"></div>
   </div>
@@ -754,6 +808,46 @@
   <section id="viewReport">
     <div class="toolbar">
       <div class="toolbar-left">
+        <span style="font-size:12px;font-weight:800;color:#073B6B;" id="lblToolbarPeriod">📅 Month / Year:</span>
+        <select id="toolbarMonthSelect" class="range-select" onchange="syncMonthFromToolbar(this.value)">
+          <option value="01">01 - January / Januari</option>
+          <option value="02">02 - February / Februari</option>
+          <option value="03">03 - March / Maret</option>
+          <option value="04">04 - April</option>
+          <option value="05">05 - May / Mei</option>
+          <option value="06">06 - June / Juni</option>
+          <option value="07">07 - July / Juli</option>
+          <option value="08">08 - August / Agustus</option>
+          <option value="09">09 - September</option>
+          <option value="10">10 - October / Oktober</option>
+          <option value="11" selected>11 - November</option>
+          <option value="12">12 - December / Desember</option>
+        </select>
+        <select id="toolbarYearSelect" class="range-select" onchange="syncYearFromToolbar(this.value)">
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+        </select>
+
+        <div class="toolbar-range-box" id="reportFromToBox">
+          <span style="font-size:11.5px;font-weight:800;color:#073B6B;" id="lblRepFrom">From Month:</span>
+          <select id="repFromMonth" class="range-select" onchange="onReportRangeChange()">
+            <option value="01" id="optRf01">January</option><option value="02" id="optRf02">February</option><option value="03" id="optRf03">March</option>
+            <option value="04" id="optRf04">April</option><option value="05" id="optRf05">May</option><option value="06" id="optRf06">June</option>
+            <option value="07" id="optRf07">July</option><option value="08" id="optRf08">August</option><option value="09" id="optRf09">September</option>
+            <option value="10" id="optRf10">October</option><option value="11" id="optRf11" selected>November</option><option value="12" id="optRf12">December</option>
+          </select>
+          <span style="font-size:11.5px;font-weight:800;color:#073B6B;" id="lblRepTo">To Month:</span>
+          <select id="repToMonth" class="range-select" onchange="onReportRangeChange()">
+            <option value="01" id="optRt01">January</option><option value="02" id="optRt02">February</option><option value="03" id="optRt03">March</option>
+            <option value="04" id="optRt04">April</option><option value="05" id="optRt05">May</option><option value="06" id="optRt06">June</option>
+            <option value="07" id="optRt07">July</option><option value="08" id="optRt08">August</option><option value="09" id="optRt09">September</option>
+            <option value="10" id="optRt10">October</option><option value="11" id="optRt11" selected>November</option><option value="12" id="optRt12">December</option>
+          </select>
+          <button type="button" class="preset-pill" style="min-height:28px;padding:3px 8px;font-size:11px;" id="btnRepSingleMode" onclick="resetReportToSingleMonth()">Single Month</button>
+        </div>
+
         <button type="button" class="filter-pill active" id="btnShowAll" onclick="setFilterMode('all')">Show All (25 Accounts)</button>
         <button type="button" class="filter-pill" id="btnShowActive" onclick="setFilterMode('active')">Active Only</button>
         <input type="text" id="searchBox" class="search-input" placeholder="Search expense name, COA, or item..." oninput="renderAll()">
@@ -767,6 +861,7 @@
       </div>
     </div>
 
+    <div class="range-active-banner" id="reportRangeBanner"><span id="reportRangeBannerText">Active Period: November 2026</span><span id="reportRangeMonthsList"></span></div>
     <div class="report-panel">
       <div class="panel-banner">
         <div>
@@ -1132,12 +1227,16 @@ try {
     const rec = archiveStore[lastActiveKey];
     state.rows = JSON.parse(JSON.stringify(rec.rows));
     state.periodLabel = getPeriodLabelFromKey(lastActiveKey);
+    if (document.getElementById('repFromMonth')) document.getElementById('repFromMonth').value = initM || '11';
+    if (document.getElementById('repToMonth')) document.getElementById('repToMonth').value = initM || '11';
     state.misLoaded = !!rec.misLoaded;
     state.mtdLoaded = !!rec.mtdLoaded;
     state.lmLoaded = !!rec.lmLoaded;
   } else {
     state.rows = JSON.parse(JSON.stringify(EMPTY_TEMPLATE));
     state.periodLabel = getPeriodLabelFromKey(lastActiveKey);
+    if (document.getElementById('repFromMonth')) document.getElementById('repFromMonth').value = initM || '11';
+    if (document.getElementById('repToMonth')) document.getElementById('repToMonth').value = initM || '11';
     state.misLoaded = false;
     state.mtdLoaded = false;
     state.lmLoaded = false;
@@ -1149,7 +1248,7 @@ function updateMonthSelectLabels() {
   for (let i = 1; i <= 12; i++) {
     const code = String(i).padStart(2, '0');
     const lbl = map[code];
-    ['optHdrM', 'optFm', 'optTm'].forEach(prefix => {
+    ['optHdrM', 'optRf', 'optRt', 'optFm', 'optTm'].forEach(prefix => {
       const el = document.getElementById(prefix + code);
       if (el) el.textContent = lbl;
     });
@@ -1181,6 +1280,8 @@ function applyLanguageUI() {
     const el = document.getElementById(id);
     if (el && t[id] !== undefined) el.textContent = t[id];
   });
+  const rangeLblEl = document.getElementById('tabRangeSummaryLbl');
+  if (rangeLblEl && t.tabRangeSummary !== undefined) rangeLblEl.textContent = t.tabRangeSummary;
 
   if (document.getElementById('searchBox')) document.getElementById('searchBox').placeholder = t.searchPlaceholder;
   if (document.getElementById('rangeSearchBox')) document.getElementById('rangeSearchBox').placeholder = t.rangeSearchPlaceholder;
@@ -1191,6 +1292,7 @@ function setLanguage(lang) {
   try { localStorage.setItem(STORAGE_KEY_LANG, currentLang); } catch (e) {}
   state.periodLabel = getPeriodLabelFromKey(getActivePeriodKey());
   applyLanguageUI();
+  syncToolbarPeriodSelectors();
   renderAll();
   if (!document.getElementById('viewRangeSummary').classList.contains('hidden')) renderRangeSummary();
   showToast(currentLang === 'en' ? 'Interface language set to English' : 'Bahasa antarmuka diubah ke Indonesia');
@@ -1483,12 +1585,188 @@ function updateHeaderStatus() {
   syncUploadLockState();
 }
 
+
+function syncMonthFromToolbar(val) {
+  const hdrM = document.getElementById('filterMonth');
+  if (hdrM) { hdrM.value = val; onPeriodFilterChange(); }
+}
+function syncYearFromToolbar(val) {
+  const hdrY = document.getElementById('filterYear');
+  if (hdrY) { hdrY.value = val; onPeriodFilterChange(); }
+}
+function syncToolbarPeriodSelectors() {
+  const m = document.getElementById('filterMonth');
+  const y = document.getElementById('filterYear');
+  const tm = document.getElementById('toolbarMonthSelect');
+  const ty = document.getElementById('toolbarYearSelect');
+  if (m && tm) tm.value = m.value;
+  if (y && ty) ty.value = y.value;
+}
+
+
+let isReportRangeActive = false;
+
+function getEffectiveReportRows() {
+  const actY = document.getElementById('filterYear') ? document.getElementById('filterYear').value : '2026';
+  const actM = document.getElementById('filterMonth') ? document.getElementById('filterMonth').value : '11';
+  const fmEl = document.getElementById('repFromMonth');
+  const tmEl = document.getElementById('repToMonth');
+  const fm = fmEl ? fmEl.value : actM;
+  const tm = tmEl ? tmEl.value : actM;
+
+  if (!isReportRangeActive || fm === tm) {
+    return {
+      rows: state.rows,
+      label: state.periodLabel,
+      keys: [`${actY}-${actM}`],
+      isMulti: false
+    };
+  }
+
+  let startM = Number(fm);
+  let endM   = Number(tm);
+  if (startM > endM) {
+    const tmp = startM;
+    startM = endM;
+    endM = tmp;
+  }
+
+  const keys = [];
+  for (let m = startM; m <= endM; m++) {
+    keys.push(`${actY}-${String(m).padStart(2, '0')}`);
+  }
+
+  const mMap = MONTH_NAMES[currentLang] || MONTH_NAMES.en;
+  const fromName = mMap[String(startM).padStart(2, '0')] || fm;
+  const toName   = mMap[String(endM).padStart(2, '0')] || tm;
+  const rangeTitle = currentLang === 'en'
+    ? `${fromName} – ${toName} ${actY}`
+    : `${fromName} s/d ${toName} ${actY}`;
+
+  // Determine the month immediately prior to startM as Last Month baseline for the range if available
+  const prevM = startM > 1 ? `${actY}-${String(startM - 1).padStart(2, '0')}` : null;
+  const prevRec = prevM && archiveStore[prevM] ? archiveStore[prevM] : null;
+
+  const aggregatedRows = EMPTY_TEMPLATE.map(base => {
+    let sumAct = 0, sumBud = 0, sumLm = 0, sumLy = 0;
+    const itemMap = {};
+    const lmItemMap = {};
+
+    keys.forEach((k, idx) => {
+      const rec = (k === `${actY}-${actM}`) ? { rows: state.rows } : archiveStore[k];
+      const rRow = rec && Array.isArray(rec.rows) ? rec.rows.find(x => x.coa === base.coa) : null;
+      const act = rRow ? (Number(rRow.actual) || 0) : 0;
+      const bud = rRow ? (Number(rRow.budget) || 0) : 0;
+      const lm  = rRow ? (Number(rRow.lm) || 0) : 0;
+      const ly  = rRow ? (Number(rRow.ly) || 0) : 0;
+
+      sumAct += act;
+      sumBud += bud;
+      if (idx === 0) {
+        // For a multi-month range, compare against month prior to startM if stored, else first month's LM
+        const pRow = prevRec && Array.isArray(prevRec.rows) ? prevRec.rows.find(x => x.coa === base.coa) : null;
+        sumLm = pRow ? (Number(pRow.actual) || 0) : lm;
+      }
+      sumLy += ly;
+
+      if (rRow && Array.isArray(rRow.items)) {
+        rRow.items.forEach(it => {
+          const ik = String(it.desc || '').trim().toUpperCase();
+          if (!itemMap[ik]) {
+            itemMap[ik] = { desc: it.desc, unit: it.unit || 'TRX', qty: 0, amount: 0 };
+          }
+          itemMap[ik].qty += Number(it.qty) || 0;
+          itemMap[ik].amount += Number(it.amount) || 0;
+        });
+      }
+      if (rRow && Array.isArray(rRow.lmItems)) {
+        rRow.lmItems.forEach(it => {
+          const ik = String(it.desc || '').trim().toUpperCase();
+          if (!lmItemMap[ik]) {
+            lmItemMap[ik] = { desc: it.desc, unit: it.unit || 'TRX', qty: 0, amount: 0 };
+          }
+          lmItemMap[ik].qty += Number(it.qty) || 0;
+          lmItemMap[ik].amount += Number(it.amount) || 0;
+        });
+      }
+    });
+
+    const top10Items = Object.values(itemMap)
+      .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
+      .slice(0, 10);
+
+    const top10LmItems = Object.values(lmItemMap)
+      .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
+      .slice(0, 10);
+
+    return {
+      name: base.name,
+      coa: base.coa,
+      actual: sumAct,
+      budget: sumBud,
+      lm: sumLm,
+      ly: sumLy,
+      items: top10Items,
+      lmItems: top10LmItems
+    };
+  });
+
+  return {
+    rows: aggregatedRows,
+    label: rangeTitle,
+    keys,
+    isMulti: true
+  };
+}
+
+function onReportRangeChange() {
+  isReportRangeActive = true;
+  const fm = document.getElementById('repFromMonth').value;
+  const tm = document.getElementById('repToMonth').value;
+  const actY = document.getElementById('filterYear').value || '2026';
+
+  // Keep Summary Expenses From-To in sync too
+  if (document.getElementById('rangeFromMonth')) document.getElementById('rangeFromMonth').value = fm;
+  if (document.getElementById('rangeFromYear'))  document.getElementById('rangeFromYear').value  = actY;
+  if (document.getElementById('rangeToMonth'))   document.getElementById('rangeToMonth').value   = tm;
+  if (document.getElementById('rangeToYear'))    document.getElementById('rangeToYear').value    = actY;
+
+  renderAll();
+  const eff = getEffectiveReportRows();
+  showToast(currentLang === 'en'
+    ? `Report updated to: ${eff.label} (${eff.keys.join(', ')})`
+    : `Laporan disesuaikan ke: ${eff.label} (${eff.keys.join(', ')})`);
+}
+
+function resetReportToSingleMonth() {
+  isReportRangeActive = false;
+  const actM = document.getElementById('filterMonth').value || '11';
+  if (document.getElementById('repFromMonth')) document.getElementById('repFromMonth').value = actM;
+  if (document.getElementById('repToMonth'))   document.getElementById('repToMonth').value   = actM;
+  renderAll();
+  showToast(currentLang === 'en' ? `Back to single month: ${state.periodLabel}` : `Kembali ke 1 bulan: ${state.periodLabel}`);
+}
+
 function renderAll() {
   applyLanguageUI();
+  syncToolbarPeriodSelectors();
   updateHeaderStatus();
   const t = I18N[currentLang] || I18N.en;
+  const eff = getEffectiveReportRows();
+  const activeRows = eff.rows;
+  const activePeriodLabel = eff.label;
+
+  const bannerTxt = document.getElementById('reportRangeBannerText');
+  const bannerMonths = document.getElementById('reportRangeMonthsList');
+  if (bannerTxt && bannerMonths) {
+    bannerTxt.textContent = currentLang === 'en'
+      ? `Active Report Range: ${activePeriodLabel} (${eff.isMulti ? 'Accumulated Across Months' : 'Single Month'})`
+      : `Rentang Laporan Aktif: ${activePeriodLabel} (${eff.isMulti ? 'Akumulasi Antar Bulan' : '1 Bulan'})`;
+    bannerMonths.textContent = eff.keys.map(k => `[${k}]`).join(' ');
+  }
+
   const q = (document.getElementById('searchBox').value || '').toLowerCase().trim();
-  const filtered = state.rows.map((r, idx) => ({ ...r, origIdx: idx })).filter(r => {
+  const filtered = activeRows.map((r, idx) => ({ ...r, origIdx: idx })).filter(r => {
     if (state.filterMode === 'active' && r.actual === 0 && r.budget === 0 && r.lm === 0 && (!r.items || r.items.length === 0)) return false;
     if (!q) return true;
     const inName = r.name.toLowerCase().includes(q) || r.coa.toLowerCase().includes(q);
@@ -1497,7 +1775,7 @@ function renderAll() {
   });
 
   let totAct = 0, totBud = 0, totLm = 0;
-  state.rows.forEach(r => {
+  activeRows.forEach(r => {
     totAct += Number(r.actual) || 0;
     totBud += Number(r.budget) || 0;
     totLm  += Number(r.lm) || 0;
@@ -1513,11 +1791,11 @@ function renderAll() {
     <span>vs LM: <b style="color:${varLm <= 0 ? '#047857' : '#DC2626'};">${fmtSignedIDR(varLm)} (${fmtPct(varLm, totLm)})</b></span>
   `;
 
-  const activeCount = state.rows.filter(r => r.actual > 0).length;
-  const overBudCount = state.rows.filter(r => r.actual > r.budget && r.budget > 0).length;
+  const activeCount = activeRows.filter(r => r.actual > 0).length;
+  const overBudCount = activeRows.filter(r => r.actual > r.budget && r.budget > 0).length;
   document.getElementById('kpiCardsGrid').innerHTML = `
     <div class="kpi-card amber">
-      <div class="kpi-label">${t.kpi1Label} (${escHtml(state.periodLabel)})</div>
+      <div class="kpi-label">${t.kpi1Label} (${escHtml(activePeriodLabel)})</div>
       <div class="kpi-value">Rp ${Math.round(totAct).toLocaleString('id-ID')}</div>
       <div class="kpi-sub">${t.kpi1Sub.replace('{n}', activeCount)}</div>
     </div>
@@ -1643,7 +1921,7 @@ function renderAll() {
       <td class="pct-cell ${totBudClass}">${fmtPct(varBud, totBud)}</td>
       <td class="num-cell ${totLmClass}">${fmtSignedIDR(varLm)}</td>
       <td class="pct-cell ${totLmClass}">${fmtPct(varLm, totLm)}</td>
-      <td colspan="2" style="text-align:center;font-size:11.5px;">Platinum Hotel &amp; Convention Hall Balikpapan — ${escHtml(state.periodLabel)}</td>
+      <td colspan="2" style="text-align:center;font-size:11.5px;">Platinum Hotel &amp; Convention Hall Balikpapan — ${escHtml(activePeriodLabel)}</td>
     </tr>
   `;
   tbody.innerHTML = html;
@@ -2911,7 +3189,34 @@ function computeRangeSummaryData() {
   return { keys, coaMatrix, filteredCoa, filteredItems };
 }
 
+
+function updateRangeTabIndicator() {
+  const ind = document.getElementById('tabRangeIndicator');
+  if (!ind) return;
+  const fmEl = document.getElementById('rangeFromMonth');
+  const fyEl = document.getElementById('rangeFromYear');
+  const tmEl = document.getElementById('rangeToMonth');
+  const tyEl = document.getElementById('rangeToYear');
+  if (!fmEl || !fyEl || !tmEl || !tyEl) return;
+
+  const shortM = {
+    '01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'May','06':'Jun',
+    '07':'Jul','08':'Aug','09':'Sep','10':'Oct','11':'Nov','12':'Dec'
+  };
+  const fromStr = `${shortM[fmEl.value] || fmEl.value} ${fyEl.value}`;
+  const toStr   = `${shortM[tmEl.value] || tmEl.value} ${tyEl.value}`;
+  const prefix  = currentLang === 'en' ? 'From' : 'Dari';
+  const sep     = currentLang === 'en' ? 'to' : 'ke';
+
+  if (fromStr === toStr) {
+    ind.textContent = `${prefix} ${fromStr} (${currentLang === 'en' ? '1 Month' : '1 Bulan'})`;
+  } else {
+    ind.textContent = `${prefix} ${fromStr} ${sep} ${toStr}`;
+  }
+}
+
 function renderRangeSummary() {
+  updateRangeTabIndicator();
   const { keys, coaMatrix, filteredCoa, filteredItems } = computeRangeSummaryData();
   const rangeLabel = keys.length === 1
     ? getPeriodLabelFromKey(keys[0])
@@ -3103,6 +3408,7 @@ function exportRangeSummaryExcel() {
 
 persistLocal();
 renderAll();
+updateRangeTabIndicator();
 syncAllPeriodsFromSupabase();
 </script>
 </body>
