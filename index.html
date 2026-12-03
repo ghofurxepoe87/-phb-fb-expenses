@@ -550,6 +550,72 @@
   }
   .hidden { display: none !important; }
 
+
+  /* SUMMARY EXPENSES (RANGE DARI - KE & YTD) */
+  .range-filter-bar {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .range-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .range-select {
+    background: #FFFFFF;
+    color: var(--navy-dark);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 35px;
+    cursor: pointer;
+  }
+  .preset-pill {
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid #BFDBFE;
+    background: #EFF6FF;
+    color: #1E40AF;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .preset-pill:hover, .preset-pill.active {
+    background: var(--navy-main);
+    color: #FFFFFF;
+    border-color: var(--navy-main);
+  }
+  .matrix-table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .matrix-table th, .matrix-table td {
+    border: 1px solid #94A3B8;
+    padding: 6px 8px;
+  }
+  .matrix-table thead th {
+    background: #0B4F8A;
+    color: #FFFFFF;
+    font-weight: 700;
+    text-align: center;
+    position: sticky;
+    top: 0;
+  }
+
   @media (max-width: 960px) {
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .grid-2, .form-grid, .ppt-slide-grid { grid-template-columns: 1fr; }
@@ -640,6 +706,7 @@
       <button type="button" class="tab-btn" id="tabBtnAnalytics" onclick="switchTab('analytics')">2. Dashboard Analitik</button>
       <button type="button" class="tab-btn" id="tabBtnSummary" onclick="switchTab('summary')">3. Executive Summary</button>
       <button type="button" class="tab-btn" id="tabBtnPpt" onclick="switchTab('ppt')">4. Preview Slide PPT (.pptx)</button>
+      <button type="button" class="tab-btn" id="tabBtnRangeSummary" onclick="switchTab('rangeSummary')">5. Summary Expenses (Per Bulan / YTD)</button>
     </div>
     <div class="kpi-strip" id="topKpiStrip"></div>
   </div>
@@ -758,6 +825,74 @@
     </div>
   </section>
 
+
+  <!-- TAB 5: SUMMARY EXPENSES (PER BULAN / YEAR-TO-DATE / RANGE DARI - KE) -->
+  <section id="viewRangeSummary" class="hidden">
+    <div class="card-box" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <div>
+          <h3 id="rangeSummaryTitle" style="margin:0;border:none;padding:0;">SUMMARY EXPENSES — REKAP PER BULAN &amp; YEAR-TO-DATE (YTD)</h3>
+          <small id="rangeSummarySub" style="color:#475569;">Menggabungkan seluruh data MIS &amp; Outgoing yang telah diunggah dan tersimpan di Arsip Lokal maupun Supabase Online.</small>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button type="button" class="btn btn-mtd" id="btnSyncAllSupabase" onclick="syncAllPeriodsFromSupabase()">☁️ Tarik Semua Bulan dari Supabase</button>
+          <button type="button" class="btn btn-xlsx" id="btnExportRangeXlsx" onclick="exportRangeSummaryExcel()">📊 Download Excel Rekap</button>
+        </div>
+      </div>
+
+      <!-- FILTER DARI (FROM) KE (TO) + PRESET BULAN / YTD + SEARCH -->
+      <div class="range-filter-bar">
+        <div class="range-controls">
+          <span style="font-weight:800;color:#073B6B;" id="lblRangeFrom">Dari:</span>
+          <select id="rangeFromMonth" class="range-select" onchange="renderRangeSummary()">
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+          <select id="rangeFromYear" class="range-select" onchange="renderRangeSummary()">
+            <option value="2025">2025</option><option value="2026" selected>2026</option>
+            <option value="2027">2027</option><option value="2028">2028</option>
+          </select>
+
+          <span style="font-weight:800;color:#073B6B;margin-left:4px;" id="lblRangeTo">Ke:</span>
+          <select id="rangeToMonth" class="range-select" onchange="renderRangeSummary()">
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11" selected>November</option><option value="12">Desember</option>
+          </select>
+          <select id="rangeToYear" class="range-select" onchange="renderRangeSummary()">
+            <option value="2025">2025</option><option value="2026" selected>2026</option>
+            <option value="2027">2027</option><option value="2028">2028</option>
+          </select>
+        </div>
+
+        <div class="range-controls">
+          <button type="button" class="preset-pill" id="btnPresetActiveMonth" onclick="applyRangePreset('month')">Bulan Aktif Saja</button>
+          <button type="button" class="preset-pill" id="btnPresetYtd" onclick="applyRangePreset('ytd')">Year-to-Date (Jan – Aktif)</button>
+          <button type="button" class="preset-pill" id="btnPresetFullYear" onclick="applyRangePreset('year')">1 Tahun Penuh (Jan – Des)</button>
+          <input type="text" id="rangeSearchBox" class="search-input" placeholder="Cari COA, kategori, atau nama item outgoing..." oninput="renderRangeSummary()">
+        </div>
+      </div>
+
+      <!-- KPI RINGKASAN RENTANG TERPILIH -->
+      <div class="kpi-grid" id="rangeKpiGrid" style="margin-bottom:14px;"></div>
+
+      <!-- TABEL 1: REKAP 25 POS EXPENSES PER BULAN & AKUMULASI YTD -->
+      <h4 id="rangeCoaMatrixTitle" style="margin:0 0 8px;color:#073B6B;">1. Rekapitulasi 25 Pos F&amp;B Other Expenses (Rincian Per Bulan &amp; Total Rentang)</h4>
+      <div class="table-scroll" style="margin-bottom:18px;">
+        <table class="matrix-table" id="rangeCoaTable"></table>
+      </div>
+
+      <!-- TABEL 2: REKAP GABUNGAN ITEM OUTGOING EXPENSES DALAM RENTANG TERPILIH -->
+      <h4 id="rangeOutgoingAggTitle" style="margin:0 0 8px;color:#073B6B;">2. Rekap Akumulasi Item Outgoing Expenses (Gabungan Bulan Terpilih)</h4>
+      <div class="table-scroll">
+        <table class="matrix-table" id="rangeItemsTable"></table>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <div class="toast" id="toastMsg"></div>
@@ -787,6 +922,7 @@ const I18N = {
     tabAnalytics: '2. Dashboard Analitik',
     tabSummary: '3. Executive Summary',
     tabPpt: '4. Preview Slide PPT (.pptx)',
+    tabRangeSummary: '5. Summary Expenses (Per Bulan / YTD)',
     btnUploadMis: '📂 Upload MIS',
     btnUploadMtd: '📥 Outgoing MTD',
     btnUploadLm: '📥 Outgoing LM',
@@ -822,6 +958,7 @@ const I18N = {
     tabAnalytics: '2. Analytics Dashboard',
     tabSummary: '3. Executive Summary',
     tabPpt: '4. PPT Slide Preview (.pptx)',
+    tabRangeSummary: '5. Summary Expenses (Monthly / YTD)',
     btnUploadMis: '📂 Upload MIS',
     btnUploadMtd: '📥 Outgoing MTD',
     btnUploadLm: '📥 Outgoing LM',
@@ -1015,6 +1152,7 @@ function applyLanguageUI() {
   document.getElementById('tabBtnAnalytics').textContent = t.tabAnalytics;
   document.getElementById('tabBtnSummary').textContent = t.tabSummary;
   document.getElementById('tabBtnPpt').textContent = t.tabPpt;
+  if (document.getElementById('tabBtnRangeSummary')) document.getElementById('tabBtnRangeSummary').textContent = t.tabRangeSummary;
 
   document.getElementById('btnUploadMis').textContent = t.btnUploadMis;
   document.getElementById('btnUploadMtd').textContent = t.btnUploadMtd;
@@ -1163,7 +1301,7 @@ setInterval(updateClock, 1000);
 updateClock();
 
 function switchTab(tab) {
-  ['report', 'analytics', 'summary', 'ppt'].forEach(t => {
+  ['report', 'analytics', 'summary', 'ppt', 'rangeSummary'].forEach(t => {
     const viewEl = document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1));
     const btnEl  = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
     if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
@@ -1171,7 +1309,8 @@ function switchTab(tab) {
   });
   if (tab === 'analytics') renderAnalytics();
   if (tab === 'summary')   renderExecutiveSummary();
-  if (tab === 'ppt')       renderPptPreview();
+  if (tab === 'ppt')          renderPptPreview();
+  if (tab === 'rangeSummary') renderRangeSummary();
 }
 
 function setFilterMode(mode) {
@@ -2515,10 +2654,326 @@ function exportExcelWorkbook() {
   }
 }
 
+
+// =========================================================================
+// TAB 5: SUMMARY EXPENSES (PER BULAN / YEAR-TO-DATE / RANGE DARI - KE)
+// =========================================================================
+function applyRangePreset(mode) {
+  const actM = document.getElementById('filterMonth').value || '11';
+  const actY = document.getElementById('filterYear').value || '2026';
+  if (mode === 'month') {
+    document.getElementById('rangeFromMonth').value = actM;
+    document.getElementById('rangeFromYear').value  = actY;
+    document.getElementById('rangeToMonth').value   = actM;
+    document.getElementById('rangeToYear').value    = actY;
+  } else if (mode === 'ytd') {
+    document.getElementById('rangeFromMonth').value = '01';
+    document.getElementById('rangeFromYear').value  = actY;
+    document.getElementById('rangeToMonth').value   = actM;
+    document.getElementById('rangeToYear').value    = actY;
+  } else if (mode === 'year') {
+    document.getElementById('rangeFromMonth').value = '01';
+    document.getElementById('rangeFromYear').value  = actY;
+    document.getElementById('rangeToMonth').value   = '12';
+    document.getElementById('rangeToYear').value    = actY;
+  }
+  renderRangeSummary();
+}
+
+function getPeriodKeysInRange() {
+  const fy = Number(document.getElementById('rangeFromYear').value);
+  const fm = Number(document.getElementById('rangeFromMonth').value);
+  const ty = Number(document.getElementById('rangeToYear').value);
+  const tm = Number(document.getElementById('rangeToMonth').value);
+
+  let startVal = fy * 12 + (fm - 1);
+  let endVal   = ty * 12 + (tm - 1);
+  if (startVal > endVal) {
+    const tmp = startVal;
+    startVal = endVal;
+    endVal = tmp;
+  }
+  const keys = [];
+  for (let v = startVal; v <= endVal; v++) {
+    const y = Math.floor(v / 12);
+    const m = String((v % 12) + 1).padStart(2, '0');
+    keys.push(`${y}-${m}`);
+  }
+  return keys;
+}
+
+function computeRangeSummaryData() {
+  const keys = getPeriodKeysInRange();
+  const q = (document.getElementById('rangeSearchBox').value || '').toLowerCase().trim();
+
+  // Build 25-COA matrix across selected period keys
+  const coaMatrix = EMPTY_TEMPLATE.map(base => {
+    const perMonth = {};
+    let sumAct = 0, sumBud = 0, sumLm = 0;
+    keys.forEach(k => {
+      const rec = archiveStore[k];
+      const rRow = rec && Array.isArray(rec.rows) ? rec.rows.find(x => x.coa === base.coa) : null;
+      const act = rRow ? (Number(rRow.actual) || 0) : 0;
+      const bud = rRow ? (Number(rRow.budget) || 0) : 0;
+      const lm  = rRow ? (Number(rRow.lm) || 0) : 0;
+      perMonth[k] = { actual: act, budget: bud, lm: lm };
+      sumAct += act;
+      sumBud += bud;
+      sumLm  += lm;
+    });
+    return {
+      name: base.name,
+      coa: base.coa,
+      perMonth,
+      sumAct,
+      sumBud,
+      sumLm
+    };
+  });
+
+  // Aggregate all Outgoing MTD items across the selected range
+  const aggItemsMap = {};
+  keys.forEach(k => {
+    const rec = archiveStore[k];
+    if (!rec || !Array.isArray(rec.rows)) return;
+    rec.rows.forEach(r => {
+      (r.items || []).forEach(it => {
+        const keyId = `${r.coa}||${String(it.desc || '').trim().toUpperCase()}`;
+        if (!aggItemsMap[keyId]) {
+          aggItemsMap[keyId] = {
+            coa: r.coa,
+            category: r.name,
+            desc: it.desc,
+            unit: it.unit || 'PCS',
+            totalQty: 0,
+            totalAmount: 0,
+            months: []
+          };
+        }
+        aggItemsMap[keyId].totalQty += Number(it.qty) || 0;
+        aggItemsMap[keyId].totalAmount += Number(it.amount) || 0;
+        if (!aggItemsMap[keyId].months.includes(k)) aggItemsMap[keyId].months.push(k);
+      });
+    });
+  });
+
+  const filteredCoa = coaMatrix.filter(r => {
+    if (!q) return true;
+    const matchCoa = r.name.toLowerCase().includes(q) || r.coa.toLowerCase().includes(q);
+    const matchItem = Object.values(aggItemsMap).some(it => it.coa === r.coa && it.desc.toLowerCase().includes(q));
+    return matchCoa || matchItem;
+  });
+
+  const filteredItems = Object.values(aggItemsMap)
+    .filter(it => !q || it.desc.toLowerCase().includes(q) || it.category.toLowerCase().includes(q) || it.coa.toLowerCase().includes(q))
+    .sort((a, b) => Math.abs(b.totalAmount) - Math.abs(a.totalAmount));
+
+  return { keys, coaMatrix, filteredCoa, filteredItems };
+}
+
+function renderRangeSummary() {
+  const { keys, coaMatrix, filteredCoa, filteredItems } = computeRangeSummaryData();
+  const rangeLabel = keys.length === 1
+    ? getPeriodLabelFromKey(keys[0])
+    : `${getPeriodLabelFromKey(keys[0])} — ${getPeriodLabelFromKey(keys[keys.length - 1])}`;
+
+  const loadedMonthsCount = keys.filter(k => archiveStore[k] && (archiveStore[k].misLoaded || archiveStore[k].mtdLoaded)).length;
+  const totAct = coaMatrix.reduce((s, r) => s + r.sumAct, 0);
+  const totBud = coaMatrix.reduce((s, r) => s + r.sumBud, 0);
+  const totLm  = coaMatrix.reduce((s, r) => s + r.sumLm, 0);
+  const varBud = totAct - totBud;
+
+  document.getElementById('rangeKpiGrid').innerHTML = `
+    <div class="kpi-card amber">
+      <div class="kpi-label">TOTAL ACTUAL (${escHtml(rangeLabel)})</div>
+      <div class="kpi-value">Rp ${Math.round(totAct).toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">${loadedMonthsCount} dari ${keys.length} bulan memiliki data tersimpan</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">TOTAL BUDGET RENTANG INI</div>
+      <div class="kpi-value">Rp ${Math.round(totBud).toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">Variance: <b style="color:${varBud <= 0 ? '#047857' : '#DC2626'};">${fmtSignedIDR(varBud)} (${fmtPct(varBud, totBud)})</b></div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">RATA-RATA ACTUAL / BULAN AKTIF</div>
+      <div class="kpi-value">Rp ${Math.round(totAct / Math.max(loadedMonthsCount, 1)).toLocaleString('id-ID')}</div>
+      <div class="kpi-sub">Total ${keys.length} bulan dalam rentang filter</div>
+    </div>
+    <div class="kpi-card rose">
+      <div class="kpi-label">TOTAL ITEM OUTGOING TERDETEKSI</div>
+      <div class="kpi-value">${filteredItems.length} Item</div>
+      <div class="kpi-sub">Terakumulasi otomatis dari file Outgoing per bulan</div>
+    </div>
+  `;
+
+  // Table 1: 25 COA Monthly Breakdown + Total Range
+  const shortMonths = { '01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'Mei','06':'Jun','07':'Jul','08':'Agu','09':'Sep','10':'Okt','11':'Nov','12':'Des' };
+  const monthHeaders = keys.map(k => {
+    const [y, m] = k.split('-');
+    return `<th>${shortMonths[m] || m} ${y}</th>`;
+  }).join('');
+
+  let t1Html = `<thead><tr>
+    <th style="text-align:left;min-width:190px;">OTHER EXPENSES</th>
+    <th>COA</th>
+    ${monthHeaders}
+    <th>TOTAL ACTUAL</th>
+    <th>TOTAL BUDGET</th>
+    <th>VS BUDGET</th>
+    <th>%</th>
+  </tr></thead><tbody>`;
+
+  const colTotals = {};
+  keys.forEach(k => { colTotals[k] = 0; });
+  let grandAct = 0, grandBud = 0;
+
+  filteredCoa.forEach(r => {
+    grandAct += r.sumAct;
+    grandBud += r.sumBud;
+    const vBud = r.sumAct - r.sumBud;
+    const vCls = vBud < 0 ? 'var-neg' : (vBud > 0 ? 'var-pos' : 'var-zero');
+    const mCells = keys.map(k => {
+      const val = r.perMonth[k] ? r.perMonth[k].actual : 0;
+      colTotals[k] += val;
+      return `<td class="num-cell">${fmtIDR(val)}</td>`;
+    }).join('');
+
+    t1Html += `<tr>
+      <td><b>${escHtml(r.name)}</b></td>
+      <td style="text-align:center;color:#475569;font-weight:700;">${r.coa}</td>
+      ${mCells}
+      <td class="num-cell" style="background:#F8FAFC;font-weight:800;">${fmtIDR(r.sumAct)}</td>
+      <td class="num-cell">${fmtIDR(r.sumBud)}</td>
+      <td class="num-cell ${vCls}">${fmtSignedIDR(vBud)}</td>
+      <td class="pct-cell ${vCls}">${fmtPct(vBud, r.sumBud)}</td>
+    </tr>`;
+  });
+
+  const grandVar = grandAct - grandBud;
+  const grandVarCls = grandVar < 0 ? 'var-neg' : (grandVar > 0 ? 'var-pos' : 'var-zero');
+  const totalMonthCells = keys.map(k => `<td class="num-cell">${fmtIDR(colTotals[k])}</td>`).join('');
+
+  t1Html += `<tr class="total-row">
+    <td>TOTAL OTHER EXPENSES</td>
+    <td style="text-align:center;">ALL</td>
+    ${totalMonthCells}
+    <td class="num-cell">${fmtIDR(grandAct)}</td>
+    <td class="num-cell">${fmtIDR(grandBud)}</td>
+    <td class="num-cell ${grandVarCls}">${fmtSignedIDR(grandVar)}</td>
+    <td class="pct-cell ${grandVarCls}">${fmtPct(grandVar, grandBud)}</td>
+  </tr></tbody>`;
+  document.getElementById('rangeCoaTable').innerHTML = t1Html;
+
+  // Table 2: Aggregated Outgoing Items across Range
+  let t2Html = `<thead><tr>
+    <th style="width:45px;">#</th>
+    <th style="text-align:left;">KATEGORI EXPENSE (COA)</th>
+    <th style="text-align:left;">NAMA ITEM OUTGOING</th>
+    <th>TOTAL QTY</th>
+    <th>UNIT</th>
+    <th>TOTAL AMOUNT (IDR)</th>
+    <th>PERIODE BULAN</th>
+  </tr></thead><tbody>`;
+
+  if (filteredItems.length === 0) {
+    t2Html += `<tr><td colspan="7" style="text-align:center;padding:14px;color:#64748B;">Belum ada item Outgoing yang cocok dengan filter rentang atau pencarian ini.</td></tr>`;
+  } else {
+    filteredItems.slice(0, 150).forEach((it, idx) => {
+      const mBadges = it.months.map(m => `<span class="badge-diff flat">${m}</span>`).join(' ');
+      t2Html += `<tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td><b>${escHtml(it.category)}</b> <span style="color:#64748B;font-size:11px;">(${it.coa})</span></td>
+        <td><b>${escHtml(it.desc)}</b></td>
+        <td class="num-cell">${it.unit === 'TRX' ? it.totalQty : Number(it.totalQty).toLocaleString('en-US')}</td>
+        <td style="text-align:center;">${escHtml(it.unit)}</td>
+        <td class="num-cell" style="font-weight:800;">${fmtIDR(it.totalAmount)}</td>
+        <td>${mBadges}</td>
+      </tr>`;
+    });
+  }
+  t2Html += `</tbody>`;
+  document.getElementById('rangeItemsTable').innerHTML = t2Html;
+}
+
+async function syncAllPeriodsFromSupabase() {
+  const { url, key, table } = getSupabaseCreds();
+  try {
+    showToast('Mengambil seluruh arsip periode dari Supabase...');
+    const res = await fetch(`${url}/rest/v1/${table}?select=*`, {
+      headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const rows = await res.json();
+    let count = 0;
+    rows.forEach(r => {
+      if (r.period_key && r.report_payload && Array.isArray(r.report_payload.rows)) {
+        archiveStore[r.period_key] = {
+          rows: r.report_payload.rows,
+          periodLabel: getPeriodLabelFromKey(r.period_key),
+          misLoaded: !!r.report_payload.misLoaded,
+          mtdLoaded: !!r.report_payload.mtdLoaded,
+          lmLoaded: !!r.report_payload.lmLoaded,
+          updatedAt: r.updated_at || new Date().toISOString()
+        };
+        count++;
+      }
+    });
+    localStorage.setItem(STORAGE_KEY_ARCHIVE, JSON.stringify(archiveStore));
+    renderRangeSummary();
+    showToast(`Berhasil menyinkronkan ${count} periode dari Supabase Online!`);
+  } catch (err) {
+    showToast('Gagal mengambil arsip Supabase: ' + err.message);
+  }
+}
+
+function exportRangeSummaryExcel() {
+  try {
+    const { keys, filteredCoa, filteredItems } = computeRangeSummaryData();
+    const s1 = [
+      ['PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN — SUMMARY F&B OTHER EXPENSES (' + keys[0] + ' TO ' + keys[keys.length - 1] + ')'],
+      ['OTHER EXPENSES', 'COA', ...keys, 'TOTAL ACTUAL', 'TOTAL BUDGET', 'VS BUDGET (IDR)', 'VS BUDGET (%)']
+    ];
+    let gAct = 0, gBud = 0;
+    const mTotals = {};
+    keys.forEach(k => { mTotals[k] = 0; });
+
+    filteredCoa.forEach(r => {
+      gAct += r.sumAct;
+      gBud += r.sumBud;
+      const mVals = keys.map(k => {
+        const v = r.perMonth[k] ? r.perMonth[k].actual : 0;
+        mTotals[k] += v;
+        return v;
+      });
+      s1.push([r.name, r.coa, ...mVals, r.sumAct, r.sumBud, r.sumAct - r.sumBud, fmtPct(r.sumAct - r.sumBud, r.sumBud)]);
+    });
+    s1.push(['Total Other Expenses', '', ...keys.map(k => mTotals[k]), gAct, gBud, gAct - gBud, fmtPct(gAct - gBud, gBud)]);
+
+    const s2 = [['Rank', 'COA', 'Expense Category', 'Item Description', 'Total Qty', 'Unit', 'Total Amount (IDR)', 'Months Active']];
+    filteredItems.forEach((it, idx) => {
+      s2.push([idx + 1, it.coa, it.category, it.desc, it.totalQty, it.unit, it.totalAmount, it.months.join(', ')]);
+    });
+
+    const zipBlob = createZip([
+      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
+      { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Summary_By_Month_YTD" sheetId="1" r:id="rId1"/><sheet name="Aggregated_Outgoing_Items" sheetId="2" r:id="rId2"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>' },
+      { name: 'xl/worksheets/sheet1.xml', content: buildSheetXml(s1) },
+      { name: 'xl/worksheets/sheet2.xml', content: buildSheetXml(s2) }
+    ]);
+
+    triggerFileDownload(zipBlob, `Summary_FB_Expenses_${keys[0]}_to_${keys[keys.length - 1]}.xlsx`);
+    showToast('Excel Summary (.xlsx) berhasil diunduh!');
+  } catch (err) {
+    showToast('Export error: ' + err.message);
+  }
+}
+
 // Initial boot render + background Supabase archive sync
 persistLocal();
 renderAll();
-fetchAllSavedPeriodsFromSupabase();
+syncAllPeriodsFromSupabase();
 </script>
 </body>
 </html>
