@@ -689,6 +689,70 @@
   }
   .hidden { display: none !important; }
 
+
+  /* FEATURE EXPORT BAR (PDF + PPT ON EVERY TAB) & COA ACTION PLANNING */
+  .feature-export-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .feature-export-bar .bar-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy-dark);
+  }
+  .feature-export-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn-pdf-export {
+    background: #DC2626;
+    color: #FFFFFF;
+    border-color: #B91C1C;
+  }
+  .btn-pdf-export:hover {
+    background: #B91C1C;
+  }
+  .plan-box {
+    margin-top: 7px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    border-left: 3.5px solid #0B4F8A;
+    background: #F8FAFC;
+    color: #1E293B;
+  }
+  .plan-box.over {
+    background: #FFF1F2;
+    border-left-color: #DC2626;
+    color: #881337;
+  }
+  .plan-box.save {
+    background: #ECFDF5;
+    border-left-color: #059669;
+    color: #064E3B;
+  }
+  .plan-box .plan-head {
+    font-weight: 800;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .plan-cell {
+    font-size: 11px;
+    line-height: 1.38;
+    vertical-align: top !important;
+    background: #FAFCFF;
+  }
+
   @media (max-width: 960px) {
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .grid-2, .ppt-slide-grid { grid-template-columns: 1fr; }
@@ -699,7 +763,12 @@
     .action-bar .btn { flex: 1 1 calc(50% - 6px); font-size: 11px; padding: 7px 6px; }
   }
   @media print {
-    .top-header .action-bar, .nav-card, .clear-strip, .toolbar, .th-clear-btn, .download-banner { display: none !important; }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    .top-header .action-bar, .nav-card, .clear-strip, .toolbar, .th-clear-btn, .download-banner, .feature-export-bar { display: none !important; }
     body { background: #FFFFFF; }
     .container { margin: 0; padding: 0; max-width: 100%; }
   }
@@ -857,7 +926,8 @@
           <input type="checkbox" id="chkSyncActual" onchange="renderAll()">
           <span id="lblSyncActual">Outgoing MTD Overwrites MIS Actual</span>
         </label>
-        <button type="button" class="filter-pill" id="btnPrintPdf" onclick="window.print()">🖨️ Print / PDF</button>
+        <button type="button" class="btn btn-pdf-export" onclick="exportSectionPdf('report')">📄 Download PDF</button>
+        <button type="button" class="btn btn-ppt" onclick="exportPptxDeck('report')">📽️ Download PPT (.pptx)</button>
       </div>
     </div>
 
@@ -899,6 +969,13 @@
 
   <!-- TAB 2: ANALYTICS DASHBOARD -->
   <section id="viewAnalytics" class="hidden">
+    <div class="feature-export-bar">
+      <span class="bar-title" id="barTitleAnalytics">📊 Analytics Dashboard — Variance &amp; COA Action Planning</span>
+      <div class="feature-export-btns">
+        <button type="button" class="btn btn-pdf-export" onclick="exportSectionPdf('analytics')">📄 Download PDF</button>
+        <button type="button" class="btn btn-ppt" onclick="exportPptxDeck('analytics')">📽️ Download PPT (.pptx)</button>
+      </div>
+    </div>
     <div class="grid-2" style="margin-bottom:14px;">
       <div class="card-box">
         <h3 id="chart1Title">Top 10 F&amp;B Expense Accounts (Actual vs Budget vs Last Month)</h3>
@@ -922,7 +999,7 @@
     <div class="card-box">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
         <h3 id="execSummaryTitle" style="margin:0;border:none;padding:0;">EXECUTIVE SUMMARY — F&amp;B OTHER EXPENSES ANALYSIS</h3>
-        <button type="button" class="btn btn-mtd" id="btnPrintSummary" onclick="window.print()">🖨️ Print / PDF</button>
+        <div class="feature-export-btns"><button type="button" class="btn btn-pdf-export" onclick="exportSectionPdf('summary')">📄 Download PDF</button><button type="button" class="btn btn-ppt" onclick="exportPptxDeck('summary')">📽️ Download PPT (.pptx)</button></div>
       </div>
       <div id="execSummaryContent"></div>
     </div>
@@ -936,7 +1013,7 @@
           <h3 id="pptDeckTitle" style="margin:0;border:none;padding:0;">MANAGEMENT PRESENTATION DECK (16:9 WIDESCREEN — READY FOR .PPTX EXPORT)</h3>
           <small id="pptDeckSub" style="color:#475569;">Automatically compiles Cover, KPI &amp; Executive Verdict, 25-Account MIS Table, Over-Budget vs Efficiency, and Top-10 1:1 Item Breakdown per COA.</small>
         </div>
-        <button type="button" class="btn btn-ppt" id="btnExportPptTab" onclick="exportPptxDeck()">📽️ Download PPT (.pptx)</button>
+        <div class="feature-export-btns"><button type="button" class="btn btn-pdf-export" onclick="exportSectionPdf('ppt')">📄 Download PDF</button><button type="button" class="btn btn-ppt" id="btnExportPptTab" onclick="exportPptxDeck('ppt')">📽️ Download PPT (.pptx)</button></div>
       </div>
       <div class="ppt-slide-grid" id="pptPreviewGrid"></div>
     </div>
@@ -952,7 +1029,9 @@
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;">
           <button type="button" class="btn btn-mtd" id="btnSyncAllSupabase" onclick="syncAllPeriodsFromSupabase()">☁️ Pull All Months from Supabase</button>
-          <button type="button" class="btn btn-xlsx" id="btnExportRangeXlsx" onclick="exportRangeSummaryExcel()">📊 Download Excel Summary</button>
+          <button type="button" class="btn btn-xlsx" id="btnExportRangeXlsx" onclick="exportRangeSummaryExcel()">📊 Download Excel</button>
+          <button type="button" class="btn btn-pdf-export" onclick="exportSectionPdf('rangeSummary')">📄 Download PDF</button>
+          <button type="button" class="btn btn-ppt" onclick="exportPptxDeck('rangeSummary')">📽️ Download PPT (.pptx)</button>
         </div>
       </div>
 
@@ -1047,7 +1126,7 @@ const I18N = {
     btnUploadLm: '📥 Outgoing LM',
     btnQuickSaveCloud: '☁️ Simpan Periode',
     btnDownloadExcel: '📊 Download Excel',
-    btnDownloadPpt: '📽️ Download PPT (.pptx)',
+    btnDownloadPpt: '📽️ Full Deck PPT (.pptx)',
     btnExportPptTab: '📽️ Download PPT (.pptx)',
     clearBarLabel: '🧹 Kontrol Kolom Periode Aktif:',
     btnClrMis: '✕ Clear MIS',
@@ -1115,7 +1194,7 @@ const I18N = {
     btnUploadLm: '📥 Outgoing LM',
     btnQuickSaveCloud: '☁️ Save Period',
     btnDownloadExcel: '📊 Download Excel',
-    btnDownloadPpt: '📽️ Download PPT (.pptx)',
+    btnDownloadPpt: '📽️ Full Deck PPT (.pptx)',
     btnExportPptTab: '📽️ Download PPT (.pptx)',
     clearBarLabel: '🧹 Active Period Column Clear:',
     btnClrMis: '✕ Clear MIS',
@@ -1933,6 +2012,222 @@ function renderAll() {
 }
 
 // ANALYTICS DASHBOARD (FULL NUMBERS + ▲/▼ % VS BUDGET & LM)
+
+// =========================================================================
+// COA-SPECIFIC HOSPITALITY F&B ANALYSIS & ACTION PLANNING ENGINE
+// =========================================================================
+const COA_PLAYBOOK = {
+  '544-675': {
+    label: 'Guest Supplies',
+    upCause: 'Kenaikan konsumsi amenities meeting/banquet (air mineral 330ml, snack/lunch box, napkin, permen, gula sachet).',
+    upPlan: 'Terapkan standar par-level per pax banquet (1.8x/hari), audit sisa stok setelah event besar, dan negosiasi kontrak harga grosir vendor.',
+    downPlan: 'Pertahankan rasio pemakaian per pax banquet & alihkan sisa budget untuk stok buffer peak season / New Year Event.'
+  },
+  '544-676': {
+    label: 'Cleaning Supplies',
+    upCause: 'Peningkatan chemical stewarding (Nobla, Diversey, trash bag, hand gloves) akibat lonjakan okupansi & event.',
+    upPlan: 'Kalibrasi dispenser chemical dishwashing, kontrol distribusi sarung tangan/trash bag per shift, dan cegah pemborosan pencucian.',
+    downPlan: 'Standarisasi takaran chemical harian & jaga rasio chemical cost terhadap F&B revenue tetap efisien.'
+  },
+  '544-679': {
+    label: 'Printing & Stationary',
+    upCause: 'Cetak sertifikat table manner, placemat, kertas struk POS, dan form operasional meningkat.',
+    upPlan: 'Digitalisasi form internal, cetak sertifikat/menu sesuai jumlah peserta terkonfirmasi (confirmed pax), dan batasi cetak berlebih.',
+    downPlan: 'Pertahankan kontrol cetak berbasis BEO final & optimalkan penggunaan POS digital.'
+  },
+  '544-681': {
+    label: 'Kitchen Supplies',
+    upCause: 'Pemakaian plastik wrapping, OPP logo, impraboard, kertas roti, dan kemasan pastry/banquet naik.',
+    upPlan: 'Audit pemakaian wrapping & kemasan per section kitchen/pastry, gunakan ukuran kemasan sesuai porsi, dan kontrol stok gudang harian.',
+    downPlan: 'Pertahankan disiplin portioning kemasan kitchen & pastry agar efisiensi terjaga.'
+  },
+  '544-682': {
+    label: 'Decoration & Florist',
+    upCause: 'Belanja material dekorasi tematik/event (sterofoam, plywood, cat, properti seasonal).',
+    upPlan: 'Gunakan ulang (reuse) rangka dekorasi modular antar-event, buat standar paket dekorasi per tipe acara, dan wajibkan approval F&B Manager.',
+    downPlan: 'Inventarisasi properti dekorasi yang masih layak pakai untuk menekan belanja dekorasi event berikutnya.'
+  },
+  '544-683': {
+    label: 'CompetitorSurvey',
+    upCause: 'Aktivitas survei harga & produk kompetitor hotel di Balikpapan.',
+    upPlan: 'Fokuskan survei pada kompetitor utama saja dengan plafon biaya per kunjungan yang disetujui.',
+    downPlan: 'Optimalkan riset tarif & promo kompetitor melalui OTA/channel intelligence sebelum survei lapangan.'
+  },
+  '544-685': {
+    label: 'Spoilage',
+    upCause: 'Bahan baku segar (buah/sayur/perishable) melewati masa simpan atau over-prep.',
+    upPlan: 'Perketat sistem FIFO/FEFO di chiller, sesuaikan prep-list dengan forecast cover harian, dan catat spoilage log harian.',
+    downPlan: 'Pertahankan zero-spoilage discipline melalui rotasi stok harian dan kontrol suhu penyimpanan.'
+  },
+  '544-686': {
+    label: 'Product Testing',
+    upCause: 'Uji coba menu baru / R&D culinary & beverage.',
+    upPlan: 'Jadwalkan sesi food tasting terpusat dengan takaran bahan terukur dan dokumentasi recipe costing.',
+    downPlan: 'Gunakan sisa anggaran R&D secara terarah untuk pengujian menu promo musiman ber-margin tinggi.'
+  },
+  '544-687': {
+    label: 'Travelling Expenses',
+    upCause: 'Perjalanan dinas luar kota tim F&B.',
+    upPlan: 'Gabungkan agenda perjalanan dinas dan gunakan plafon akomodasi/transportasi sesuai kebijakan perusahaan.',
+    downPlan: 'Pertahankan koordinasi jarak jauh untuk rapat rutin guna menjaga efisiensi biaya perjalanan.'
+  },
+  '544-688': {
+    label: 'Music & Entertainment',
+    upCause: 'Jadwal live band, electone, soundman, dan FDJ di Rooftop & Barium meningkat.',
+    upPlan: 'Evaluasi ROI entertainment terhadap F&B revenue outlet (Rooftop/Barium) per malam; sesuaikan frekuensi band di hari sepi (weekday).',
+    downPlan: 'Pertahankan penjadwalan band berbasis kontribusi omzet malam & evaluasi performa crowd tiap pengisi acara.'
+  },
+  '544-689': {
+    label: 'Telephone & Fax',
+    upCause: 'Biaya pulsa operasional & line EDC F&B.',
+    upPlan: 'Gunakan jaringan Wi-Fi/VoIP internal untuk koordinasi operasional dan audit tagihan line EDC.',
+    downPlan: 'Pertahankan penggunaan saluran komunikasi paket korporat yang stabil.'
+  },
+  '544-691': {
+    label: 'Kitchen Fuel',
+    upCause: 'Konsumsi gas CNG, LPG 12kg/5.5kg, sterno, dan arang naik seiring volume produksi kitchen & banquet.',
+    upPlan: 'Matikan burner/oven saat idle, periksa kebocoran regulator gas, kontrol pemakaian sterno buffet sesuai durasi acara, dan rekonsiliasi meteran CNG.',
+    downPlan: 'Efisiensi energi kitchen terjaga; pertahankan jadwal preventif maintenance burner & kontrol rasio fuel terhadap Food Revenue.'
+  },
+  '544-692': {
+    label: 'Laundry - Uniform',
+    upCause: 'Frekuensi pencucian seragam staf F&B meningkat.',
+    upPlan: 'Terapkan jadwal penukaran seragam standar per shift dan kontrol absensi linen/uniform.',
+    downPlan: 'Pertahankan kepatuhan jadwal penukaran seragam staf.'
+  },
+  '544-697': {
+    label: 'Laundry - FB Laundry',
+    upCause: 'Volume pencucian table cloth, napkin, dan skirting banquet meningkat.',
+    upPlan: 'Pisahkan linen bernoda berat untuk treatment khusus, hindari penggunaan napkin kain untuk lap kotoran dapur, dan cocokkan hitungan linen kotor vs bersih.',
+    downPlan: 'Pertahankan rasio linen cost per banquet cover & gunakan table runner/placemat pada event kasual.'
+  },
+  '544-694': {
+    label: 'Banquet Expenses',
+    upCause: 'Sewa perlengkapan tambahan event banquet (extender/alat pendukung).',
+    upPlan: 'Bandingkan biaya sewa berulang vs pembelian aset jika frekuensi sewa tinggi, serta masukkan biaya sewa khusus ke dalam quotation BEO klien.',
+    downPlan: 'Optimalkan utilisasi peralatan internal banquet sebelum melakukan penyewaan eksternal.'
+  },
+  '544-695': {
+    label: 'Transportation',
+    upCause: 'Split cost BBM operasional & perjalanan luar area (seperti IKN/OSC).',
+    upPlan: 'Gabungkan rute pengantaran/belanja dalam satu jadwal, wajibkan logbook KM & struk BBM, dan bebankan biaya transport OSC ke costing event.',
+    downPlan: 'Pertahankan konsolidasi jadwal pengiriman & kontrol pemakaian kendaraan operasional.'
+  },
+  '544-696': {
+    label: 'Kitchen Utensil',
+    upCause: 'Penggantian peralatan dapur kecil (pisau, pan, ladle, wadah prep).',
+    upPlan: 'Lakukan inventarisasi par-stock utensil per kitchen section & terapkan serah terima tanggung jawab alat per shift.',
+    downPlan: 'Pertahankan perawatan alat dapur untuk memperpanjang umur pakai aset kecil.'
+  },
+  '544-698': {
+    label: 'Medical Check Up',
+    upCause: 'Pemeriksaan kesehatan berkala penjamah makanan (food handler).',
+    upPlan: 'Jadwalkan MCU kolektif dengan klinik rekanan untuk mendapatkan tarif korporat.',
+    downPlan: 'Pastikan jadwal MCU wajib food handler tetap terpenuhi sesuai standar hygiene.'
+  },
+  '544-700': {
+    label: 'Freelance / Casual',
+    upCause: 'Penambahan tenaga casual bulanan & harian untuk Steward, Banquet, Pastry, dan Main Kitchen.',
+    upPlan: 'Terapkan rasio PAR/POR (1 casual : 25–30 pax banquet), optimalkan cross-training staf organik saat low occupancy, dan wajibkan approval jadwal casual sebelum event.',
+    downPlan: 'Efisiensi tenaga kerja tercapai; pertahankan penjadwalan casual berbasis BEO pasti & produktivitas per man-hour.'
+  },
+  '544-703': {
+    label: 'F&B Postage & Courier',
+    upCause: 'Ongkos kirim ekspedisi barang & perlengkapan F&B dari luar kota.',
+    upPlan: 'Konsolidasikan PO supplier agar pengiriman digabung dalam satu kargo, hindari pengiriman ekspres mendadak dengan perencanaan PO minimal H-14.',
+    downPlan: 'Pertahankan lead-time pemesanan barang luar kota agar menggunakan kargo reguler berbiaya rendah.'
+  },
+  '544-704': {
+    label: 'Internet Service',
+    upCause: 'Biaya layanan internet khusus operasional/event F&B.',
+    upPlan: 'Gunakan bandwidth internal hotel dan tagihkan kebutuhan dedicated line khusus ke penyelenggara event.',
+    downPlan: 'Pertahankan efisiensi koneksi jaringan internal.'
+  },
+  '544-706': {
+    label: 'Entertaint Check',
+    upCause: 'Jamuan relasi bisnis / klien di outlet F&B (Canton / Palladium / Rooftop).',
+    upPlan: 'Wajibkan form otorisasi Entertainment sebelum jamuan dan evaluasi konversi booking/revenue dari setiap relasi yang dijamu.',
+    downPlan: 'Pertahankan selektivitas entertainment hanya untuk klien potensial ber-revenue tinggi.'
+  },
+  '544-707': {
+    label: 'Officer Check',
+    upCause: 'Konsumsi makan/minum manajemen (duty meal / officer check) di outlet.',
+    upPlan: 'Batasi plafon nominal & menu khusus Officer Check sesuai hak jabatan serta lakukan rekonsiliasi kasir POS harian.',
+    downPlan: 'Pertahankan kepatuhan batas plafon Officer Check harian.'
+  },
+  '544-708': {
+    label: 'Other Expenses Outside',
+    upCause: 'Biaya operasional eksternal di luar kategori standar.',
+    upPlan: 'Klasifikasikan setiap transaksi ke COA spesifik agar tidak menumpuk di pos lain-lain.',
+    downPlan: 'Pertahankan ketertiban klasifikasi pos biaya.'
+  },
+  '544-999': {
+    label: 'Other Expenses',
+    upCause: 'Pos lain-lain membengkak akibat settlement event (seperti Sharing Revenue Event Halloween), cetak banner, dan dukungan operasional.',
+    upPlan: 'Pisahkan akun bagi hasil (sharing revenue) event ke pos khusus event/contra-revenue, standarisasi ukuran banner agar bisa dipakai ulang, dan batasi pengeluaran insidentil.',
+    downPlan: 'Pertahankan pembatasan pengeluaran non-rutin dan evaluasi net profit setiap event kolaborasi.'
+  }
+};
+
+function getCoaAnalysisPlan(row) {
+  const act = Number(row.actual) || 0;
+  const bud = Number(row.budget) || 0;
+  const lm  = Number(row.lm) || 0;
+  const diffBud = act - bud;
+  const diffLm  = act - lm;
+  const pctBud = bud > 0 ? Math.round((diffBud / bud) * 100) : (act > 0 ? 100 : 0);
+  const pctLm  = lm > 0 ? Math.round((diffLm / lm) * 100) : (act > 0 ? 100 : 0);
+
+  const pb = COA_PLAYBOOK[row.coa] || {
+    label: row.name,
+    upCause: 'Kenaikan volume transaksi operasional pada pos terkait.',
+    upPlan: 'Audit rincian transaksi tertinggi, perketat approval pembelian, dan sesuaikan dengan volume revenue.',
+    downPlan: 'Pertahankan kontrol biaya berjalan dan jaga efisiensi anggaran.'
+  };
+
+  if (act === 0 && bud === 0 && lm === 0) {
+    return {
+      statusType: 'flat',
+      badgeText: currentLang === 'en' ? 'NO ACTIVITY' : 'TIDAK ADA TRANSAKSI',
+      analysis: currentLang === 'en' ? 'No spend recorded in this period.' : 'Belum ada transaksi pada periode ini.',
+      actionPlan: currentLang === 'en' ? 'Keep monitoring; require prior approval before booking expenses.' : 'Tetap pantau; wajibkan persetujuan sebelum realisasi biaya.'
+    };
+  }
+
+  const isOverBudget = diffBud > 0;
+  const isRisingMoM  = diffLm > 0;
+
+  if (isOverBudget) {
+    return {
+      statusType: 'over',
+      badgeText: `▲ OVER BUDGET (+${pctBud}% vs Bud | ${diffLm >= 0 ? '+' : ''}${pctLm}% vs LM)`,
+      analysis: currentLang === 'en'
+        ? `Spend is Rp ${Math.round(diffBud).toLocaleString('id-ID')} (+${pctBud}%) above budget. ${pb.upCause}`
+        : `Realisasi melebihi budget Rp ${Math.round(diffBud).toLocaleString('id-ID')} (+${pctBud}%). ${pb.upCause}`,
+      actionPlan: pb.upPlan
+    };
+  } else if (isRisingMoM) {
+    return {
+      statusType: 'over',
+      badgeText: `▲ NAIK VS LM (+${pctLm}% MoM | ${pctBud}% vs Bud)`,
+      analysis: currentLang === 'en'
+        ? `Still within budget (${pctBud}%), but rose Rp ${Math.round(diffLm).toLocaleString('id-ID')} (+${pctLm}%) vs Last Month. ${pb.upCause}`
+        : `Masih di bawah budget (${pctBud}%), namun naik Rp ${Math.round(diffLm).toLocaleString('id-ID')} (+${pctLm}%) dibanding bulan lalu. ${pb.upCause}`,
+      actionPlan: pb.upPlan
+    };
+  } else {
+    const saveAmt = Math.abs(Math.round(diffBud));
+    return {
+      statusType: 'save',
+      badgeText: `▼ EFISIEN / TURUN (${pctBud}% vs Bud | ${pctLm}% vs LM)`,
+      analysis: currentLang === 'en'
+        ? `Savings of Rp ${saveAmt.toLocaleString('id-ID')} (${pctBud}%) vs budget and ${pctLm}% vs Last Month.`
+        : `Hemat Rp ${saveAmt.toLocaleString('id-ID')} (${pctBud}%) dibanding budget dan turun ${pctLm}% dibanding bulan lalu.`,
+      actionPlan: pb.downPlan
+    };
+  }
+}
+
 function renderAnalytics() {
   const sorted = [...state.rows].filter(r => r.actual > 0 || r.budget > 0 || r.lm > 0).sort((a, b) => b.actual - a.actual);
   if (sorted.length === 0) {
@@ -1978,26 +2273,37 @@ function renderAnalytics() {
         <div style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-variant-numeric:tabular-nums;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="width:52px;font-weight:700;color:#0B4F8A;">Actual</span>
-            <div style="flex:1;background:#E2E8F0;border-radius:4px;height:9px;overflow:hidden;">
-              <div style="height:100%;width:${wAct}%;background:#0B4F8A;border-radius:4px;"></div>
-            </div>
+            <svg width="100%" height="10" viewBox="0 0 100 10" preserveAspectRatio="none" style="flex:1;height:10px;border-radius:4px;display:block;">
+              <rect x="0" y="0" width="100" height="10" rx="3" fill="#E2E8F0"/>
+              <rect x="0" y="0" width="${wAct}" height="10" rx="3" fill="#0B4F8A"/>
+            </svg>
             <span style="min-width:105px;text-align:right;font-weight:800;color:#0F172A;">Rp ${Math.round(r.actual).toLocaleString('id-ID')}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="width:52px;font-weight:700;color:#B45309;">Budget</span>
-            <div style="flex:1;background:#E2E8F0;border-radius:4px;height:7px;overflow:hidden;">
-              <div style="height:100%;width:${wBud}%;background:#F59E0B;border-radius:4px;"></div>
-            </div>
+            <svg width="100%" height="8" viewBox="0 0 100 8" preserveAspectRatio="none" style="flex:1;height:8px;border-radius:4px;display:block;">
+              <rect x="0" y="0" width="100" height="8" rx="3" fill="#E2E8F0"/>
+              <rect x="0" y="0" width="${wBud}" height="8" rx="3" fill="#F59E0B"/>
+            </svg>
             <span style="min-width:105px;text-align:right;font-weight:600;color:#475569;">Rp ${Math.round(r.budget).toLocaleString('id-ID')}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="width:52px;font-weight:700;color:#047857;">LM</span>
-            <div style="flex:1;background:#E2E8F0;border-radius:4px;height:7px;overflow:hidden;">
-              <div style="height:100%;width:${wLm}%;background:#10B981;border-radius:4px;"></div>
-            </div>
+            <svg width="100%" height="8" viewBox="0 0 100 8" preserveAspectRatio="none" style="flex:1;height:8px;border-radius:4px;display:block;">
+              <rect x="0" y="0" width="100" height="8" rx="3" fill="#E2E8F0"/>
+              <rect x="0" y="0" width="${wLm}" height="8" rx="3" fill="#10B981"/>
+            </svg>
             <span style="min-width:105px;text-align:right;font-weight:600;color:#475569;">Rp ${Math.round(r.lm).toLocaleString('id-ID')}</span>
           </div>
         </div>
+        ${(() => {
+          const ap = getCoaAnalysisPlan(r);
+          return `<div class="plan-box ${ap.statusType}">
+            <span class="plan-head">${currentLang === 'en' ? 'Analysis & Action Plan:' : 'Analisa & Planning Tindakan:'}</span>
+            <div><b>${currentLang === 'en' ? 'Finding:' : 'Analisa:'}</b> ${escHtml(ap.analysis)}</div>
+            <div style="margin-top:2px;"><b>${currentLang === 'en' ? 'Action Plan:' : 'Planning:'}</b> ${escHtml(ap.actionPlan)}</div>
+          </div>`;
+        })()}
       </div>
     `;
   });
@@ -2061,6 +2367,7 @@ function renderAnalytics() {
         <th style="text-align:right;">vs LM (IDR)</th>
         <th style="text-align:right;">vs LM (%)</th>
         <th>Status</th>
+        <th style="min-width:260px;">${currentLang === 'en' ? 'Analysis & Action Planning (Rise / Drop)' : 'Analisa & Planning Tindakan (Naik / Turun)'}</th>
       </tr>
     </thead><tbody>
   `;
@@ -2084,6 +2391,10 @@ function renderAnalytics() {
         <td class="num-cell ${diffL > 0 ? 'var-neg' : 'var-pos'}">${fmtSignedIDR(diffL)}</td>
         <td class="pct-cell ${diffL > 0 ? 'var-neg' : 'var-pos'}">${arrowL}${fmtPct(diffL, r.lm)}</td>
         <td>${status}</td>
+        <td class="plan-cell">${(() => {
+          const ap = getCoaAnalysisPlan(r);
+          return `<div><b>${currentLang === 'en' ? 'Analysis:' : 'Analisa:'}</b> ${escHtml(ap.analysis)}</div><div style="margin-top:3px;color:#073B6B;"><b>${currentLang === 'en' ? 'Planning:' : 'Planning:'}</b> ${escHtml(ap.actionPlan)}</div>`;
+        })()}</td>
       </tr>
     `;
   });
@@ -2128,78 +2439,288 @@ function renderExecutiveSummary() {
         </ul>
       </div>
     </div>
+    <h4 style="margin:12px 0 8px;color:#073B6B;">${currentLang === 'en' ? 'COA Variance Analysis & Action Planning Matrix' : 'Matriks Analisa & Planning Tindakan Per COA (Naik / Turun)'}</h4>
+    <div class="table-scroll">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>COA</th>
+            <th>Expense Account</th>
+            <th style="text-align:right;">Actual</th>
+            <th style="text-align:right;">Budget</th>
+            <th style="text-align:right;">vs Budget</th>
+            <th style="text-align:right;">vs LM</th>
+            <th>${currentLang === 'en' ? 'Analysis & Action Plan' : 'Analisa & Planning Tindakan'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.rows.filter(r => r.actual > 0 || r.budget > 0 || r.lm > 0).map(r => {
+            const ap = getCoaAnalysisPlan(r);
+            return `<tr>
+              <td><b>${r.coa}</b></td>
+              <td><b>${escHtml(r.name)}</b></td>
+              <td class="num-cell">${fmtIDR(r.actual)}</td>
+              <td class="num-cell">${fmtIDR(r.budget)}</td>
+              <td class="pct-cell ${(r.actual - r.budget) > 0 ? 'var-neg' : 'var-pos'}">${fmtPct(r.actual - r.budget, r.budget)}</td>
+              <td class="pct-cell ${(r.actual - r.lm) > 0 ? 'var-neg' : 'var-pos'}">${fmtPct(r.actual - r.lm, r.lm)}</td>
+              <td class="plan-cell"><b>${escHtml(ap.badgeText)}</b><br>${escHtml(ap.analysis)}<br><span style="color:#073B6B;"><b>Planning:</b> ${escHtml(ap.actionPlan)}</span></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 
 // =========================================================================
 // TAB 4: PPT SLIDE PREVIEW & CANONICAL OOXML (.PPTX) EXPORT
 // =========================================================================
-function buildPptSlidesData() {
-  const totAct = state.rows.reduce((s, r) => s + r.actual, 0);
-  const totBud = state.rows.reduce((s, r) => s + r.budget, 0);
-  const totLm  = state.rows.reduce((s, r) => s + r.lm, 0);
+function buildPptSlidesData(featureMode = 'all') {
+  const eff = getEffectiveReportRows();
+  const reportRows = (featureMode === 'report') ? eff.rows : state.rows;
+  const periodTitle = (featureMode === 'report') ? eff.label : state.periodLabel;
+
+  const totAct = reportRows.reduce((s, r) => s + (Number(r.actual) || 0), 0);
+  const totBud = reportRows.reduce((s, r) => s + (Number(r.budget) || 0), 0);
+  const totLm  = reportRows.reduce((s, r) => s + (Number(r.lm) || 0), 0);
   const varBud = totAct - totBud;
   const varLm  = totAct - totLm;
 
-  const activeRows = state.rows.filter(r => r.actual > 0 || r.budget > 0 || r.lm > 0);
-  const overList = state.rows.filter(r => r.actual > r.budget && r.budget > 0)
+  const activeRows = reportRows.filter(r => r.actual > 0 || r.budget > 0 || r.lm > 0);
+  const sortedByAct = [...activeRows].sort((a, b) => b.actual - a.actual);
+  const overList = reportRows.filter(r => r.actual > r.budget && r.budget > 0)
     .sort((a, b) => (b.actual - b.budget) - (a.actual - a.budget));
-  const underList = state.rows.filter(r => r.actual < r.budget && r.budget > 0)
+  const underList = reportRows.filter(r => r.actual < r.budget && r.budget > 0)
     .sort((a, b) => (a.actual - a.budget) - (b.actual - b.budget));
 
   const slides = [];
-  slides.push({
-    num: 1,
-    title: 'F&B OTHER EXPENSES REPORT — ' + state.periodLabel.toUpperCase(),
-    subtitle: 'Platinum Hotel & Convention Hall Balikpapan • Food & Beverage',
-    type: 'cover',
-    totAct, totBud, totLm, varBud, varLm
-  });
 
-  slides.push({
-    num: 2,
-    title: currentLang === 'en' ? 'MIS SUMMARY (PART 1: ACCOUNTS 1 – 13)' : 'RINGKASAN MIS F&B OTHER EXPENSES (BAGIAN 1: POS 1 – 13)',
-    subtitle: 'Actual vs Budget vs Last Month (IDR & %)',
-    type: 'mis_table',
-    rows: state.rows.slice(0, 13),
-    showTotal: false
-  });
-
-  slides.push({
-    num: 3,
-    title: currentLang === 'en' ? 'MIS SUMMARY (PART 2: ACCOUNTS 14 – 25 & TOTAL)' : 'RINGKASAN MIS F&B OTHER EXPENSES (BAGIAN 2: POS 14 – 25 & TOTAL)',
-    subtitle: 'Actual vs Budget vs Last Month (IDR & %)',
-    type: 'mis_table',
-    rows: state.rows.slice(13),
-    showTotal: true,
-    totAct, totBud, totLm, varBud, varLm
-  });
-
-  slides.push({
-    num: 4,
-    title: currentLang === 'en' ? 'VARIANCE SUMMARY: OVER-BUDGET VS SAVINGS' : 'ANALISIS VARIANCE: OVER-BUDGET VS EFISIENSI',
-    subtitle: 'Platinum Hotel & Convention Hall Balikpapan',
-    type: 'variance_summary',
-    overList,
-    underList
-  });
-
-  const itemActiveRows = activeRows.filter(r => r.items && r.items.length > 0);
-  itemActiveRows.forEach((r, idx) => {
+  // =========================================================================
+  // FEATURE 1: F&B EXPENSES REPORT (25 ACCOUNTS & TOP-10 1:1 COMPARISON)
+  // =========================================================================
+  if (featureMode === 'report') {
     slides.push({
-      num: 5 + idx,
-      title: 'TOP-10 ITEMS (1:1 MTD VS LM): ' + r.name.toUpperCase() + ' (' + r.coa + ')',
-      subtitle: 'Actual: Rp ' + Math.round(r.actual).toLocaleString('id-ID') + ' | Budget: Rp ' + Math.round(r.budget).toLocaleString('id-ID') + ' | LM: Rp ' + Math.round(r.lm).toLocaleString('id-ID'),
-      type: 'coa_detail',
-      coaRow: r
+      title: '1. F&B EXPENSES REPORT (25 ACCOUNTS) — ' + periodTitle.toUpperCase(),
+      subtitle: 'Platinum Hotel & Convention Hall Balikpapan • Actual vs Budget vs LM + Top-10 1:1',
+      type: 'cover',
+      totAct, totBud, totLm, varBud, varLm,
+      customLabel: periodTitle
     });
-  });
+    slides.push({
+      title: currentLang === 'en' ? 'F&B EXPENSES REPORT — PART 1 (ACCOUNTS 1 – 13)' : 'LAPORAN F&B EXPENSES — BAGIAN 1 (POS 1 – 13)',
+      subtitle: periodTitle + ' • Actual vs Budget vs Last Month (IDR & %)',
+      type: 'mis_table',
+      rows: reportRows.slice(0, 13),
+      showTotal: false
+    });
+    slides.push({
+      title: currentLang === 'en' ? 'F&B EXPENSES REPORT — PART 2 (ACCOUNTS 14 – 25 & TOTAL)' : 'LAPORAN F&B EXPENSES — BAGIAN 2 (POS 14 – 25 & TOTAL)',
+      subtitle: periodTitle + ' • Actual vs Budget vs Last Month (IDR & %)',
+      type: 'mis_table',
+      rows: reportRows.slice(13),
+      showTotal: true,
+      totAct, totBud, totLm, varBud, varLm
+    });
+    const itemActiveRows = activeRows.filter(r => r.items && r.items.length > 0);
+    itemActiveRows.forEach(r => {
+      slides.push({
+        title: 'TOP-10 ITEMS (1:1 MTD VS LM): ' + r.name.toUpperCase() + ' (' + r.coa + ')',
+        subtitle: periodTitle + ' | Actual: Rp ' + Math.round(r.actual).toLocaleString('id-ID') + ' | Budget: Rp ' + Math.round(r.budget).toLocaleString('id-ID') + ' | LM: Rp ' + Math.round(r.lm).toLocaleString('id-ID'),
+        type: 'coa_detail',
+        coaRow: r
+      });
+    });
+  }
 
+  // =========================================================================
+  // FEATURE 2: ANALYTICS DASHBOARD (TOP-10 BAR MIX + VARIANCE & ACTION PLAN)
+  // =========================================================================
+  else if (featureMode === 'analytics') {
+    slides.push({
+      title: currentLang === 'en' ? '2. ANALYTICS DASHBOARD — TOP 1–5 F&B EXPENSE ACCOUNTS' : '2. DASHBOARD ANALITIK — TOP 1–5 POS BIAYA F&B TERBESAR',
+      subtitle: 'Platinum Hotel & Convention Hall Balikpapan • ' + state.periodLabel + ' (Actual vs Budget vs LM)',
+      type: 'analytics_top10',
+      top10: sortedByAct.slice(0, 5),
+      rankOffset: 0,
+      totAct
+    });
+    if (sortedByAct.length > 5) {
+      slides.push({
+        title: currentLang === 'en' ? 'ANALYTICS DASHBOARD — TOP 6–10 F&B EXPENSE ACCOUNTS' : 'DASHBOARD ANALITIK — TOP 6–10 POS BIAYA F&B TERBESAR',
+        subtitle: 'Platinum Hotel & Convention Hall Balikpapan • ' + state.periodLabel + ' (Actual vs Budget vs LM)',
+        type: 'analytics_top10',
+        top10: sortedByAct.slice(5, 10),
+        rankOffset: 5,
+        totAct
+      });
+    }
+    slides.push({
+      title: currentLang === 'en' ? 'EXPENSE CONTRIBUTION MIX & VARIANCE OVERVIEW' : 'KOMPOSISI KONTRIBUSI BIAYA & RINGKASAN VARIANCE',
+      subtitle: state.periodLabel + ' • Share of Total F&B Other Expenses',
+      type: 'analytics_mix',
+      topList: sortedByAct.slice(0, 8),
+      totAct, totBud, totLm, varBud, varLm
+    });
+    // Paginate active COA variance + action plan in chunks of 8 rows per slide
+    for (let i = 0; i < sortedByAct.length; i += 8) {
+      slides.push({
+        title: (currentLang === 'en' ? 'VARIANCE & COA ACTION PLANNING (' : 'ANALISA VARIANCE & PLANNING PER COA (') + (Math.floor(i / 8) + 1) + ')',
+        subtitle: state.periodLabel + ' • Rise / Drop Diagnosis & Operational Action Plan',
+        type: 'action_plan',
+        planRows: sortedByAct.slice(i, i + 8)
+      });
+    }
+  }
+
+  // =========================================================================
+  // FEATURE 3: EXECUTIVE SUMMARY (VERDICT, OVER/UNDER BUDGET & COA MATRIX)
+  // =========================================================================
+  else if (featureMode === 'summary') {
+    slides.push({
+      title: '3. EXECUTIVE SUMMARY — F&B OTHER EXPENSES (' + state.periodLabel.toUpperCase() + ')',
+      subtitle: 'Platinum Hotel & Convention Hall Balikpapan • Management Executive Verdict',
+      type: 'cover',
+      totAct, totBud, totLm, varBud, varLm,
+      customLabel: state.periodLabel
+    });
+    slides.push({
+      title: currentLang === 'en' ? 'EXECUTIVE HIGHLIGHTS: OVER-BUDGET VS SAVINGS' : 'SOROTAN EKSEKUTIF: OVER-BUDGET VS EFISIENSI',
+      subtitle: 'Platinum Hotel & Convention Hall Balikpapan • ' + state.periodLabel,
+      type: 'variance_summary',
+      overList,
+      underList
+    });
+    for (let i = 0; i < sortedByAct.length; i += 8) {
+      slides.push({
+        title: (currentLang === 'en' ? 'EXECUTIVE ACTION PLAN MATRIX BY COA (' : 'MATRIKS PLANNING TINDAKAN PER COA (') + (Math.floor(i / 8) + 1) + ')',
+        subtitle: state.periodLabel + ' • Corrective & Preventive Planning',
+        type: 'action_plan',
+        planRows: sortedByAct.slice(i, i + 8)
+      });
+    }
+  }
+
+  // =========================================================================
+  // FEATURE 5: SUMMARY EXPENSES (MONTHLY / YTD RANGE DARI - KE)
+  // =========================================================================
+  else if (featureMode === 'rangeSummary') {
+    const { keys, coaMatrix, filteredCoa, filteredItems } = computeRangeSummaryData();
+    const rangeLabel = keys.length === 1
+      ? getPeriodLabelFromKey(keys[0])
+      : `${getPeriodLabelFromKey(keys[0])} – ${getPeriodLabelFromKey(keys[keys.length - 1])}`;
+
+    const rTotAct = coaMatrix.reduce((s, r) => s + r.sumAct, 0);
+    const rTotBud = coaMatrix.reduce((s, r) => s + r.sumBud, 0);
+    const rTotLm  = coaMatrix.reduce((s, r) => s + r.sumLm, 0);
+    const rVarBud = rTotAct - rTotBud;
+    const rVarLm  = rTotAct - rTotLm;
+
+    slides.push({
+      title: '5. SUMMARY EXPENSES (YTD / MULTI-MONTH) — ' + rangeLabel.toUpperCase(),
+      subtitle: 'Platinum Hotel & Convention Hall Balikpapan • Accumulated ' + keys.length + ' Month(s)',
+      type: 'cover',
+      totAct: rTotAct, totBud: rTotBud, totLm: rTotLm, varBud: rVarBud, varLm: rVarLm,
+      customLabel: rangeLabel
+    });
+
+    slides.push({
+      title: currentLang === 'en' ? 'MULTI-MONTH / YTD BREAKDOWN (ACCOUNTS 1 – 13)' : 'REKAP PER BULAN / YTD (POS 1 – 13)',
+      subtitle: rangeLabel + ' • Monthly Actuals & Range Total vs Budget',
+      type: 'range_matrix_table',
+      keys,
+      rows: filteredCoa.slice(0, 13),
+      showTotal: false
+    });
+
+    slides.push({
+      title: currentLang === 'en' ? 'MULTI-MONTH / YTD BREAKDOWN (ACCOUNTS 14 – 25 & TOTAL)' : 'REKAP PER BULAN / YTD (POS 14 – 25 & TOTAL)',
+      subtitle: rangeLabel + ' • Monthly Actuals & Range Total vs Budget',
+      type: 'range_matrix_table',
+      keys,
+      rows: filteredCoa.slice(13),
+      showTotal: true,
+      rTotAct, rTotBud, rVarBud
+    });
+
+    const activeRangeCoas = filteredCoa.filter(r => r.sumAct > 0 || r.sumBud > 0)
+      .map(r => ({ name: r.name, coa: r.coa, actual: r.sumAct, budget: r.sumBud, lm: r.sumLm }))
+      .sort((a, b) => b.actual - a.actual);
+
+    for (let i = 0; i < activeRangeCoas.length; i += 8) {
+      slides.push({
+        title: (currentLang === 'en' ? 'YTD / RANGE COA ACTION PLANNING (' : 'PLANNING TINDAKAN COA RENTANG BULAN (') + (Math.floor(i / 8) + 1) + ')',
+        subtitle: rangeLabel + ' • Strategic Cost Control Plan',
+        type: 'action_plan',
+        planRows: activeRangeCoas.slice(i, i + 8)
+      });
+    }
+
+    if (filteredItems.length > 0) {
+      slides.push({
+        title: currentLang === 'en' ? 'TOP 12 AGGREGATED OUTGOING ITEMS IN RANGE' : 'TOP 12 AKUMULASI ITEM OUTGOING DALAM RENTANG',
+        subtitle: rangeLabel + ' • Combined Quantity & Total IDR',
+        type: 'range_items_table',
+        items: filteredItems.slice(0, 12)
+      });
+    }
+  }
+
+  // =========================================================================
+  // FULL DECK ('ppt' / 'all' from header or Tab 4 PPT Preview)
+  // =========================================================================
+  else {
+    slides.push({
+      title: 'F&B OTHER EXPENSES REPORT — ' + state.periodLabel.toUpperCase(),
+      subtitle: 'Platinum Hotel & Convention Hall Balikpapan • Complete Management Deck',
+      type: 'cover',
+      totAct, totBud, totLm, varBud, varLm,
+      customLabel: state.periodLabel
+    });
+    slides.push({
+      title: currentLang === 'en' ? 'MIS SUMMARY (PART 1: ACCOUNTS 1 – 13)' : 'RINGKASAN MIS F&B OTHER EXPENSES (BAGIAN 1: POS 1 – 13)',
+      subtitle: 'Actual vs Budget vs Last Month (IDR & %)',
+      type: 'mis_table',
+      rows: state.rows.slice(0, 13),
+      showTotal: false
+    });
+    slides.push({
+      title: currentLang === 'en' ? 'MIS SUMMARY (PART 2: ACCOUNTS 14 – 25 & TOTAL)' : 'RINGKASAN MIS F&B OTHER EXPENSES (BAGIAN 2: POS 14 – 25 & TOTAL)',
+      subtitle: 'Actual vs Budget vs Last Month (IDR & %)',
+      type: 'mis_table',
+      rows: state.rows.slice(13),
+      showTotal: true,
+      totAct, totBud, totLm, varBud, varLm
+    });
+    slides.push({
+      title: currentLang === 'en' ? 'VARIANCE SUMMARY: OVER-BUDGET VS SAVINGS' : 'ANALISIS VARIANCE: OVER-BUDGET VS EFISIENSI',
+      subtitle: 'Platinum Hotel & Convention Hall Balikpapan',
+      type: 'variance_summary',
+      overList,
+      underList
+    });
+    slides.push({
+      title: currentLang === 'en' ? 'COA VARIANCE ANALYSIS & ACTION PLANNING (RISE / DROP)' : 'ANALISA & PLANNING TINDAKAN PER COA (NAIK / TURUN)',
+      subtitle: 'Platinum Hotel & Convention Hall Balikpapan • ' + state.periodLabel,
+      type: 'action_plan',
+      planRows: sortedByAct.slice(0, 10)
+    });
+    const itemActiveRows = activeRows.filter(r => r.items && r.items.length > 0);
+    itemActiveRows.forEach(r => {
+      slides.push({
+        title: 'TOP-10 ITEMS (1:1 MTD VS LM): ' + r.name.toUpperCase() + ' (' + r.coa + ')',
+        subtitle: 'Actual: Rp ' + Math.round(r.actual).toLocaleString('id-ID') + ' | Budget: Rp ' + Math.round(r.budget).toLocaleString('id-ID') + ' | LM: Rp ' + Math.round(r.lm).toLocaleString('id-ID'),
+        type: 'coa_detail',
+        coaRow: r
+      });
+    });
+  }
+
+  slides.forEach((sl, i) => { sl.num = i + 1; });
   return slides;
 }
 
 function renderPptPreview() {
-  const slides = buildPptSlidesData();
+  const slides = buildPptSlidesData('all');
   const grid = document.getElementById('pptPreviewGrid');
   grid.innerHTML = slides.map(s => {
     let bodyHtml = '';
@@ -2262,6 +2783,46 @@ function renderPptPreview() {
           </ul>
         </div>
       `;
+    } else if (s.type === 'action_plan') {
+      bodyHtml = `<table class="summary-table" style="font-size:10px;">
+        <thead><tr><th>COA</th><th>Expense</th><th>vs Bud</th><th>vs LM</th><th>Analysis &amp; Action Plan</th></tr></thead>
+        <tbody>
+          ${(s.planRows || []).map(r => {
+            const ap = getCoaAnalysisPlan(r);
+            return `<tr>
+              <td><b>${r.coa}</b></td>
+              <td><b>${escHtml(r.name)}</b></td>
+              <td class="pct-cell">${fmtPct(r.actual - r.budget, r.budget)}</td>
+              <td class="pct-cell">${fmtPct(r.actual - r.lm, r.lm)}</td>
+              <td><b>${escHtml(ap.badgeText)}</b> — ${escHtml(ap.actionPlan)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+    } else if (s.type === 'analytics_top10') {
+      const list = s.top10 || [];
+      const maxV = Math.max(...list.map(r => Math.max(Number(r.actual)||0, Number(r.budget)||0, Number(r.lm)||0)), 1);
+      const rOff = Number(s.rankOffset) || 0;
+      bodyHtml = list.map((r, i) => {
+        const wA = Math.max(3, Math.round((r.actual / maxV) * 100));
+        const wB = Math.max(3, Math.round((r.budget / maxV) * 100));
+        const wL = Math.max(3, Math.round((r.lm / maxV) * 100));
+        return `<div style="margin-bottom:6px;padding:5px 7px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:5px;font-size:10px;">
+          <b>${rOff + i + 1}. ${escHtml(r.name)} (${r.coa})</b> — <b>Rp ${Math.round(r.actual).toLocaleString('id-ID')}</b>
+          <div style="background:#E2E8F0;height:5px;border-radius:3px;margin-top:3px;"><div style="width:${wA}%;height:100%;background:#0B4F8A;border-radius:3px;"></div></div>
+          <div style="background:#E2E8F0;height:4px;border-radius:3px;margin-top:2px;"><div style="width:${wB}%;height:100%;background:#F59E0B;border-radius:3px;"></div></div>
+          <div style="background:#E2E8F0;height:4px;border-radius:3px;margin-top:2px;"><div style="width:${wL}%;height:100%;background:#10B981;border-radius:3px;"></div></div>
+        </div>`;
+      }).join('');
+    } else if (s.type === 'analytics_mix') {
+      const base = s.totAct || 1;
+      bodyHtml = (s.topList || []).slice(0, 6).map((r, i) => {
+        const pct = ((r.actual / base) * 100).toFixed(1);
+        return `<div style="display:flex;justify-content:space-between;font-size:10.5px;padding:4px 0;border-bottom:1px solid #E2E8F0;">
+          <span><b>${i + 1}. ${escHtml(r.name)}</b></span>
+          <span><b>${pct}%</b> (Rp ${Math.round(r.actual).toLocaleString('id-ID')})</span>
+        </div>`;
+      }).join('');
     } else if (s.type === 'coa_detail') {
       const top10 = (s.coaRow.items || []).slice(0, 10);
       bodyHtml = `<table class="summary-table" style="font-size:10.5px;">
@@ -2308,9 +2869,11 @@ function buildSlideXml(elements) {
     const h = Math.round(el.h * 914400);
 
     if (el.type === 'rect') {
+      const hex = (el.fill || '0B4F8A').replace('#', '').toUpperCase();
       shapesXml += '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Rectangle ' + id + '"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
         '<p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + w + '" cy="' + h + '"/></a:xfrm>' +
-        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="' + (el.fill || '0B4F8A') + '"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>' +
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="' + hex + '"/></a:solidFill><a:ln w="6350"><a:solidFill><a:srgbClr val="' + hex + '"/></a:solidFill></a:ln></p:spPr>' +
+        '<p:style><a:lnRef idx="1"><a:srgbClr val="' + hex + '"/></a:lnRef><a:fillRef idx="1"><a:srgbClr val="' + hex + '"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent1"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></p:style>' +
         '<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>';
     } else if (el.type === 'text') {
       const paras = String(el.text || '').split('\n').map(line =>
@@ -2360,9 +2923,17 @@ function buildSlideXml(elements) {
     shapesXml + '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
 }
 
-function exportPptxDeck() {
+function exportSectionPdf(sectionName) {
+  if (sectionName) switchTab(sectionName);
+  showToast(currentLang === 'en'
+    ? 'Opening PDF export dialog — select "Save as PDF" to download.'
+    : 'Membuka dialog ekspor PDF — pilih "Save as PDF" untuk menyimpan file PDF.');
+  setTimeout(() => { window.print(); }, 250);
+}
+
+function exportPptxDeck(featureMode = 'all') {
   try {
-    const slidesData = buildPptSlidesData();
+    const slidesData = buildPptSlidesData(featureMode);
     const zipFiles = [];
 
     Object.keys(PPTX_BASE_PARTS).forEach(partPath => {
@@ -2371,18 +2942,20 @@ function exportPptxDeck() {
 
     slidesData.forEach((s, idx) => {
       const sNum = idx + 1;
+      const footerPeriod = s.customLabel || state.periodLabel;
       const els = [
         { type: 'rect', x: 0, y: 0, w: 13.333, h: 0.92, fill: '073B6B' },
         { type: 'rect', x: 0, y: 0.92, w: 13.333, h: 0.05, fill: 'D97706' },
-        { type: 'text', x: 0.45, y: 0.14, w: 10.8, h: 0.42, text: s.title, size: 17, bold: true, color: 'FFFFFF' },
+        { type: 'text', x: 0.45, y: 0.14, w: 10.8, h: 0.42, text: s.title, size: 16.5, bold: true, color: 'FFFFFF' },
         { type: 'text', x: 0.45, y: 0.54, w: 10.8, h: 0.32, text: s.subtitle, size: 11, bold: false, color: 'E2E8F0' },
         { type: 'text', x: 11.4, y: 0.25, w: 1.5, h: 0.4, text: 'Slide ' + sNum + '/' + slidesData.length, size: 11, bold: true, color: 'FCD34D', align: 'r' },
-        { type: 'text', x: 0.45, y: 7.12, w: 8.5, h: 0.28, text: 'Platinum Hotel & Convention Hall Balikpapan — F&B Other Expenses & Top-10 Analysis', size: 9, color: '64748B' },
-        { type: 'text', x: 9.5, y: 7.12, w: 3.38, h: 0.28, text: state.periodLabel, size: 9, color: '64748B', align: 'r' }
+        { type: 'text', x: 0.45, y: 7.12, w: 8.5, h: 0.28, text: 'Platinum Hotel & Convention Hall Balikpapan — F&B Other Expenses & Action Planning', size: 9, color: '64748B' },
+        { type: 'text', x: 9.5, y: 7.12, w: 3.38, h: 0.28, text: footerPeriod, size: 9, color: '64748B', align: 'r' }
       ];
 
       if (s.type === 'cover') {
-        const verdictText = 'EXECUTIVE VERDICT (' + state.periodLabel.toUpperCase() + '):\n' +
+        const lbl = (s.customLabel || state.periodLabel).toUpperCase();
+        const verdictText = 'EXECUTIVE VERDICT (' + lbl + '):\n' +
           'Total F&B Other Expenses Rp ' + Math.round(s.totAct).toLocaleString('id-ID') +
           ' (' + fmtPct(s.varBud, s.totBud) + ' vs Budget Rp ' + Math.round(s.totBud).toLocaleString('id-ID') +
           '; ' + fmtPct(s.varLm, s.totLm) + ' vs Last Month Rp ' + Math.round(s.totLm).toLocaleString('id-ID') + ').';
@@ -2390,10 +2963,10 @@ function exportPptxDeck() {
         const card1Text = 'TOTAL ACTUAL F&B\nRp ' + Math.round(s.totAct).toLocaleString('id-ID');
         const card2Text = 'TOTAL BUDGET\nRp ' + Math.round(s.totBud).toLocaleString('id-ID') + '\nVariance: ' + fmtSignedIDR(s.varBud) + ' (' + fmtPct(s.varBud, s.totBud) + ')';
         const card3Text = 'LAST MONTH (LM)\nRp ' + Math.round(s.totLm).toLocaleString('id-ID') + '\nMoM: ' + fmtSignedIDR(s.varLm) + ' (' + fmtPct(s.varLm, s.totLm) + ')';
-        const notesText = 'KEY HIGHLIGHTS & ACTION PLAN:\n' +
+        const notesText = 'KEY HIGHLIGHTS & STRATEGIC ACTION PLAN:\n' +
           '1. Net savings vs Budget driven by Kitchen Fuel and Guest Supplies cost controls.\n' +
-          '2. Freelance / Casual (544-700) monitored via PAR-POR scheduling for Banquet & Steward.\n' +
-          '3. Other Expenses (544-999) includes one-off Sharing Revenue Event Halloween settlement.';
+          '2. Freelance / Casual (544-700) controlled via PAR-POR scheduling for Banquet & Steward.\n' +
+          '3. Over-budget accounts (Other Expenses 544-999, Decoration 544-682) tracked with strict BEO & event settlement rules.';
 
         els.push(
           { type: 'text', x: 0.5, y: 1.25, w: 12.33, h: 0.95, fill: 'EBF3FA', size: 13, bold: true, color: '073B6B', text: verdictText },
@@ -2424,14 +2997,175 @@ function exportPptxDeck() {
           rowHeight: 0.38, fontSize: 9.5, lastRowTotal: s.showTotal,
           rows: tRows
         });
-      } else if (s.type === 'variance_summary') {
-        const overTxt = s.overList.map((r, i) => (i+1) + '. ' + r.name + ' (' + r.coa + '): Actual Rp ' + Math.round(r.actual).toLocaleString('id-ID') + ' vs Budget Rp ' + Math.round(r.budget).toLocaleString('id-ID') + ' (+Rp ' + Math.round(r.actual - r.budget).toLocaleString('id-ID') + ' / ' + fmtPct(r.actual - r.budget, r.budget) + ')').join('\n');
-        const underTxt = s.underList.slice(0, 7).map((r, i) => (i+1) + '. ' + r.name + ' (' + r.coa + '): Actual Rp ' + Math.round(r.actual).toLocaleString('id-ID') + ' vs Budget Rp ' + Math.round(r.budget).toLocaleString('id-ID') + ' (' + fmtSignedIDR(r.actual - r.budget) + ' / ' + fmtPct(r.actual - r.budget, r.budget) + ')').join('\n');
+      } else if (s.type === 'analytics_top10') {
+        const topList = (s.top10 || []).slice(0, 5);
+        const rOffset = Number(s.rankOffset) || 0;
+        const maxV = Math.max(...topList.map(r => Math.max(Number(r.actual)||0, Number(r.budget)||0, Number(r.lm)||0)), 1);
+        const barMaxW = 6.2;
+        let curY = 1.05;
+        const rowH = 0.98;
+
+        topList.forEach((r, idx) => {
+          const act = Number(r.actual) || 0;
+          const bud = Number(r.budget) || 0;
+          const lm  = Number(r.lm) || 0;
+          const wAct = Math.max(0.08, Number(((act / maxV) * barMaxW).toFixed(3)));
+          const wBud = bud > 0 ? Math.max(0.08, Number(((bud / maxV) * barMaxW).toFixed(3))) : 0.02;
+          const wLm  = lm > 0 ? Math.max(0.08, Number(((lm / maxV) * barMaxW).toFixed(3))) : 0.02;
+
+          const pctB = fmtPct(act - bud, bud);
+          const pctL = fmtPct(act - lm, lm);
+          const badgeFill = (act - bud) > 0 ? 'FEE2E2' : 'DCFCE7';
+          const badgeColor = (act - bud) > 0 ? 'B91C1C' : '047857';
+
+          els.push(
+            { type: 'rect', x: 0.42, y: curY, w: 12.49, h: 0.91, fill: 'F8FAFC' },
+            { type: 'text', x: 0.52, y: curY + 0.04, w: 4.1, h: 0.26, text: (rOffset + idx + 1) + '. ' + r.name + ' (' + r.coa + ')', size: 10, bold: true, color: '0F172A' },
+            { type: 'text', x: 4.55, y: curY + 0.04, w: 2.35, h: 0.25, fill: badgeFill, size: 8.5, bold: true, color: badgeColor, align: 'ctr', text: 'Bud ' + pctB + ' | LM ' + pctL },
+
+            { type: 'text', x: 0.52, y: curY + 0.31, w: 0.72, h: 0.18, text: 'Actual', size: 8, bold: true, color: '0B4F8A' },
+            { type: 'rect', x: 1.26, y: curY + 0.33, w: barMaxW, h: 0.14, fill: 'E2E8F0' },
+            { type: 'rect', x: 1.26, y: curY + 0.33, w: wAct, h: 0.14, fill: '0B4F8A' },
+            { type: 'text', x: 7.52, y: curY + 0.30, w: 1.85, h: 0.19, text: 'Rp ' + Math.round(act).toLocaleString('id-ID'), size: 8.5, bold: true, color: '0F172A', align: 'r' },
+
+            { type: 'text', x: 0.52, y: curY + 0.50, w: 0.72, h: 0.18, text: 'Budget', size: 8, bold: true, color: 'B45309' },
+            { type: 'rect', x: 1.26, y: curY + 0.52, w: barMaxW, h: 0.12, fill: 'E2E8F0' },
+            { type: 'rect', x: 1.26, y: curY + 0.52, w: wBud, h: 0.12, fill: 'F59E0B' },
+            { type: 'text', x: 7.52, y: curY + 0.49, w: 1.85, h: 0.19, text: 'Rp ' + Math.round(bud).toLocaleString('id-ID'), size: 8, bold: false, color: '475569', align: 'r' },
+
+            { type: 'text', x: 0.52, y: curY + 0.68, w: 0.72, h: 0.18, text: 'LM', size: 8, bold: true, color: '047857' },
+            { type: 'rect', x: 1.26, y: curY + 0.70, w: barMaxW, h: 0.12, fill: 'E2E8F0' },
+            { type: 'rect', x: 1.26, y: curY + 0.70, w: wLm, h: 0.12, fill: '10B981' },
+            { type: 'text', x: 7.52, y: curY + 0.67, w: 1.85, h: 0.19, text: 'Rp ' + Math.round(lm).toLocaleString('id-ID'), size: 8, bold: false, color: '475569', align: 'r' }
+          );
+
+          const ap = getCoaAnalysisPlan(r);
+          els.push(
+            { type: 'text', x: 9.48, y: curY + 0.05, w: 3.33, h: 0.81, fill: (act - bud) > 0 ? 'FFF1F2' : 'ECFDF5', size: 7.8, bold: false, color: '0F172A', text: 'Action Plan:\n' + ap.actionPlan }
+          );
+
+          curY += rowH;
+        });
+
         els.push(
-          { type: 'text', x: 0.45, y: 1.2, w: 6.05, h: 5.6, fill: 'FFF1F2', size: 11, bold: false, color: '881337', text: 'OVER-BUDGET:\n\n' + overTxt },
-          { type: 'text', x: 6.8, y: 1.2, w: 6.08, h: 5.6, fill: 'ECFDF5', size: 11, bold: false, color: '064E3B', text: 'UNDER-BUDGET / SAVINGS:\n\n' + underTxt }
+          { type: 'rect', x: 0.42, y: 6.90, w: 0.18, h: 0.14, fill: '0B4F8A' },
+          { type: 'text', x: 0.65, y: 6.87, w: 1.1, h: 0.2, text: 'Actual (MTD)', size: 8.5, bold: true, color: '0F172A' },
+          { type: 'rect', x: 1.85, y: 6.90, w: 0.18, h: 0.14, fill: 'F59E0B' },
+          { type: 'text', x: 2.08, y: 6.87, w: 1.0, h: 0.2, text: 'Budget', size: 8.5, bold: true, color: '0F172A' },
+          { type: 'rect', x: 3.18, y: 6.90, w: 0.18, h: 0.14, fill: '10B981' },
+          { type: 'text', x: 3.41, y: 6.87, w: 1.3, h: 0.2, text: 'Last Month (LM)', size: 8.5, bold: true, color: '0F172A' }
         );
-      } else if (s.type === 'coa_detail') {
+      } else if (s.type === 'analytics_mix') {
+        const base = s.totAct || 1;
+        const mixItems = (s.topList || []).slice(0, 6);
+        const maxBarW = 6.6;
+        let yPos = 1.12;
+        const barColors = ['0B4F8A', 'D97706', '059669', '0284C7', 'E11D48', '475569'];
+
+        mixItems.forEach((r, idx) => {
+          const shareRatio = Math.max(0, (Number(r.actual) || 0) / base);
+          const wBar = Math.max(0.15, Number((shareRatio * maxBarW * 2.2).toFixed(3)));
+          const clampedW = Math.min(maxBarW, wBar);
+          const pctStr = (shareRatio * 100).toFixed(1) + '%';
+
+          els.push(
+            { type: 'rect', x: 0.45, y: yPos, w: 12.43, h: 0.82, fill: 'F8FAFC' },
+            { type: 'text', x: 0.58, y: yPos + 0.06, w: 3.2, h: 0.25, text: (idx + 1) + '. ' + r.name + ' (' + r.coa + ')', size: 9.5, bold: true, color: '0F172A' },
+            { type: 'text', x: 0.58, y: yPos + 0.34, w: 3.2, h: 0.25, text: 'Rp ' + Math.round(r.actual).toLocaleString('id-ID'), size: 9, bold: true, color: '0B4F8A' },
+            { type: 'rect', x: 3.9, y: yPos + 0.24, w: maxBarW, h: 0.32, fill: 'E2E8F0' },
+            { type: 'rect', x: 3.9, y: yPos + 0.24, w: clampedW, h: 0.32, fill: barColors[idx % barColors.length] },
+            { type: 'text', x: 10.65, y: yPos + 0.22, w: 2.05, h: 0.34, fill: 'EBF3FA', size: 10, bold: true, color: '073B6B', align: 'ctr', text: pctStr + ' Share' }
+          );
+          yPos += 0.92;
+        });
+      } else if (s.type === 'variance_summary') {
+        const overTxt = s.overList.map((r, i) => {
+          const ap = getCoaAnalysisPlan(r);
+          return (i+1) + '. ' + r.name + ' (' + r.coa + '): +Rp ' + Math.round(r.actual - r.budget).toLocaleString('id-ID') + ' (' + fmtPct(r.actual - r.budget, r.budget) + ')\n   Plan: ' + ap.actionPlan;
+        }).join('\n');
+        const underTxt = s.underList.slice(0, 5).map((r, i) => {
+          const ap = getCoaAnalysisPlan(r);
+          return (i+1) + '. ' + r.name + ' (' + r.coa + '): ' + fmtSignedIDR(r.actual - r.budget) + ' (' + fmtPct(r.actual - r.budget, r.budget) + ')\n   Plan: ' + ap.actionPlan;
+        }).join('\n');
+        els.push(
+          { type: 'text', x: 0.45, y: 1.15, w: 6.05, h: 5.75, fill: 'FFF1F2', size: 9.8, bold: false, color: '881337', text: 'OVER-BUDGET & ACTION PLAN:\n\n' + overTxt },
+          { type: 'text', x: 6.8, y: 1.15, w: 6.08, h: 5.75, fill: 'ECFDF5', size: 9.8, bold: false, color: '064E3B', text: 'UNDER-BUDGET / SAVINGS & PLAN:\n\n' + underTxt }
+        );
+      } else if (s.type === 'action_plan') {
+        const tRows = [['COA', 'EXPENSE ACCOUNT', 'ACTUAL (IDR)', 'VS BUD %', 'VS LM %', 'ANALYSIS & ACTION PLAN (RISE / DROP)']];
+        (s.planRows || []).forEach(r => {
+          const ap = getCoaAnalysisPlan(r);
+          tRows.push([
+            r.coa,
+            r.name,
+            fmtIDR(r.actual),
+            fmtPct(r.actual - r.budget, r.budget),
+            fmtPct(r.actual - r.lm, r.lm),
+            ap.badgeText + ' — ' + ap.actionPlan
+          ]);
+        });
+        els.push({
+          type: 'table', x: 0.4, y: 1.12, w: 12.53, h: 5.8,
+          colWidths: [0.95, 2.15, 1.45, 0.85, 0.85, 6.28],
+          colAligns: ['ctr', 'l', 'r', 'r', 'r', 'l'],
+          rowHeight: 0.58, fontSize: 8.5,
+          rows: tRows
+        });
+      } else if (s.type === 'range_matrix_table') {
+        const displayKeys = (s.keys || []).slice(-6);
+        const tRows = [['OTHER EXPENSES', 'COA', ...displayKeys, 'TOTAL ACTUAL', 'TOTAL BUDGET', 'VS BUD %']];
+        const colTots = {};
+        displayKeys.forEach(k => { colTots[k] = 0; });
+        (s.rows || []).forEach(r => {
+          const mVals = displayKeys.map(k => {
+            const v = r.perMonth[k] ? r.perMonth[k].actual : 0;
+            colTots[k] += v;
+            return fmtIDR(v);
+          });
+          tRows.push([
+            r.name, r.coa, ...mVals, fmtIDR(r.sumAct), fmtIDR(r.sumBud), fmtPct(r.sumAct - r.sumBud, r.sumBud)
+          ]);
+        });
+        if (s.showTotal) {
+          tRows.push([
+            'Total Other Expenses', 'ALL',
+            ...displayKeys.map(k => fmtIDR(colTots[k])),
+            fmtIDR(s.rTotAct), fmtIDR(s.rTotBud), fmtPct(s.rVarBud, s.rTotBud)
+          ]);
+        }
+        const nDyn = displayKeys.length;
+        const dynW = nDyn > 0 ? Number((5.2 / nDyn).toFixed(2)) : 0.8;
+        const widths = [2.45, 0.88, ...Array(nDyn).fill(dynW), 1.5, 1.5, 1.0];
+        const aligns = ['l', 'ctr', ...Array(nDyn).fill('r'), 'r', 'r', 'r'];
+        els.push({
+          type: 'table', x: 0.4, y: 1.12, w: 12.53, h: 5.8,
+          colWidths: widths,
+          colAligns: aligns,
+          rowHeight: 0.38, fontSize: 8.5, lastRowTotal: s.showTotal,
+          rows: tRows
+        });
+      } else if (s.type === 'range_items_table') {
+        const tRows = [['#', 'CATEGORY (COA)', 'OUTGOING ITEM DESCRIPTION', 'TOTAL QTY', 'UNIT', 'TOTAL AMOUNT (IDR)', 'MONTHS']];
+        (s.items || []).forEach((it, i) => {
+          tRows.push([
+            String(i + 1),
+            it.category + ' (' + it.coa + ')',
+            it.desc,
+            it.unit === 'TRX' ? String(it.totalQty) : Number(it.totalQty).toLocaleString('en-US'),
+            it.unit,
+            fmtIDR(it.totalAmount),
+            (it.months || []).join(', ')
+          ]);
+        });
+        els.push({
+          type: 'table', x: 0.4, y: 1.15, w: 12.53, h: 5.7,
+          colWidths: [0.45, 2.35, 4.35, 0.95, 0.75, 1.88, 1.8],
+          colAligns: ['ctr', 'l', 'l', 'r', 'ctr', 'r', 'l'],
+          rowHeight: 0.43, fontSize: 8.5,
+          rows: tRows
+        });
+  
+    } else if (s.type === 'coa_detail') {
         const top10 = (s.coaRow.items || []).slice(0, 10);
         const tRows = [['#', 'ITEM DESCRIPTION (MTD)', 'QTY MTD', 'ACTUAL MTD (IDR)', 'LAST MONTH SAME ITEM', 'QTY LM', 'LM (IDR)', 'DIFF %']];
         top10.forEach((it, i) => {
@@ -2523,10 +3257,21 @@ function exportPptxDeck() {
       { name: 'ppt/presentation.xml', content: presentationXml }
     );
 
+    const filePrefixMap = {
+      report: 'FB_Expenses_Report_25Pos_PHB_',
+      analytics: 'FB_Analytics_Dashboard_ActionPlan_PHB_',
+      summary: 'FB_Executive_Summary_ActionPlan_PHB_',
+      rangeSummary: 'FB_Summary_Expenses_YTD_PHB_',
+      ppt: 'FB_Full_Presentation_Deck_PHB_',
+      all: 'FB_Full_Presentation_Deck_PHB_'
+    };
+    const prefix = filePrefixMap[featureMode] || 'FB_Other_Expenses_Presentation_PHB_';
     const pptxBlob = createZip(zipFiles, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
-    const filename = 'FB_Other_Expenses_Presentation_PHB_' + getActivePeriodKey() + '.pptx';
+    const filename = prefix + getActivePeriodKey() + '.pptx';
     triggerFileDownload(pptxBlob, filename);
-    showToast(currentLang === 'en' ? `PPTX (${slidesData.length} slides) ready!` : `PPTX (${slidesData.length} slide) siap diunduh!`);
+    showToast(currentLang === 'en'
+      ? `Downloaded ${filename} (${slidesData.length} slides)!`
+      : `Berhasil membuat ${filename} (${slidesData.length} slide)!`);
   } catch (err) {
     showToast('PPTX error: ' + err.message);
   }
@@ -3264,6 +4009,7 @@ function renderRangeSummary() {
     <th>TOTAL BUDGET</th>
     <th>VS BUDGET</th>
     <th>%</th>
+    <th style="min-width:250px;">${currentLang === 'en' ? 'ANALYSIS & ACTION PLAN' : 'ANALISA & PLANNING'}</th>
   </tr></thead><tbody>`;
 
   const colTotals = {};
@@ -3289,6 +4035,10 @@ function renderRangeSummary() {
       <td class="num-cell">${fmtIDR(r.sumBud)}</td>
       <td class="num-cell ${vCls}">${fmtSignedIDR(vBud)}</td>
       <td class="pct-cell ${vCls}">${fmtPct(vBud, r.sumBud)}</td>
+      <td class="plan-cell">${(() => {
+        const ap = getCoaAnalysisPlan({ name: r.name, coa: r.coa, actual: r.sumAct, budget: r.sumBud, lm: r.sumLm });
+        return `<b>${escHtml(ap.badgeText)}</b><br>${escHtml(ap.actionPlan)}`;
+      })()}</td>
     </tr>`;
   });
 
@@ -3304,6 +4054,7 @@ function renderRangeSummary() {
     <td class="num-cell">${fmtIDR(grandBud)}</td>
     <td class="num-cell ${grandVarCls}">${fmtSignedIDR(grandVar)}</td>
     <td class="pct-cell ${grandVarCls}">${fmtPct(grandVar, grandBud)}</td>
+    <td></td>
   </tr></tbody>`;
   document.getElementById('rangeCoaTable').innerHTML = t1Html;
 
