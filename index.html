@@ -753,6 +753,122 @@
     background: #FAFCFF;
   }
 
+
+  /* INTERACTIVE FLIP DECK MODAL (1-SLIDE AUTO-FLIP WITHOUT CHANGING SLIDES) */
+  .btn-flip { background: #7C3AED; color: #FFFFFF; border-color: #6D28D9; }
+  .btn-flip:hover { background: #6D28D9; }
+  .flip-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 23, 46, 0.86);
+    backdrop-filter: blur(4px);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .flip-modal-backdrop.open { display: flex; }
+  .flip-stage-wrap {
+    width: 100%;
+    max-width: 1320px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    border: 2px solid #D97706;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 94vh;
+  }
+  .flip-topbar {
+    background: linear-gradient(90deg, #073B6B 0%, #0B4F8A 100%);
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-bottom: 3px solid #D97706;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .flip-topbar h3 { margin: 0; font-size: 14.5px; font-weight: 800; }
+  .flip-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .flip-select {
+    background: #FFFBEB;
+    color: #073B6B;
+    border: 1.5px solid #F59E0B;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    min-height: 32px;
+    cursor: pointer;
+  }
+  .flip-nav-btn {
+    background: rgba(255,255,255,0.16);
+    color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 6px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .flip-nav-btn:hover { background: rgba(255,255,255,0.28); }
+  .flip-nav-btn.active { background: #F59E0B; color: #1E1B18; border-color: #F59E0B; }
+  .flip-card-area {
+    padding: 14px 16px;
+    overflow-y: auto;
+    flex: 1;
+    background: #F8FAFC;
+    perspective: 1800px;
+  }
+  .flip-anim-box {
+    background: #FFFFFF;
+    border: 1px solid #94A3B8;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    transform-style: preserve-3d;
+  }
+  .flip-anim-box.flipping {
+    transform: rotateY(14deg) scale(0.985);
+    opacity: 0.35;
+  }
+  .flip-coa-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 8px 16px;
+    background: #EFF6FF;
+    border-top: 1px solid #CBD5E1;
+    max-height: 92px;
+    overflow-y: auto;
+  }
+  .flip-coa-pill {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid #93C5FD;
+    background: #FFFFFF;
+    color: #073B6B;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .flip-coa-pill.active {
+    background: #0B4F8A;
+    color: #FFFFFF;
+    border-color: #0B4F8A;
+  }
+
   @media (max-width: 960px) {
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .grid-2, .ppt-slide-grid { grid-template-columns: 1fr; }
@@ -926,6 +1042,7 @@
           <input type="checkbox" id="chkSyncActual" onchange="renderAll()">
           <span id="lblSyncActual">Outgoing MTD Overwrites MIS Actual</span>
         </label>
+        <button type="button" class="btn btn-flip" onclick="openFlipDeckModal()">🔄 Flip Slide View (1-Slide Auto)</button>
         <button type="button" class="btn btn-pdf-export" onclick="exportSectionPdf('report')">📄 Download PDF</button>
         <button type="button" class="btn btn-ppt" onclick="exportPptxDeck('report')">📽️ Download PPT (.pptx)</button>
       </div>
@@ -1090,6 +1207,31 @@
     </div>
   </section>
 </main>
+
+
+<!-- INTERACTIVE 1-SLIDE FLIP VIEWER MODAL (AUTO-FLIP PER COA EXPENSE WITHOUT CHANGING SLIDES) -->
+<div class="flip-modal-backdrop" id="flipDeckModal" onclick="if(event.target===this) closeFlipDeckModal()">
+  <div class="flip-stage-wrap">
+    <div class="flip-topbar">
+      <div>
+        <h3 id="flipModalTitle">🔄 INTERACTIVE FLIP PRESENTATION — F&amp;B OTHER EXPENSES &amp; TOP-10 (1:1)</h3>
+        <small id="flipModalSub" style="opacity:0.9;">Click any COA button, Next/Prev, or Auto-Flip to flip Top-10 expenses in 1 single slide</small>
+      </div>
+      <div class="flip-controls">
+        <select id="flipCoaSelect" class="flip-select" onchange="jumpToFlipCoa(Number(this.value))"></select>
+        <button type="button" class="flip-nav-btn" onclick="stepFlipCoa(-1)">◀ Prev</button>
+        <button type="button" class="flip-nav-btn" onclick="stepFlipCoa(1)">Next ▶</button>
+        <button type="button" class="flip-nav-btn" id="btnFlipAutoPlay" onclick="toggleFlipAutoPlay()">▶ Auto-Flip (4s)</button>
+        <button type="button" class="btn btn-ppt" style="min-height:32px;padding:4px 10px;" onclick="exportPptxDeck('report')">📽️ Download PPT (.pptx)</button>
+        <button type="button" class="flip-nav-btn" style="background:#DC2626;border-color:#B91C1C;" onclick="closeFlipDeckModal()">✕ Close</button>
+      </div>
+    </div>
+    <div class="flip-card-area">
+      <div class="flip-anim-box" id="flipCardContent"></div>
+    </div>
+    <div class="flip-coa-pills" id="flipCoaPillsBar"></div>
+  </div>
+</div>
 
 <div class="toast" id="toastMsg"></div>
 
@@ -2789,12 +2931,17 @@ function renderPptPreview() {
         <tbody>
           ${(s.planRows || []).map(r => {
             const ap = getCoaAnalysisPlan(r);
+            const dB = r.actual - r.budget;
+            const dL = r.actual - r.lm;
+            const bCls = dB > 0 ? 'var-neg' : (dB < 0 ? 'var-pos' : 'var-zero');
+            const lCls = dL > 0 ? 'var-neg' : (dL < 0 ? 'var-pos' : 'var-zero');
+            const rowBg = ap.statusType === 'over' ? 'background:#FFF1F2;color:#991B1B;' : (ap.statusType === 'save' ? 'background:#ECFDF5;color:#065F46;' : 'color:#0F172A;');
             return `<tr>
-              <td><b>${r.coa}</b></td>
-              <td><b>${escHtml(r.name)}</b></td>
-              <td class="pct-cell">${fmtPct(r.actual - r.budget, r.budget)}</td>
-              <td class="pct-cell">${fmtPct(r.actual - r.lm, r.lm)}</td>
-              <td><b>${escHtml(ap.badgeText)}</b> — ${escHtml(ap.actionPlan)}</td>
+              <td style="color:#0F172A;"><b>${r.coa}</b></td>
+              <td style="color:#0F172A;"><b>${escHtml(r.name)}</b></td>
+              <td class="pct-cell ${bCls}">${dB > 0 ? '▲ ' : (dB < 0 ? '▼ ' : '')}${fmtPct(dB, r.budget)}</td>
+              <td class="pct-cell ${lCls}">${dL > 0 ? '▲ ' : (dL < 0 ? '▼ ' : '')}${fmtPct(dL, r.lm)}</td>
+              <td style="${rowBg}"><b>${escHtml(ap.badgeText)}</b> — ${escHtml(ap.actionPlan)}</td>
             </tr>`;
           }).join('')}
         </tbody>
@@ -2858,7 +3005,8 @@ function renderPptPreview() {
   }).join('');
 }
 
-function buildSlideXml(elements) {
+function buildSlideXml(elements, slideLinks = []) {
+  // slideLinks: array of { rId: 'rId2', targetSlideNum: 3 }
   let shapesXml = '';
   let idCounter = 2;
   elements.forEach(el => {
@@ -2876,12 +3024,18 @@ function buildSlideXml(elements) {
         '<p:style><a:lnRef idx="1"><a:srgbClr val="' + hex + '"/></a:lnRef><a:fillRef idx="1"><a:srgbClr val="' + hex + '"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent1"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></p:style>' +
         '<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>';
     } else if (el.type === 'text') {
+      let hlinkTag = '';
+      if (el.linkSlideNum) {
+        const linkRelId = 'rId' + (slideLinks.length + 2);
+        slideLinks.push({ rId: linkRelId, targetSlideNum: el.linkSlideNum });
+        hlinkTag = '<a:hlinkClick r:id="' + linkRelId + '" action="ppaction://hlinksldjump"/>';
+      }
       const paras = String(el.text || '').split('\n').map(line =>
         '<a:p><a:pPr algn="' + (el.align || 'l') + '"/><a:r><a:rPr lang="en-US" sz="' + Math.round((el.size || 12) * 100) + '" b="' + (el.bold ? '1' : '0') + '" dirty="0">' +
         '<a:solidFill><a:srgbClr val="' + (el.color || '0F172A') + '"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>' + xmlEsc(line) + '</a:t></a:r></a:p>'
       ).join('');
-      const fillTag = el.fill ? ('<a:solidFill><a:srgbClr val="' + el.fill + '"/></a:solidFill><a:ln><a:noFill/></a:ln>') : '<a:noFill/>';
-      shapesXml += '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="TextBox ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
+      const fillTag = el.fill ? ('<a:solidFill><a:srgbClr val="' + el.fill + '"/></a:solidFill><a:ln w="6350"><a:solidFill><a:srgbClr val="' + (el.borderColor || el.fill) + '"/></a:solidFill></a:ln>') : '<a:noFill/>';
+      shapesXml += '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="TextBox ' + id + '">' + hlinkTag + '</p:cNvPr><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
         '<p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + w + '" cy="' + h + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' + fillTag + '</p:spPr>' +
         '<p:txBody><a:bodyPr wrap="square" lIns="54000" tIns="36000" rIns="54000" bIns="36000"/><a:lstStyle/>' + paras + '</p:txBody></p:sp>';
     } else if (el.type === 'table') {
@@ -2889,21 +3043,30 @@ function buildSlideXml(elements) {
       const rowsXml = el.rows.map((rCells, rIdx) => {
         const isHeader = rIdx === 0;
         const isTotal  = el.lastRowTotal && rIdx === el.rows.length - 1;
-        const fillHex  = isHeader ? '0B4F8A' : (isTotal ? '0F172A' : (rIdx % 2 === 1 ? 'FFFFFF' : 'F1F5F9'));
-        const txtHex   = (isHeader || isTotal) ? 'FFFFFF' : '0F172A';
+        const defaultFillHex = isHeader ? '0B4F8A' : (isTotal ? '0F172A' : (rIdx % 2 === 1 ? 'FFFFFF' : 'F1F5F9'));
+        const defaultTxtHex  = (isHeader || isTotal) ? 'FFFFFF' : '0F172A';
         const rowH     = Math.round((el.rowHeight || 0.30) * 914400);
-        const cellsXml = rCells.map((val, cIdx) => {
-          const align = (el.colAligns && el.colAligns[cIdx]) ? el.colAligns[cIdx] : 'l';
-          const boldFlag = (isHeader || isTotal || cIdx === 0) ? '1' : '0';
-          return '<a:tc><a:txBody><a:bodyPr lIns="45000" rIns="45000" tIns="22000" bIns="22000"/><a:lstStyle/>' +
+        const cellsXml = rCells.map((rawCell, cIdx) => {
+          const isObj = rawCell !== null && typeof rawCell === 'object' && !Array.isArray(rawCell);
+          const cellText = isObj ? String(rawCell.text ?? '') : String(rawCell ?? '');
+          const cellFill = (isObj && rawCell.fill) ? rawCell.fill.replace('#', '').toUpperCase() : defaultFillHex;
+          const cellTxt  = (isObj && rawCell.color) ? rawCell.color.replace('#', '').toUpperCase() : defaultTxtHex;
+          const align = (isObj && rawCell.align) ? rawCell.align : ((el.colAligns && el.colAligns[cIdx]) ? el.colAligns[cIdx] : 'l');
+          const boldFlag = (isObj && rawCell.bold !== undefined) ? (rawCell.bold ? '1' : '0') : ((isHeader || isTotal || cIdx === 0) ? '1' : '0');
+
+          const parasXml = cellText.split('\n').map(lineStr =>
             '<a:p><a:pPr algn="' + align + '"/><a:r><a:rPr lang="en-US" sz="' + Math.round((el.fontSize || 9.5) * 100) + '" b="' + boldFlag + '" dirty="0">' +
-            '<a:solidFill><a:srgbClr val="' + txtHex + '"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>' + xmlEsc(val) + '</a:t></a:r></a:p></a:txBody>' +
+            '<a:solidFill><a:srgbClr val="' + cellTxt + '"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>' + xmlEsc(lineStr) + '</a:t></a:r></a:p>'
+          ).join('');
+
+          return '<a:tc><a:txBody><a:bodyPr lIns="45000" rIns="45000" tIns="22000" bIns="22000"/><a:lstStyle/>' +
+            parasXml + '</a:txBody>' +
             '<a:tcPr marL="45000" marR="45000" marT="22000" marB="22000" anchor="ctr">' +
             '<a:lnL w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnL>' +
             '<a:lnR w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnR>' +
             '<a:lnT w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnT>' +
             '<a:lnB w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnB>' +
-            '<a:solidFill><a:srgbClr val="' + fillHex + '"/></a:solidFill></a:tcPr></a:tc>';
+            '<a:solidFill><a:srgbClr val="' + cellFill + '"/></a:solidFill></a:tcPr></a:tc>';
         }).join('');
         return '<a:tr h="' + rowH + '">' + cellsXml + '</a:tr>';
       }).join('');
@@ -2977,17 +3140,33 @@ function exportPptxDeck(featureMode = 'all') {
         );
       } else if (s.type === 'mis_table') {
         const tRows = [['OTHER EXPENSES', 'COA', 'ACTUAL (IDR)', 'BUDGET (IDR)', 'LM (IDR)', 'VS BUDGET', '%', 'VS LM', '%']];
+        const repVarCell = (txt, diff, isTot) => {
+          if (diff < 0) return { text: txt, color: isTot ? 'FCA5A5' : 'DC2626', bold: true };
+          if (diff > 0) return { text: txt, color: isTot ? '6EE7B7' : '047857', bold: true };
+          return { text: txt, color: isTot ? 'FFFFFF' : '64748B', bold: isTot };
+        };
         s.rows.forEach(r => {
+          const dB = r.actual - r.budget;
+          const dL = r.actual - r.lm;
           tRows.push([
-            r.name, r.coa, fmtIDR(r.actual), fmtIDR(r.budget), fmtIDR(r.lm),
-            fmtSignedIDR(r.actual - r.budget), fmtPct(r.actual - r.budget, r.budget),
-            fmtSignedIDR(r.actual - r.lm), fmtPct(r.actual - r.lm, r.lm)
+            { text: r.name, color: '0F172A', bold: true },
+            { text: r.coa, color: '475569', bold: false },
+            { text: fmtIDR(r.actual), color: '0F172A', bold: true },
+            { text: fmtIDR(r.budget), color: '0F172A', bold: false },
+            { text: fmtIDR(r.lm), color: '0F172A', bold: false },
+            repVarCell(fmtSignedIDR(dB), dB, false),
+            repVarCell(fmtPct(dB, r.budget), dB, false),
+            repVarCell(fmtSignedIDR(dL), dL, false),
+            repVarCell(fmtPct(dL, r.lm), dL, false)
           ]);
         });
         if (s.showTotal) {
           tRows.push([
             'Total Other Expenses', 'ALL', fmtIDR(s.totAct), fmtIDR(s.totBud), fmtIDR(s.totLm),
-            fmtSignedIDR(s.varBud), fmtPct(s.varBud, s.totBud), fmtSignedIDR(s.varLm), fmtPct(s.varLm, s.totLm)
+            repVarCell(fmtSignedIDR(s.varBud), s.varBud, true),
+            repVarCell(fmtPct(s.varBud, s.totBud), s.varBud, true),
+            repVarCell(fmtSignedIDR(s.varLm), s.varLm, true),
+            repVarCell(fmtPct(s.varLm, s.totLm), s.varLm, true)
           ]);
         }
         els.push({
@@ -3095,13 +3274,19 @@ function exportPptxDeck(featureMode = 'all') {
         const tRows = [['COA', 'EXPENSE ACCOUNT', 'ACTUAL (IDR)', 'VS BUD %', 'VS LM %', 'ANALYSIS & ACTION PLAN (RISE / DROP)']];
         (s.planRows || []).forEach(r => {
           const ap = getCoaAnalysisPlan(r);
+          const dB = r.actual - r.budget;
+          const dL = r.actual - r.lm;
+          const budClr = dB > 0 ? 'DC2626' : (dB < 0 ? '047857' : '0F172A');
+          const lmClr  = dL > 0 ? 'DC2626' : (dL < 0 ? '047857' : '0F172A');
+          const planTxtClr  = ap.statusType === 'over' ? '991B1B' : (ap.statusType === 'save' ? '065F46' : '0F172A');
+          const planFillClr = ap.statusType === 'over' ? 'FFF1F2' : (ap.statusType === 'save' ? 'ECFDF5' : 'FFFFFF');
           tRows.push([
-            r.coa,
-            r.name,
-            fmtIDR(r.actual),
-            fmtPct(r.actual - r.budget, r.budget),
-            fmtPct(r.actual - r.lm, r.lm),
-            ap.badgeText + ' — ' + ap.actionPlan
+            { text: r.coa, color: '0F172A', bold: true },
+            { text: r.name, color: '0F172A', bold: true },
+            { text: fmtIDR(r.actual), color: '0F172A', bold: true },
+            { text: (dB > 0 ? '▲ ' : (dB < 0 ? '▼ ' : '')) + fmtPct(dB, r.budget), color: budClr, bold: true },
+            { text: (dL > 0 ? '▲ ' : (dL < 0 ? '▼ ' : '')) + fmtPct(dL, r.lm), color: lmClr, bold: true },
+            { text: ap.badgeText + ' — ' + ap.actionPlan, color: planTxtClr, fill: planFillClr, bold: false }
           ]);
         });
         els.push({
@@ -3120,17 +3305,26 @@ function exportPptxDeck(featureMode = 'all') {
           const mVals = displayKeys.map(k => {
             const v = r.perMonth[k] ? r.perMonth[k].actual : 0;
             colTots[k] += v;
-            return fmtIDR(v);
+            return { text: fmtIDR(v), color: '0F172A', bold: false };
           });
+          const vB = r.sumAct - r.sumBud;
+          const vClr = vB < 0 ? 'DC2626' : (vB > 0 ? '047857' : '64748B');
           tRows.push([
-            r.name, r.coa, ...mVals, fmtIDR(r.sumAct), fmtIDR(r.sumBud), fmtPct(r.sumAct - r.sumBud, r.sumBud)
+            { text: r.name, color: '0F172A', bold: true },
+            { text: r.coa, color: '475569', bold: false },
+            ...mVals,
+            { text: fmtIDR(r.sumAct), color: '0F172A', bold: true },
+            { text: fmtIDR(r.sumBud), color: '0F172A', bold: false },
+            { text: fmtPct(vB, r.sumBud), color: vClr, bold: true }
           ]);
         });
         if (s.showTotal) {
+          const totPctClr = s.rVarBud < 0 ? 'FCA5A5' : (s.rVarBud > 0 ? '6EE7B7' : 'FFFFFF');
           tRows.push([
             'Total Other Expenses', 'ALL',
             ...displayKeys.map(k => fmtIDR(colTots[k])),
-            fmtIDR(s.rTotAct), fmtIDR(s.rTotBud), fmtPct(s.rVarBud, s.rTotBud)
+            fmtIDR(s.rTotAct), fmtIDR(s.rTotBud),
+            { text: fmtPct(s.rVarBud, s.rTotBud), color: totPctClr, bold: true }
           ]);
         }
         const nDyn = displayKeys.length;
@@ -3166,36 +3360,89 @@ function exportPptxDeck(featureMode = 'all') {
         });
   
     } else if (s.type === 'coa_detail') {
-        const top10 = (s.coaRow.items || []).slice(0, 10);
-        const tRows = [['#', 'ITEM DESCRIPTION (MTD)', 'QTY MTD', 'ACTUAL MTD (IDR)', 'LAST MONTH SAME ITEM', 'QTY LM', 'LM (IDR)', 'DIFF %']];
+        // Interactive Flip Navigation Strip across the top of the slide (clicking any COA pill in PowerPoint flips directly to that COA!)
+        const coaSlides = slidesData.filter(x => x.type === 'coa_detail');
+        const pillCount = Math.min(coaSlides.length, 12);
+        if (pillCount > 0) {
+          const gap = 0.06;
+          const totalW = 12.53;
+          const pillW = Number(((totalW - gap * (pillCount - 1)) / pillCount).toFixed(3));
+          coaSlides.slice(0, pillCount).forEach((cs, pIdx) => {
+            const isCur = cs.num === sNum;
+            const shortName = cs.coaRow.name.length > 13 ? cs.coaRow.name.slice(0, 12) + '.' : cs.coaRow.name;
+            els.push({
+              type: 'text',
+              x: Number((0.4 + pIdx * (pillW + gap)).toFixed(3)),
+              y: 1.01,
+              w: pillW,
+              h: 0.27,
+              fill: isCur ? '0B4F8A' : 'EBF3FA',
+              borderColor: isCur ? 'D97706' : '93C5FD',
+              color: isCur ? 'FFFFFF' : '073B6B',
+              size: 7.2,
+              bold: true,
+              align: 'ctr',
+              text: shortName,
+              linkSlideNum: cs.num
+            });
+          });
+        }
+
+        // Summary KPI Bar for this exact COA (matching screenshot columns: Actual, Budget, LM, vs Budget IDR/%, vs LM IDR/%)
+        const r = s.coaRow;
+        const dB = r.actual - r.budget;
+        const dL = r.actual - r.lm;
+        const budClr = dB < 0 ? 'DC2626' : (dB > 0 ? '047857' : '0F172A');
+        const lmClr  = dL < 0 ? 'DC2626' : (dL > 0 ? '047857' : '0F172A');
+        els.push(
+          { type: 'text', x: 0.4,  y: 1.33, w: 2.35, h: 0.34, fill: 'F1F5F9', borderColor: 'CBD5E1', size: 8.5, bold: true, color: '0F172A', align: 'ctr', text: 'ACTUAL: Rp ' + Math.round(r.actual).toLocaleString('en-US') },
+          { type: 'text', x: 2.81, y: 1.33, w: 2.35, h: 0.34, fill: 'F1F5F9', borderColor: 'CBD5E1', size: 8.5, bold: true, color: '0F172A', align: 'ctr', text: 'BUDGET: Rp ' + Math.round(r.budget).toLocaleString('en-US') },
+          { type: 'text', x: 5.22, y: 1.33, w: 2.25, h: 0.34, fill: 'F1F5F9', borderColor: 'CBD5E1', size: 8.5, bold: true, color: '0F172A', align: 'ctr', text: 'LM: Rp ' + Math.round(r.lm).toLocaleString('en-US') },
+          { type: 'text', x: 7.53, y: 1.33, w: 2.68, h: 0.34, fill: dB < 0 ? 'FFF1F2' : 'ECFDF5', borderColor: 'CBD5E1', size: 8.5, bold: true, color: budClr, align: 'ctr', text: 'vs Bud: ' + fmtSignedIDR(dB) + ' (' + fmtPct(dB, r.budget) + ')' },
+          { type: 'text', x: 10.27, y: 1.33, w: 2.66, h: 0.34, fill: dL < 0 ? 'FFF1F2' : 'ECFDF5', borderColor: 'CBD5E1', size: 8.5, bold: true, color: lmClr, align: 'ctr', text: 'vs LM: ' + fmtSignedIDR(dL) + ' (' + fmtPct(dL, r.lm) + ')' }
+        );
+
+        // Top-10 1:1 Item Comparison Table (matching screenshot columns & colors)
+        const top10 = (r.items || []).slice(0, 10);
+        const tRows = [['#', 'REMARK ACTUAL (TOP 10 ITEM)', 'QTY MTD', 'ACTUAL (IDR)', 'REMARK LAST MONTH (SAME ITEM)', 'QTY LM', 'LM (IDR)', 'VAR %']];
         top10.forEach((it, i) => {
-          const lmM = findMatchingLmItem(it, s.coaRow.lmItems);
+          const lmM = findMatchingLmItem(it, r.lmItems);
           const lmAmt = lmM ? lmM.amount : 0;
-          const lmQty = lmM ? (lmM.qty + ' ' + lmM.unit) : '-';
+          const lmQty = lmM ? (Number(lmM.qty).toLocaleString('en-US') + ' ' + lmM.unit.toLowerCase()) : '-';
+          const diffAmt = it.amount - lmAmt;
+          const isMatched = lmAmt > 0;
+          const diffClr = isMatched ? (diffAmt > 0 ? 'DC2626' : (diffAmt < 0 ? '047857' : '475569')) : '475569';
+          const diffFill = isMatched ? (diffAmt > 0 ? 'FFF1F2' : (diffAmt < 0 ? 'ECFDF5' : 'F1F5F9')) : 'F1F5F9';
           tRows.push([
-            String(i + 1),
-            it.desc,
-            it.qty + ' ' + it.unit,
-            fmtIDR(it.amount),
-            lmM ? lmM.desc : 'New in MTD',
-            lmQty,
-            fmtIDR(lmAmt),
-            fmtPct(it.amount - lmAmt, lmAmt)
+            { text: String(i + 1), color: '0F172A', bold: true },
+            { text: it.desc, color: '0F172A', bold: true },
+            { text: it.unit !== 'TRX' ? (Number(it.qty).toLocaleString('en-US') + ' ' + it.unit.toLowerCase()) : '1 trx', color: '334155', bold: false },
+            { text: fmtIDR(it.amount), color: '0F172A', bold: true },
+            { text: lmM ? lmM.desc : (r.lmItems && r.lmItems.length ? it.desc + ' (New in MTD)' : '-'), color: '0F172A', bold: true },
+            { text: lmQty, color: '334155', bold: false },
+            { text: fmtIDR(lmAmt), color: '0F172A', bold: true },
+            { text: isMatched ? fmtPct(diffAmt, lmAmt) : 'New', color: diffClr, fill: diffFill, bold: true }
           ]);
         });
         els.push({
-          type: 'table', x: 0.4, y: 1.15, w: 12.53, h: 5.7,
-          colWidths: [0.45, 3.6, 1.1, 1.55, 2.55, 1.0, 1.48, 0.8],
+          type: 'table', x: 0.4, y: 1.73, w: 12.53, h: 5.25,
+          colWidths: [0.42, 3.65, 1.05, 1.48, 2.75, 1.0, 1.43, 0.75],
           colAligns: ['ctr', 'l', 'r', 'r', 'l', 'r', 'r', 'r'],
-          rowHeight: 0.48, fontSize: 9,
+          rowHeight: 0.45, fontSize: 8.6,
           rows: tRows
         });
       }
 
-      zipFiles.push({ name: 'ppt/slides/slide' + sNum + '.xml', content: buildSlideXml(els) });
+      const slideLinks = [];
+      const slideXmlStr = buildSlideXml(els, slideLinks);
+      const extraRels = slideLinks.map(lk =>
+        '<Relationship Id="' + lk.rId + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slide' + lk.targetSlideNum + '.xml"/>'
+      ).join('');
+
+      zipFiles.push({ name: 'ppt/slides/slide' + sNum + '.xml', content: slideXmlStr });
       zipFiles.push({
         name: 'ppt/slides/_rels/slide' + sNum + '.xml.rels',
-        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout7.xml"/></Relationships>'
+        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout7.xml"/>' + extraRels + '</Relationships>'
       });
     });
 
@@ -3695,7 +3942,7 @@ async function handleOutgoingUpload(e, targetType) {
 }
 
 // =========================================================================
-// NATIVE PURE-JS OPENXML (.XLSX) GENERATOR
+// NATIVE PURE-JS STYLED OPENXML (.XLSX) GENERATOR (MATCHING WEB APP COLORS)
 // =========================================================================
 function xmlEsc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -3705,15 +3952,102 @@ function idxToCol(idx) {
   while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
   return s;
 }
-function buildSheetXml(rowsData) {
-  let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+
+// Style indices in xl/styles.xml:
+// 0: Normal (Calibri 10, Black)
+// 1: Title Banner (Calibri 12 Bold White, Navy #073B6B fill)
+// 2: Table Header (Calibri 10 Bold White, Navy #0B4F8A fill, Center, Thin Border)
+// 3: Body Text Left (Calibri 10 Black, Thin Border)
+// 4: Body Text Bold Left (Calibri 10 Bold Black, Thin Border)
+// 5: Body Text Center (Calibri 10 Black, Center, Thin Border)
+// 6: Body Number IDR (Calibri 10 Black, #,##0, Thin Border)
+// 7: Body Number Bold IDR (Calibri 10 Bold Black, #,##0, Thin Border)
+// 8: Variance RED Number (#,##0;-#,##0;"-", Font #DC2626 Bold, Soft Red #FFF1F2 fill, Thin Border)
+// 9: Variance GREEN Number (#,##0;-#,##0;"-", Font #047857 Bold, Soft Green #ECFDF5 fill, Thin Border)
+// 10: Variance RED Text/Pct (Center/Right, Font #DC2626 Bold, Soft Red #FFF1F2 fill, Thin Border)
+// 11: Variance GREEN Text/Pct (Center/Right, Font #047857 Bold, Soft Green #ECFDF5 fill, Thin Border)
+// 12: Variance NEUTRAL Text (Center, Font #475569 Bold, Slate #F1F5F9 fill, Thin Border)
+// 13: Total Row Text (Calibri 10 Bold White, Dark Navy #0F172A fill, Thin Border)
+// 14: Total Row Number IDR (Calibri 10 Bold White, #,##0, Dark Navy #0F172A fill, Thin Border)
+// 15: Total Row RED (Calibri 10 Bold #FCA5A5, Dark Navy #0F172A fill, Thin Border)
+// 16: Total Row GREEN (Calibri 10 Bold #6EE7B7, Dark Navy #0F172A fill, Thin Border)
+// 17: Sub-Header COA Group (Calibri 10 Bold #0F172A, Slate #E2E8F0 fill, Thin Border)
+// 18: Zebra Body Text Left (Calibri 10 Black, #F8FAFC fill, Thin Border)
+// 19: Zebra Body Number IDR (Calibri 10 Black, #,##0, #F8FAFC fill, Thin Border)
+
+function getXlsxStylesXml() {
+  const bdr = '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0;-#,##0;&quot;-&quot;"/></numFmts>' +
+    '<fonts count="8">' +
+      '<font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="10"/><color rgb="FFDC2626"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="10"/><color rgb="FF047857"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="10"/><color rgb="FF475569"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="10"/><color rgb="FFFCA5A5"/><name val="Calibri"/></font>' +
+    '</fonts>' +
+    '<fills count="9">' +
+      '<fill><patternFill patternType="none"/></fill>' +
+      '<fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF073B6B"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF0B4F8A"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF1F2"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>' +
+    '</fills>' +
+    '<borders count="2"><border/>' + bdr + '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="20">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="164" fontId="4" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="164" fontId="5" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="5" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="6" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="2" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+      '<xf numFmtId="164" fontId="2" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="7" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="164" fontId="7" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="3" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="164" fontId="0" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+    '</cellXfs>' +
+    '</styleSheet>';
+}
+
+function buildSheetXml(rowsData, colWidths = []) {
+  let colsXml = '';
+  if (colWidths && colWidths.length) {
+    colsXml = '<cols>' + colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+  }
+  let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + colsXml + '<sheetData>';
   rowsData.forEach((row, rIdx) => {
-    xml += `<row r="${rIdx + 1}">`;
-    row.forEach((val, cIdx) => {
-      if (val === null || val === undefined || val === '') return;
+    const ht = rIdx === 0 ? ' ht="26" customHeight="1"' : (rIdx === 1 ? ' ht="24" customHeight="1"' : ' ht="20" customHeight="1"');
+    xml += `<row r="${rIdx + 1}"${ht}>`;
+    row.forEach((cell, cIdx) => {
+      if (cell === null || cell === undefined || cell === '') return;
+      const isObj = typeof cell === 'object' && !Array.isArray(cell);
+      const val = isObj ? cell.v : cell;
+      const sAttr = (isObj && cell.s !== undefined) ? ` s="${cell.s}"` : '';
       const ref = idxToCol(cIdx) + (rIdx + 1);
-      if (typeof val === 'number' && !isNaN(val)) xml += `<c r="${ref}"><v>${val}</v></c>`;
-      else xml += `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
+      if (typeof val === 'number' && !isNaN(val)) {
+        xml += `<c r="${ref}"${sAttr}><v>${val}</v></c>`;
+      } else {
+        xml += `<c r="${ref}"${sAttr} t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
+      }
     });
     xml += '</row>';
   });
@@ -3783,47 +4117,240 @@ function createZip(files, mimeType) {
 
 function exportExcelWorkbook() {
   try {
+    const eff = getEffectiveReportRows();
+    const activeRows = eff.rows;
+    const activeLabel = eff.label;
+
+    // Sheet 1: Main F&B Expenses Report + 1:1 Item Variance IDR & % + Auto Color + Action Plan
     const s1 = [
-      ['PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN — F&B OTHER EXPENSES REPORT (' + state.periodLabel.toUpperCase() + ')'],
-      ['OTHER EXPENSES', 'COA', 'ACTUAL', 'BUDGET', 'LM', 'VS BUDGET (IDR)', 'VS BUDGET (%)', 'VS LM (IDR)', 'VS LM (%)', 'REMARK ACTUAL (TOP 10)', 'REMARK LAST MONTH (1:1 ITEM)']
+      [{ v: 'PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN — F&B OTHER EXPENSES REPORT (' + activeLabel.toUpperCase() + ')', s: 1 }],
+      [
+        { v: 'OTHER EXPENSES', s: 2 },
+        { v: 'COA', s: 2 },
+        { v: 'ACTUAL (IDR)', s: 2 },
+        { v: 'BUDGET (IDR)', s: 2 },
+        { v: 'LM (IDR)', s: 2 },
+        { v: 'VS BUDGET (IDR)', s: 2 },
+        { v: 'VS BUDGET (%)', s: 2 },
+        { v: 'VS LM (IDR)', s: 2 },
+        { v: 'VS LM (%)', s: 2 },
+        { v: 'REMARK ACTUAL (TOP 10)', s: 2 },
+        { v: 'REMARK LAST MONTH (SAME ITEM)', s: 2 },
+        { v: 'ITEM VARIANCE (IDR)', s: 2 },
+        { v: 'ITEM VARIANCE (%)', s: 2 },
+        { v: 'ANALYSIS & ACTION PLAN (RISE / DROP)', s: 2 }
+      ]
     ];
+
     let tAct = 0, tBud = 0, tLm = 0;
-    state.rows.forEach(r => {
+    activeRows.forEach(r => {
       tAct += r.actual; tBud += r.budget; tLm += r.lm;
+      const dB = r.actual - r.budget;
+      const dL = r.actual - r.lm;
+      const styleBudIdr = dB < 0 ? 8 : (dB > 0 ? 9 : 6);
+      const styleBudPct = dB < 0 ? 10 : (dB > 0 ? 11 : 12);
+      const styleLmIdr  = dL < 0 ? 8 : (dL > 0 ? 9 : 6);
+      const styleLmPct  = dL < 0 ? 10 : (dL > 0 ? 11 : 12);
+
+      const ap = getCoaAnalysisPlan(r);
+      const apStyle = ap.statusType === 'over' ? 10 : (ap.statusType === 'save' ? 11 : 3);
+      const apText = `${ap.badgeText} — ${ap.actionPlan}`;
+
       const top10 = (r.items || []).slice(0, 10);
       const count = Math.max(1, top10.length);
+
       for (let i = 0; i < count; i++) {
         const m = top10[i];
         const lmM = m ? findMatchingLmItem(m, r.lmItems) : null;
-        const remA = m ? `${i+1}. ${m.desc} (${m.qty} ${m.unit}) | IDR ${Math.round(m.amount).toLocaleString('en-US')}` : '-';
-        const remL = m ? (lmM ? `${lmM.desc} (${lmM.qty} ${lmM.unit}) | IDR ${Math.round(lmM.amount).toLocaleString('en-US')}` : `${m.desc} | IDR 0`) : '-';
-        if (i === 0) s1.push([r.name, r.coa, r.actual, r.budget, r.lm, r.actual - r.budget, fmtPct(r.actual - r.budget, r.budget), r.actual - r.lm, fmtPct(r.actual - r.lm, r.lm), remA, remL]);
-        else s1.push(['', '', '', '', '', '', '', '', '', remA, remL]);
+        let remA = '-', remL = '-', itemDiffIdr = 0, itemDiffPct = '-', itemVarIdrStyle = 6, itemVarPctStyle = 12;
+
+        if (m) {
+          const qtyStrA = m.unit !== 'TRX' ? ` (${Number(m.qty).toLocaleString('en-US')} ${m.unit})` : '';
+          remA = `${i + 1}. ${m.desc}${qtyStrA} | IDR ${Math.round(m.amount).toLocaleString('en-US')}`;
+
+          if (lmM && lmM.amount > 0) {
+            const qtyStrL = lmM.unit !== 'TRX' ? ` (${Number(lmM.qty).toLocaleString('en-US')} ${lmM.unit})` : '';
+            const diffIt = Math.round(m.amount - lmM.amount);
+            const pctIt = Math.round((diffIt / lmM.amount) * 100);
+            const pctItStr = pctIt > 0 ? `+${pctIt}%` : `${pctIt}%`;
+            remL = `${lmM.desc}${qtyStrL} | IDR ${Math.round(lmM.amount).toLocaleString('en-US')} [${pctItStr}]`;
+            itemDiffIdr = diffIt;
+            itemDiffPct = pctItStr;
+            // Item comparison auto-color matching web app badge: green when dropped (< 0), red when increased (> 0)
+            itemVarIdrStyle = diffIt < 0 ? 9 : (diffIt > 0 ? 8 : 6);
+            itemVarPctStyle = pctIt < 0 ? 11 : (pctIt > 0 ? 10 : 12);
+          } else if (r.lmItems && r.lmItems.length > 0) {
+            remL = `${m.desc} | IDR 0 [New in MTD]`;
+            itemDiffIdr = Math.round(m.amount);
+            itemDiffPct = 'New in MTD';
+            itemVarIdrStyle = 6;
+            itemVarPctStyle = 12;
+          } else {
+            remL = '-';
+            itemDiffIdr = '';
+            itemDiffPct = '-';
+          }
+        } else {
+          itemDiffIdr = '';
+          itemDiffPct = '-';
+        }
+
+        if (i === 0) {
+          s1.push([
+            { v: r.name, s: 4 },
+            { v: r.coa, s: 5 },
+            { v: Math.round(r.actual), s: 7 },
+            { v: Math.round(r.budget), s: 6 },
+            { v: Math.round(r.lm), s: 6 },
+            { v: Math.round(dB), s: styleBudIdr },
+            { v: fmtPct(dB, r.budget), s: styleBudPct },
+            { v: Math.round(dL), s: styleLmIdr },
+            { v: fmtPct(dL, r.lm), s: styleLmPct },
+            { v: remA, s: 3 },
+            { v: remL, s: 3 },
+            { v: itemDiffIdr, s: itemVarIdrStyle },
+            { v: itemDiffPct, s: itemVarPctStyle },
+            { v: apText, s: apStyle }
+          ]);
+        } else {
+          s1.push([
+            { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 },
+            { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 }, { v: '', s: 3 },
+            { v: remA, s: 3 },
+            { v: remL, s: 3 },
+            { v: itemDiffIdr, s: itemVarIdrStyle },
+            { v: itemDiffPct, s: itemVarPctStyle },
+            { v: '', s: 3 }
+          ]);
+        }
       }
     });
-    s1.push(['Total Other Expenses', '', tAct, tBud, tLm, tAct - tBud, fmtPct(tAct - tBud, tBud), tAct - tLm, fmtPct(tAct - tLm, tLm), '', '']);
 
-    const s2 = [['COA', 'Expense Category', 'Rank', 'Item Description', 'MTD Qty', 'Unit', 'MTD Amount (IDR)', 'LM Amount (IDR)', 'Variance (IDR)', 'Variance (%)']];
-    state.rows.forEach(r => {
+    const totVarBud = tAct - tBud;
+    const totVarLm  = tAct - tLm;
+    s1.push([
+      { v: 'Total Other Expenses', s: 13 },
+      { v: 'ALL', s: 13 },
+      { v: Math.round(tAct), s: 14 },
+      { v: Math.round(tBud), s: 14 },
+      { v: Math.round(tLm), s: 14 },
+      { v: Math.round(totVarBud), s: totVarBud < 0 ? 16 : 14 },
+      { v: fmtPct(totVarBud, tBud), s: totVarBud < 0 ? 15 : 13 },
+      { v: Math.round(totVarLm), s: totVarLm < 0 ? 16 : 14 },
+      { v: fmtPct(totVarLm, tLm), s: totVarLm < 0 ? 15 : 13 },
+      { v: 'Platinum Hotel & Convention Hall Balikpapan — ' + activeLabel, s: 13 },
+      { v: '', s: 13 }, { v: '', s: 13 }, { v: '', s: 13 }, { v: '', s: 13 }
+    ]);
+
+    // Sheet 2: Top-10 1:1 Item Comparison (Clean Tabular View with Auto Red/Green Variance)
+    const s2 = [
+      [{ v: 'TOP-10 OUTGOING ITEMS 1:1 COMPARISON (MTD VS LAST MONTH) — ' + activeLabel.toUpperCase(), s: 1 }],
+      [
+        { v: 'COA', s: 2 },
+        { v: 'EXPENSE CATEGORY', s: 2 },
+        { v: 'RANK', s: 2 },
+        { v: 'ITEM DESCRIPTION (MTD)', s: 2 },
+        { v: 'MTD QTY', s: 2 },
+        { v: 'UNIT', s: 2 },
+        { v: 'MTD AMOUNT (IDR)', s: 2 },
+        { v: 'LAST MONTH SAME ITEM', s: 2 },
+        { v: 'LM QTY', s: 2 },
+        { v: 'LM AMOUNT (IDR)', s: 2 },
+        { v: 'VARIANCE (IDR)', s: 2 },
+        { v: 'VARIANCE (%)', s: 2 },
+        { v: 'STATUS', s: 2 }
+      ]
+    ];
+
+    activeRows.forEach(r => {
       (r.items || []).slice(0, 10).forEach((m, idx) => {
         const lmM = findMatchingLmItem(m, r.lmItems);
-        const lmAmt = lmM ? lmM.amount : 0;
-        s2.push([r.coa, r.name, idx + 1, m.desc, m.qty, m.unit, m.amount, lmAmt, m.amount - lmAmt, fmtPct(m.amount - lmAmt, lmAmt)]);
+        const lmAmt = lmM ? Math.round(lmM.amount) : 0;
+        const mtdAmt = Math.round(m.amount);
+        const diffAmt = mtdAmt - lmAmt;
+        const pctStr = lmAmt > 0 ? fmtPct(diffAmt, lmAmt) : 'New in MTD';
+        const isMatched = lmAmt > 0;
+        const idrSt = isMatched ? (diffAmt < 0 ? 9 : (diffAmt > 0 ? 8 : 6)) : 6;
+        const pctSt = isMatched ? (diffAmt < 0 ? 11 : (diffAmt > 0 ? 10 : 12)) : 12;
+        const statusTxt = !isMatched ? 'NEW IN MTD' : (diffAmt < 0 ? '▼ TURUN / HEMAT' : (diffAmt > 0 ? '▲ NAIK / OVER' : 'STABIL'));
+
+        s2.push([
+          { v: r.coa, s: 5 },
+          { v: r.name, s: 4 },
+          { v: idx + 1, s: 5 },
+          { v: m.desc, s: 4 },
+          { v: m.qty, s: 6 },
+          { v: m.unit, s: 5 },
+          { v: mtdAmt, s: 7 },
+          { v: lmM ? lmM.desc : 'New in MTD', s: 3 },
+          { v: lmM ? lmM.qty : 0, s: 6 },
+          { v: lmAmt, s: 6 },
+          { v: diffAmt, s: idrSt },
+          { v: pctStr, s: pctSt },
+          { v: statusTxt, s: pctSt }
+        ]);
       });
     });
 
+    // Sheet 3: COA Analysis & Action Planning Matrix (Analytics / Executive Summary)
+    const s3 = [
+      [{ v: 'COA VARIANCE ANALYSIS & ACTION PLANNING (RISE / DROP) — ' + activeLabel.toUpperCase(), s: 1 }],
+      [
+        { v: 'COA', s: 2 },
+        { v: 'EXPENSE ACCOUNT', s: 2 },
+        { v: 'ACTUAL (IDR)', s: 2 },
+        { v: 'BUDGET (IDR)', s: 2 },
+        { v: 'VS BUDGET (IDR)', s: 2 },
+        { v: 'VS BUDGET (%)', s: 2 },
+        { v: 'LAST MONTH (IDR)', s: 2 },
+        { v: 'VS LM (IDR)', s: 2 },
+        { v: 'VS LM (%)', s: 2 },
+        { v: 'STATUS', s: 2 },
+        { v: 'FINDING / ANALYSIS', s: 2 },
+        { v: 'ACTION PLAN', s: 2 }
+      ]
+    ];
+
+    activeRows.filter(r => r.actual > 0 || r.budget > 0 || r.lm > 0).forEach(r => {
+      const ap = getCoaAnalysisPlan(r);
+      const dB = r.actual - r.budget;
+      const dL = r.actual - r.lm;
+      const bIdrSt = dB > 0 ? 8 : (dB < 0 ? 9 : 6);
+      const bPctSt = dB > 0 ? 10 : (dB < 0 ? 11 : 12);
+      const lIdrSt = dL > 0 ? 8 : (dL < 0 ? 9 : 6);
+      const lPctSt = dL > 0 ? 10 : (dL < 0 ? 11 : 12);
+      const apSt   = ap.statusType === 'over' ? 10 : (ap.statusType === 'save' ? 11 : 12);
+
+      s3.push([
+        { v: r.coa, s: 5 },
+        { v: r.name, s: 4 },
+        { v: Math.round(r.actual), s: 7 },
+        { v: Math.round(r.budget), s: 6 },
+        { v: Math.round(dB), s: bIdrSt },
+        { v: fmtPct(dB, r.budget), s: bPctSt },
+        { v: Math.round(r.lm), s: 6 },
+        { v: Math.round(dL), s: lIdrSt },
+        { v: fmtPct(dL, r.lm), s: lPctSt },
+        { v: ap.badgeText, s: apSt },
+        { v: ap.analysis, s: 3 },
+        { v: ap.actionPlan, s: ap.statusType === 'over' ? 10 : (ap.statusType === 'save' ? 11 : 3) }
+      ]);
+    });
+
     const zipBlob = createZip([
-      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
+      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
       { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
-      { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="FB_Expenses_Report" sheetId="1" r:id="rId1"/><sheet name="Top10_1to1_Comparison" sheetId="2" r:id="rId2"/></sheets></workbook>' },
-      { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>' },
-      { name: 'xl/worksheets/sheet1.xml', content: buildSheetXml(s1) },
-      { name: 'xl/worksheets/sheet2.xml', content: buildSheetXml(s2) }
+      { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="FB_Expenses_Report" sheetId="1" r:id="rId1"/><sheet name="Top10_1to1_Item_Variance" sheetId="2" r:id="rId2"/><sheet name="COA_Analysis_ActionPlan" sheetId="3" r:id="rId3"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/styles.xml', content: getXlsxStylesXml() },
+      { name: 'xl/worksheets/sheet1.xml', content: buildSheetXml(s1, [24, 11, 16, 16, 16, 16, 12, 16, 12, 46, 48, 17, 15, 48]) },
+      { name: 'xl/worksheets/sheet2.xml', content: buildSheetXml(s2, [11, 22, 7, 42, 11, 8, 17, 42, 11, 17, 17, 14, 18]) },
+      { name: 'xl/worksheets/sheet3.xml', content: buildSheetXml(s3, [11, 24, 16, 16, 16, 13, 16, 16, 13, 28, 46, 52]) }
     ]);
 
     const filename = 'FB_Other_Expenses_Report_PHB_' + getActivePeriodKey() + '.xlsx';
     triggerFileDownload(zipBlob, filename);
-    showToast('Excel (.xlsx) ready!');
+    showToast(currentLang === 'en' ? 'Excel (.xlsx) with Variance & Auto Colors ready!' : 'Excel (.xlsx) dengan Variance & Warna Otomatis siap!');
   } catch (err) {
     showToast('Excel error: ' + err.message);
   }
@@ -4117,8 +4644,17 @@ function exportRangeSummaryExcel() {
   try {
     const { keys, filteredCoa, filteredItems } = computeRangeSummaryData();
     const s1 = [
-      ['PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN — SUMMARY F&B OTHER EXPENSES (' + keys[0] + ' TO ' + keys[keys.length - 1] + ')'],
-      ['OTHER EXPENSES', 'COA', ...keys, 'TOTAL ACTUAL', 'TOTAL BUDGET', 'VS BUDGET (IDR)', 'VS BUDGET (%)']
+      [{ v: 'PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN — SUMMARY F&B OTHER EXPENSES (' + keys[0] + ' TO ' + keys[keys.length - 1] + ')', s: 1 }],
+      [
+        { v: 'OTHER EXPENSES', s: 2 },
+        { v: 'COA', s: 2 },
+        ...keys.map(k => ({ v: k, s: 2 })),
+        { v: 'TOTAL ACTUAL', s: 2 },
+        { v: 'TOTAL BUDGET', s: 2 },
+        { v: 'VS BUDGET (IDR)', s: 2 },
+        { v: 'VS BUDGET (%)', s: 2 },
+        { v: 'ANALYSIS & ACTION PLAN', s: 2 }
+      ]
     ];
     let gAct = 0, gBud = 0;
     const mTotals = {};
@@ -4127,34 +4663,271 @@ function exportRangeSummaryExcel() {
     filteredCoa.forEach(r => {
       gAct += r.sumAct;
       gBud += r.sumBud;
+      const dB = r.sumAct - r.sumBud;
+      const bIdrSt = dB < 0 ? 8 : (dB > 0 ? 9 : 6);
+      const bPctSt = dB < 0 ? 10 : (dB > 0 ? 11 : 12);
+      const ap = getCoaAnalysisPlan({ name: r.name, coa: r.coa, actual: r.sumAct, budget: r.sumBud, lm: r.sumLm });
+      const apSt = ap.statusType === 'over' ? 10 : (ap.statusType === 'save' ? 11 : 3);
+
       const mVals = keys.map(k => {
         const v = r.perMonth[k] ? r.perMonth[k].actual : 0;
         mTotals[k] += v;
-        return v;
+        return { v: Math.round(v), s: 6 };
       });
-      s1.push([r.name, r.coa, ...mVals, r.sumAct, r.sumBud, r.sumAct - r.sumBud, fmtPct(r.sumAct - r.sumBud, r.sumBud)]);
+      s1.push([
+        { v: r.name, s: 4 },
+        { v: r.coa, s: 5 },
+        ...mVals,
+        { v: Math.round(r.sumAct), s: 7 },
+        { v: Math.round(r.sumBud), s: 6 },
+        { v: Math.round(dB), s: bIdrSt },
+        { v: fmtPct(dB, r.sumBud), s: bPctSt },
+        { v: ap.badgeText + ' — ' + ap.actionPlan, s: apSt }
+      ]);
     });
-    s1.push(['Total Other Expenses', '', ...keys.map(k => mTotals[k]), gAct, gBud, gAct - gBud, fmtPct(gAct - gBud, gBud)]);
 
-    const s2 = [['Rank', 'COA', 'Expense Category', 'Item Description', 'Total Qty', 'Unit', 'Total Amount (IDR)', 'Months Active']];
+    const gVar = gAct - gBud;
+    s1.push([
+      { v: 'Total Other Expenses', s: 13 },
+      { v: 'ALL', s: 13 },
+      ...keys.map(k => ({ v: Math.round(mTotals[k]), s: 14 })),
+      { v: Math.round(gAct), s: 14 },
+      { v: Math.round(gBud), s: 14 },
+      { v: Math.round(gVar), s: gVar < 0 ? 16 : 14 },
+      { v: fmtPct(gVar, gBud), s: gVar < 0 ? 15 : 13 },
+      { v: '', s: 13 }
+    ]);
+
+    const s2 = [
+      [{ v: 'AGGREGATED OUTGOING EXPENSE ITEMS (' + keys[0] + ' TO ' + keys[keys.length - 1] + ')', s: 1 }],
+      [
+        { v: 'RANK', s: 2 },
+        { v: 'COA', s: 2 },
+        { v: 'EXPENSE CATEGORY', s: 2 },
+        { v: 'ITEM DESCRIPTION', s: 2 },
+        { v: 'TOTAL QTY', s: 2 },
+        { v: 'UNIT', s: 2 },
+        { v: 'TOTAL AMOUNT (IDR)', s: 2 },
+        { v: 'MONTHS ACTIVE', s: 2 }
+      ]
+    ];
     filteredItems.forEach((it, idx) => {
-      s2.push([idx + 1, it.coa, it.category, it.desc, it.totalQty, it.unit, it.totalAmount, it.months.join(', ')]);
+      s2.push([
+        { v: idx + 1, s: 5 },
+        { v: it.coa, s: 5 },
+        { v: it.category, s: 4 },
+        { v: it.desc, s: 3 },
+        { v: it.totalQty, s: 6 },
+        { v: it.unit, s: 5 },
+        { v: Math.round(it.totalAmount), s: 7 },
+        { v: it.months.join(', '), s: 5 }
+      ]);
     });
 
+    const w1 = [24, 11, ...keys.map(() => 15), 17, 17, 17, 13, 50];
     const zipBlob = createZip([
-      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
+      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>' },
       { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
       { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Summary_By_Month_YTD" sheetId="1" r:id="rId1"/><sheet name="Aggregated_Outgoing_Items" sheetId="2" r:id="rId2"/></sheets></workbook>' },
-      { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>' },
-      { name: 'xl/worksheets/sheet1.xml', content: buildSheetXml(s1) },
-      { name: 'xl/worksheets/sheet2.xml', content: buildSheetXml(s2) }
+      { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/styles.xml', content: getXlsxStylesXml() },
+      { name: 'xl/worksheets/sheet1.xml', content: buildSheetXml(s1, w1) },
+      { name: 'xl/worksheets/sheet2.xml', content: buildSheetXml(s2, [8, 11, 22, 44, 12, 8, 18, 24]) }
     ]);
 
     triggerFileDownload(zipBlob, `Summary_FB_Expenses_${keys[0]}_to_${keys[keys.length - 1]}.xlsx`);
-    showToast('Excel Summary (.xlsx) ready!');
+    showToast('Excel Summary (.xlsx) with Variance & Auto Colors ready!');
   } catch (err) {
     showToast('Export error: ' + err.message);
   }
+}
+
+
+// =========================================================================
+// INTERACTIVE 1-SLIDE FLIP VIEWER CONTROLLER (AUTO-FLIP TOP-10 PER EXPENSE)
+// =========================================================================
+let _flipIndex = 0;
+let _flipTimer = null;
+
+function getFlipEligibleRows() {
+  const eff = getEffectiveReportRows();
+  const active = eff.rows.filter(r => (r.items && r.items.length > 0) || r.actual > 0 || r.budget > 0 || r.lm > 0);
+  return active.length > 0 ? active : eff.rows;
+}
+
+function openFlipDeckModal(startIdx = 0) {
+  const rows = getFlipEligibleRows();
+  _flipIndex = Math.max(0, Math.min(startIdx, rows.length - 1));
+  const modal = document.getElementById('flipDeckModal');
+  modal.classList.add('open');
+
+  const sel = document.getElementById('flipCoaSelect');
+  sel.innerHTML = rows.map((r, i) => `<option value="${i}">${i + 1}. ${escHtml(r.name)} (${r.coa})</option>`).join('');
+  sel.value = String(_flipIndex);
+
+  const pillsBar = document.getElementById('flipCoaPillsBar');
+  pillsBar.innerHTML = rows.map((r, i) =>
+    `<button type="button" class="flip-coa-pill ${i === _flipIndex ? 'active' : ''}" id="flipPill_${i}" onclick="jumpToFlipCoa(${i})">${escHtml(r.name)} (${r.coa})</button>`
+  ).join('');
+
+  renderFlipCard(false);
+}
+
+function closeFlipDeckModal() {
+  if (_flipTimer) {
+    clearInterval(_flipTimer);
+    _flipTimer = null;
+  }
+  const btn = document.getElementById('btnFlipAutoPlay');
+  if (btn) {
+    btn.classList.remove('active');
+    btn.textContent = currentLang === 'en' ? '▶ Auto-Flip (4s)' : '▶ Auto-Flip (4 dtk)';
+  }
+  document.getElementById('flipDeckModal').classList.remove('open');
+}
+
+function toggleFlipAutoPlay() {
+  const btn = document.getElementById('btnFlipAutoPlay');
+  if (_flipTimer) {
+    clearInterval(_flipTimer);
+    _flipTimer = null;
+    btn.classList.remove('active');
+    btn.textContent = currentLang === 'en' ? '▶ Auto-Flip (4s)' : '▶ Auto-Flip (4 dtk)';
+  } else {
+    btn.classList.add('active');
+    btn.textContent = currentLang === 'en' ? '⏸ Pause Auto-Flip' : '⏸ Jeda Auto-Flip';
+    _flipTimer = setInterval(() => { stepFlipCoa(1); }, 4000);
+  }
+}
+
+function jumpToFlipCoa(idx) {
+  const rows = getFlipEligibleRows();
+  if (!rows.length) return;
+  _flipIndex = ((idx % rows.length) + rows.length) % rows.length;
+  renderFlipCard(true);
+}
+
+function stepFlipCoa(delta) {
+  jumpToFlipCoa(_flipIndex + delta);
+}
+
+function renderFlipCard(animate = true) {
+  const eff = getEffectiveReportRows();
+  const rows = getFlipEligibleRows();
+  const r = rows[_flipIndex];
+  if (!r) return;
+
+  const sel = document.getElementById('flipCoaSelect');
+  if (sel) sel.value = String(_flipIndex);
+  rows.forEach((_, i) => {
+    const p = document.getElementById('flipPill_' + i);
+    if (p) p.classList.toggle('active', i === _flipIndex);
+  });
+
+  const box = document.getElementById('flipCardContent');
+  if (animate) {
+    box.classList.add('flipping');
+  }
+
+  setTimeout(() => {
+    const act = Number(r.actual) || 0;
+    const bud = Number(r.budget) || 0;
+    const lm  = Number(r.lm) || 0;
+    const vBud = act - bud;
+    const vLm  = act - lm;
+    const vBudClass = vBud < 0 ? 'var-neg' : (vBud > 0 ? 'var-pos' : 'var-zero');
+    const vLmClass  = vLm < 0 ? 'var-neg' : (vLm > 0 ? 'var-pos' : 'var-zero');
+    const top10 = (r.items || []).slice(0, 10);
+    const totalSubRows = Math.max(1, top10.length);
+
+    let rowsHtml = '';
+    for (let i = 0; i < totalSubRows; i++) {
+      const mtdItem = top10[i] || null;
+      const lmMatch = mtdItem ? findMatchingLmItem(mtdItem, r.lmItems) : null;
+      let remActHtml = '<span style="color:#94A3B8;">-</span>';
+      let remLmHtml  = '<span style="color:#94A3B8;">-</span>';
+
+      if (mtdItem) {
+        const qtyStr = mtdItem.unit !== 'TRX' ? ` ${Number(mtdItem.qty).toLocaleString('en-US')} ${escHtml(mtdItem.unit).toLowerCase()}` : '';
+        remActHtml = `<span class="remark-item-title">${i + 1}. ${escHtml(mtdItem.desc)}</span><span class="remark-meta">${qtyStr} | <b>IDR ${Math.round(mtdItem.amount).toLocaleString('en-US')}</b></span>`;
+
+        if (lmMatch && lmMatch.amount > 0) {
+          const diffItem = mtdItem.amount - lmMatch.amount;
+          const pctItem = Math.round((diffItem / lmMatch.amount) * 100);
+          const badgeCls = pctItem < 0 ? 'down' : (pctItem > 0 ? 'up' : 'flat');
+          const pctLabel = pctItem > 0 ? `+${pctItem}%` : `${pctItem}%`;
+          const lmQtyStr = lmMatch.unit !== 'TRX' ? ` ${Number(lmMatch.qty).toLocaleString('en-US')} ${escHtml(lmMatch.unit).toLowerCase()}` : '';
+          remLmHtml = `<span class="remark-item-title">${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span><span class="badge-diff ${badgeCls}">${pctLabel}</span>`;
+        } else if (r.lmItems && r.lmItems.length > 0) {
+          remLmHtml = `<span class="remark-item-title">${escHtml(mtdItem.desc)}</span> | <span class="remark-meta"><b>IDR 0</b></span> <span class="badge-diff flat">${currentLang === 'en' ? 'New in MTD' : 'Baru di MTD'}</span>`;
+        }
+      }
+
+      if (i === 0) {
+        rowsHtml += `
+          <tr>
+            <td class="exp-name-cell">${escHtml(r.name)}<span class="coa-tag">${escHtml(r.coa)}</span></td>
+            <td class="num-cell"><b>${fmtIDR(act)}</b></td>
+            <td class="num-cell">${fmtIDR(bud)}</td>
+            <td class="num-cell">${fmtIDR(lm)}</td>
+            <td class="num-cell ${vBudClass}">${fmtSignedIDR(vBud)}</td>
+            <td class="pct-cell ${vBudClass}">${fmtPct(vBud, bud)}</td>
+            <td class="num-cell ${vLmClass}">${fmtSignedIDR(vLm)}</td>
+            <td class="pct-cell ${vLmClass}">${fmtPct(vLm, lm)}</td>
+            <td class="remark-cell">${remActHtml}</td>
+            <td class="remark-cell">${remLmHtml}</td>
+          </tr>
+        `;
+      } else {
+        rowsHtml += `
+          <tr>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            <td class="remark-cell">${remActHtml}</td>
+            <td class="remark-cell">${remLmHtml}</td>
+          </tr>
+        `;
+      }
+    }
+
+    const ap = getCoaAnalysisPlan(r);
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div style="font-size:13.5px;font-weight:800;color:#073B6B;">
+          [${_flipIndex + 1} / ${rows.length}] ${escHtml(r.name)} (${escHtml(r.coa)}) — ${escHtml(eff.label)}
+        </div>
+        <span class="badge-diff ${ap.statusType === 'over' ? 'up' : (ap.statusType === 'save' ? 'down' : 'flat')}">${escHtml(ap.badgeText)}</span>
+      </div>
+      <div class="table-scroll">
+        <table class="report-table" style="min-width:1120px;">
+          <thead>
+            <tr>
+              <th rowspan="2" class="col-exp">OTHER EXPENSES</th>
+              <th rowspan="2" class="col-num">ACTUAL</th>
+              <th rowspan="2" class="col-num">BUDGET</th>
+              <th rowspan="2" class="col-num">LM</th>
+              <th colspan="2">VS BUDGET</th>
+              <th colspan="2">VS LM</th>
+              <th colspan="2" class="coa-group-header">${escHtml(r.name)} (${escHtml(r.coa)})</th>
+            </tr>
+            <tr>
+              <th class="col-var-idr">IDR</th>
+              <th class="col-var-pct">%</th>
+              <th class="col-var-idr">IDR</th>
+              <th class="col-var-pct">%</th>
+              <th class="col-rem">Remark Actual (Top 10 Item)</th>
+              <th class="col-rem">Remark Last Month (Same Item)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div class="plan-box ${ap.statusType}" style="margin-top:10px;">
+        <span class="plan-head">${currentLang === 'en' ? 'Analysis & Action Plan:' : 'Analisa & Planning Tindakan:'}</span>
+        <div><b>${currentLang === 'en' ? 'Finding:' : 'Analisa:'}</b> ${escHtml(ap.analysis)} &nbsp;|&nbsp; <b>${currentLang === 'en' ? 'Action Plan:' : 'Planning:'}</b> ${escHtml(ap.actionPlan)}</div>
+      </div>
+    `;
+    box.classList.remove('flipping');
+  }, animate ? 150 : 0);
 }
 
 persistLocal();
