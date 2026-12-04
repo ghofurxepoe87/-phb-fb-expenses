@@ -1632,15 +1632,17 @@ function escHtml(str) {
 function normalizeDescKey(desc) {
   return String(desc || '')
     .toUpperCase()
-    .replace(/\b(JANUARI|FEBRUARI|MARET|APRIL|MEI|JUNI|JULI|AGUSTUS|SEPTEMBER|OKTOBER|OTKOBER|NOVEMBER|DESEMBER|JAN|FEB|MAR|APR|JUN|JUL|AGU|SEP|OKT|NOV|DES|OCTOBER|DECEMBER)\b/g, '')
-    .replace(/\b202[0-9]\b/g, '')
-    .replace(/\(\s*\d+\s*HARI\s*\)/g, '')
-    .replace(/\b\d{1,2}\s*[-–&,]\s*\d{1,2}\b/g, '')
-    .replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, '')
+    .replace(/\b(JANUARI|FEBRUARI|MARET|APRIL|MEI|JUNI|JULI|AGUSTUS|SEPTEMBER|OKTOBER|OTKOBER|NOVEMBER|DESEMBER|JAN|FEB|MAR|APR|JUN|JUL|AGU|SEP|SEPT|OKT|OCT|NOV|DES|DEC|OCTOBER|DECEMBER)\b/g, ' ')
+    .replace(/\b202[0-9]\b/g, ' ')
+    .replace(/\b(CA|JV|ADJ|COST|OF|PERIODE|PERIOD|BULAN|MONTH|FOR|THE|IN|TO|AND|DAN|PT|CV|TBK)\b/g, ' ')
+    .replace(/\(\s*\d+\s*HARI\s*\)/g, ' ')
+    .replace(/\b\d{1,2}\s*[-–&,]\s*\d{1,2}\b/g, ' ')
+    .replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' ')
     .replace(/ROFFTOP/g, 'ROOFTOP')
     .replace(/BULANA\b/g, 'BULANAN')
     .replace(/KITHCEN/g, 'KITCHEN')
     .replace(/[^A-Z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -1648,20 +1650,30 @@ function findMatchingLmItem(mtdItem, lmList) {
   if (!lmList || !lmList.length) return null;
   const exact = lmList.find(x => x.desc.trim().toUpperCase() === mtdItem.desc.trim().toUpperCase());
   if (exact) return exact;
+
   const normTarget = normalizeDescKey(mtdItem.desc);
   if (!normTarget) return null;
+
   const normMatch = lmList.find(x => normalizeDescKey(x.desc) === normTarget);
   if (normMatch) return normMatch;
-  const t1 = new Set(normTarget.split(' ').filter(w => w.length > 2));
+
+  // Check if either normalized string cleanly contains the other (e.g., "CNG" in "CNG PGN" or "PEMAKAIAN CNG")
+  const subMatch = lmList.find(x => {
+    const nc = normalizeDescKey(x.desc);
+    return nc.length >= 3 && normTarget.length >= 3 && (nc.includes(normTarget) || normTarget.includes(nc));
+  });
+  if (subMatch) return subMatch;
+
+  const t1 = new Set(normTarget.split(' ').filter(w => w.length >= 2));
   if (t1.size === 0) return null;
   let best = null, bestScore = 0;
   for (const cand of lmList) {
-    const t2 = new Set(normalizeDescKey(cand.desc).split(' ').filter(w => w.length > 2));
+    const t2 = new Set(normalizeDescKey(cand.desc).split(' ').filter(w => w.length >= 2));
     if (t2.size === 0) continue;
     let common = 0;
     t1.forEach(w => { if (t2.has(w)) common++; });
-    const score = common / Math.max(t1.size, t2.size);
-    if (score >= 0.7 && score > bestScore) {
+    const score = common / Math.min(t1.size, t2.size);
+    if (score >= 0.5 && common >= 1 && score > bestScore) {
       bestScore = score;
       best = cand;
     }
@@ -3896,8 +3908,9 @@ async function handleOutgoingUpload(e, targetType) {
         } else {
           if (qty === 0 && avg !== 0) amt = -avg;
           else if (qty !== 0 && avg === 0) amt = qty;
+          else if (qty === 0 && avg === 0 && col11 !== 0) amt = col11;
           else if (col11 < 0 && qty === 0) amt = col11;
-          else amt = qty - avg;
+          else amt = (qty - avg) !== 0 ? (qty - avg) : col11;
         }
         parsedByCoa[currentCoa].items.push({ desc: c7Str, unit, qty: itemQty, amount: amt });
       }
@@ -3913,7 +3926,8 @@ async function handleOutgoingUpload(e, targetType) {
         grouped[it.desc].qty += it.qty;
         grouped[it.desc].amount += it.amount;
       });
-      const top10 = Object.values(grouped).sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 10);
+      const sortedAll = Object.values(grouped).sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+      const top10 = sortedAll.slice(0, 10);
 
       const targetRow = state.rows.find(x => x.coa === coa);
       if (targetRow) {
@@ -3921,7 +3935,8 @@ async function handleOutgoingUpload(e, targetType) {
           targetRow.items = top10;
           if ((!state.misLoaded || syncActual) && info.subtotal > 0) targetRow.actual = Math.round(info.subtotal);
         } else {
-          targetRow.lmItems = top10;
+          // Keep ALL LM items (not sliced to 10) so 1:1 matching finds every item in LM!
+          targetRow.lmItems = sortedAll;
           if (!state.misLoaded && info.subtotal > 0) targetRow.lm = Math.round(info.subtotal);
         }
         updatedCoas++;
