@@ -940,6 +940,7 @@
       <button type="button" class="btn btn-mis" id="btnUploadMis" onclick="triggerUploadIfUnlocked('mis', 'fileMis')">📂 Upload MIS</button>
       <button type="button" class="btn btn-mtd" id="btnUploadMtd" onclick="triggerUploadIfUnlocked('mtd', 'fileMtd')">📥 Outgoing MTD</button>
       <button type="button" class="btn btn-lm" id="btnUploadLm" onclick="triggerUploadIfUnlocked('lm', 'fileLm')">📥 Outgoing LM</button>
+      <button type="button" class="btn" style="background:#0284C7;color:#fff;border-color:#0369A1;" id="btnQuickPullCloud" onclick="syncAllPeriodsFromSupabase(true)">☁️ Pull Supabase</button>
       <button type="button" class="btn btn-save-cloud" id="btnQuickSaveCloud" onclick="saveCurrentPeriodToSupabase()">☁️ Save Period</button>
       <button type="button" class="btn btn-xlsx" id="btnDownloadExcel" onclick="exportExcelWorkbook()">📊 Download Excel</button>
       <button type="button" class="btn" style="background:#0EA5E9;color:#fff;border-color:#0284C7;" id="btnUploadDrrMtd" onclick="triggerUploadIfUnlocked('drrMtd', 'fileDrrMtd')">📈 DRR MTD</button>
@@ -2006,6 +2007,9 @@ function syncUploadLockState() {
 function updateHeaderStatus() {
   const sBadge = document.getElementById('syncBadge');
   const parts = [];
+  if (state.pnlData && state.pnlData.pnlUploaded && state.pnlData.uploadedFileName) {
+    parts.push('P&L: ' + state.pnlData.uploadedFileName + ' ✓');
+  }
   if (state.misLoaded) parts.push('MIS ✓');
   if (state.mtdLoaded) parts.push('MTD ✓');
   if (state.lmLoaded)  parts.push('LM ✓');
@@ -4055,6 +4059,11 @@ async function saveCurrentPeriodToSupabase(silent = false) {
   const totLm  = state.rows.reduce((s, r) => s + (Number(r.lm) || 0), 0);
 
   try {
+    const activeCoaCount = state.rows.filter(r => (Number(r.actual) || 0) > 0).length;
+    const overBudCoaCount = state.rows.filter(r => (Number(r.actual) || 0) > (Number(r.budget) || 0) && (Number(r.budget) || 0) > 0).length;
+    const varBudTotal = totAct - totBud;
+    const varLmTotal  = totAct - totLm;
+
     const res = await fetch(`${url}/rest/v1/${table}?on_conflict=period_key`, {
       method: 'POST',
       headers: {
@@ -4069,6 +4078,10 @@ async function saveCurrentPeriodToSupabase(silent = false) {
         total_actual: totAct,
         total_budget: totBud,
         total_lm: totLm,
+        active_coa_count: activeCoaCount,
+        over_budget_count: overBudCoaCount,
+        variance_budget: varBudTotal,
+        variance_lm: varLmTotal,
         report_payload: {
           rows: state.rows,
           periodLabel: getPeriodLabelFromKey(periodKey),
@@ -4121,44 +4134,176 @@ async function loadPeriodFromSupabase(periodKey, notifyIfMissing = true) {
   }
 }
 
-async function syncAllPeriodsFromSupabase() {
+async function syncAllPeriodsFromSupabase(showFeedback = true) {
   const { url, key, table } = getSupabaseCreds();
+  const statusEl = document.getElementById('cloudStatusPill');
   try {
-    const res = await fetch(`${url}/rest/v1/${table}?select=*`, {
-      headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
-    });
-    if (!res.ok) return;
-    const rows = await res.json();
-    rows.forEach(r => {
-      if (r.period_key && r.report_payload && Array.isArray(r.report_payload.rows)) {
-        archiveStore[r.period_key] = {
-          rows: r.report_payload.rows,
-          periodLabel: getPeriodLabelFromKey(r.period_key),
-          misLoaded: !!r.report_payload.misLoaded,
-          mtdLoaded: !!r.report_payload.mtdLoaded,
-          lmLoaded: !!r.report_payload.lmLoaded,
-          updatedAt: r.updated_at || new Date().toISOString()
-        };
+    if (statusEl) statusEl.textContent = 'Supabase Pulling...';
+    const res = await fetch(`${url}/rest/v1/${table}?select=*&order=period_key.desc`, {
+      headers: {
+        'apikey': key,
+        'Authorization': `Bearer ${key}`,
+        'Accept': 'application/json'
       }
     });
+    if (!res.ok) {
+      const errText = await res.text();
+      if (statusEl) statusEl.textContent = `Supabase Error (${res.status})`;
+      if (showFeedback) showToast('Gagal tarik dari Supabase (' + res.status + '): ' + errText.slice(0, 120));
+      return { ok: false, count: 0 };
+    }
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      if (statusEl) statusEl.textContent = 'Supabase: 0 Rows';
+      if (showFeedback) showToast('Tidak ada baris data di tabel Supabase (' + table + ').');
+      return { ok: true, count: 0 };
+    }
+
+    let importedCount = 0;
+    const activeKey = getActivePeriodKey();
+    let matchedActivePayload = null;
+    let latestPayload = null;
+
+    rows.forEach(r => {
+      const pKey = String(r.period_key || '').trim();
+      let payload = r.report_payload;
+      if (typeof payload === 'string') {
+        try { payload = JSON.parse(payload); } catch (e) { payload = null; }
+      }
+      if (pKey && payload && Array.isArray(payload.rows) && payload.rows.length > 0) {
+        const normRows = EMPTY_TEMPLATE.map(tmpl => {
+          const found = payload.rows.find(x => x.coa === tmpl.coa || x.name === tmpl.name) || {};
+          return {
+            ...tmpl,
+            ...found,
+            actual: Number(found.actual) || 0,
+            budget: Number(found.budget) || 0,
+            lm: Number(found.lm) || 0,
+            ly: Number(found.ly) || 0,
+            items: Array.isArray(found.items) ? found.items : [],
+            lmItems: Array.isArray(found.lmItems) ? found.lmItems : []
+          };
+        });
+        archiveStore[pKey] = {
+          rows: normRows,
+          periodLabel: getPeriodLabelFromKey(pKey),
+          misLoaded: payload.misLoaded !== undefined ? !!payload.misLoaded : normRows.some(x => x.actual > 0 || x.budget > 0 || x.lm > 0),
+          mtdLoaded: payload.mtdLoaded !== undefined ? !!payload.mtdLoaded : normRows.some(x => x.items.length > 0),
+          lmLoaded:  payload.lmLoaded  !== undefined ? !!payload.lmLoaded  : normRows.some(x => x.lmItems.length > 0),
+          pnlData: payload.pnlData || (pKey === '2026-11' ? createSampleNov2026PnlBundle() : createEmptyPnlBundle()),
+          updatedAt: r.updated_at || new Date().toISOString()
+        };
+        importedCount++;
+        if (pKey === activeKey) {
+          matchedActivePayload = { key: pKey, rec: archiveStore[pKey] };
+        }
+        if (!latestPayload) {
+          latestPayload = { key: pKey, rec: archiveStore[pKey] };
+        }
+      }
+    });
+
     localStorage.setItem(STORAGE_KEY_ARCHIVE, JSON.stringify(archiveStore));
+
+    const chosen = matchedActivePayload || latestPayload;
+    if (chosen) {
+      const [cy, cm] = chosen.key.split('-');
+      if (document.getElementById('filterYear') && cy) document.getElementById('filterYear').value = cy;
+      if (document.getElementById('filterMonth') && cm) document.getElementById('filterMonth').value = cm;
+      localStorage.setItem(STORAGE_KEY_ACTIVE, chosen.key);
+      state.rows = JSON.parse(JSON.stringify(chosen.rec.rows));
+      state.periodLabel = chosen.rec.periodLabel;
+      state.misLoaded = !!chosen.rec.misLoaded;
+      state.mtdLoaded = !!chosen.rec.mtdLoaded;
+      state.lmLoaded = !!chosen.rec.lmLoaded;
+      state.pnlData = JSON.parse(JSON.stringify(chosen.rec.pnlData || createEmptyPnlBundle()));
+    }
+
+    renderAll();
     if (!document.getElementById('viewRangeSummary').classList.contains('hidden')) renderRangeSummary();
-  } catch (e) {}
+    if (!document.getElementById('viewPnlMaster').classList.contains('hidden')) renderPnlMaster();
+    if (statusEl) statusEl.textContent = `Supabase Pulled (${importedCount} periods)`;
+    if (showFeedback) {
+      showToast(`Berhasil menarik & menampilkan ${importedCount} periode dari Supabase (${chosen ? chosen.key : activeKey})!`);
+    }
+    return { ok: true, count: importedCount };
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'Supabase Fetch Failed';
+    if (showFeedback) showToast('Error tarik data Supabase (cek CORS / koneksi / RLS): ' + err.message);
+    return { ok: false, count: 0 };
+  }
 }
 
 // =========================================================================
 // EXCEL (.XLSX) READER & PRECISION MIS / OUTGOING PARSERS
 // =========================================================================
+function parseCsvOrDelimitedText(text) {
+  const lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  const firstNonEmpty = lines.find(l => l.trim().length > 0) || '';
+  const delim = (firstNonEmpty.split(';').length > firstNonEmpty.split(',').length) ? ';' : ',';
+  const rows = [];
+  lines.forEach(line => {
+    if (!line.trim()) return;
+    const cells = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else { inQuotes = !inQuotes; }
+      } else if (ch === delim && !inQuotes) {
+        cells.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cells.push(cur.trim());
+    const parsedCells = cells.map(c => {
+      const cleanNum = c.replace(/[(),\sRpIDR]/gi, '');
+      if (cleanNum !== '' && !isNaN(Number(cleanNum)) && /^[0-9.,()\s-]+$/.test(c.trim())) {
+        const isNeg = c.trim().startsWith('(') && c.trim().endsWith(')');
+        return isNeg ? -Number(cleanNum) : Number(cleanNum);
+      }
+      return c;
+    });
+    rows.push(parsedCells);
+  });
+  return { Sheet1: rows };
+}
+
 async function readXlsxFile(file) {
   const buf = await file.arrayBuffer();
   const bytes = new Uint8Array(buf);
   const view = new DataView(buf);
 
+  // If file is CSV or HTML/XML table exported as .xls/.xlsx, parse gracefully instead of throwing
+  const fName = String(file.name || '').toLowerCase();
+  const headerAscii = new TextDecoder('utf-8').decode(bytes.subarray(0, Math.min(256, bytes.length))).trim();
+  if (fName.endsWith('.csv') || headerAscii.startsWith('<!DOCTYPE') || headerAscii.startsWith('<html') || headerAscii.startsWith('<table')) {
+    if (headerAscii.startsWith('<')) {
+      const doc = new DOMParser().parseFromString(headerAscii.length === 256 ? new TextDecoder('utf-8').decode(bytes) : headerAscii, 'text/html');
+      const rows = [];
+      doc.querySelectorAll('tr').forEach(tr => {
+        const r = [];
+        tr.querySelectorAll('th,td').forEach(td => r.push(td.textContent.trim()));
+        if (r.length) rows.push(r);
+      });
+      return { Sheet1: rows };
+    }
+    return parseCsvOrDelimitedText(new TextDecoder('utf-8').decode(bytes));
+  }
+
   let eocdOffset = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
     if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
   }
-  if (eocdOffset === -1) throw new Error('Invalid .xlsx file.');
+  if (eocdOffset === -1) {
+    // Fallback: try parsing as CSV/text if not a ZIP-based OOXML .xlsx
+    const txt = new TextDecoder('utf-8').decode(bytes);
+    if (txt.includes(',') || txt.includes(';')) return parseCsvOrDelimitedText(txt);
+    throw new Error('File bukan format ZIP .xlsx yang valid (coba Save As -> Excel Workbook .xlsx).');
+  }
 
   const totalEntries = view.getUint16(eocdOffset + 10, true);
   const cdOffset = view.getUint32(eocdOffset + 16, true);
@@ -5566,49 +5711,296 @@ function exportFullPnlWorkbook() {
   }
 }
 
+const EXPENSE_NAME_TO_COA = {
+  'guest supplies': '544-675',
+  'f&b - guest supplies': '544-675',
+  'cleaning supplies': '544-676',
+  'f&b - cleaning supplies': '544-676',
+  'printing & stationary': '544-679',
+  'printing & stationery': '544-679',
+  'f&b - printing & stationary': '544-679',
+  'kitchen supplies': '544-681',
+  'f&b - kitchen supplies': '544-681',
+  'decoration & florist': '544-682',
+  'decoration & flowers': '544-682',
+  'f&b - decoration & florist': '544-682',
+  'competitorsurvey': '544-683',
+  'competitor survey': '544-683',
+  'spoilage': '544-685',
+  'product testing': '544-686',
+  'f&b - product testing': '544-686',
+  'travelling expenses': '544-687',
+  'traveling expenses': '544-687',
+  'music & entertainment': '544-688',
+  'f&b - music & entertainment': '544-688',
+  'telephone & fax': '544-689',
+  'f&b - telephone & fax': '544-689',
+  'kitchen fuel': '544-691',
+  'f&b - kitchen fuel': '544-691',
+  'laundry - uniform': '544-692',
+  'uniform cleaning': '544-692',
+  'f&b - uniform cleaning': '544-692',
+  'laundry - fb laundry': '544-697',
+  'laundry - f&b laundry': '544-697',
+  'laundry - f&b linen': '544-697',
+  'f&b - laundry - f&b linen': '544-697',
+  'banquet expenses': '544-694',
+  'transportation': '544-695',
+  'f&b - transportation': '544-695',
+  'kitchen utensil': '544-696',
+  'kitchen utensils': '544-696',
+  'medical check up': '544-698',
+  'freelance / casual': '544-700',
+  'f&b - freelance / casual': '544-700',
+  'freelance': '544-700',
+  'casual': '544-700',
+  'f&b postage & courier': '544-703',
+  'postage & courier': '544-703',
+  'f&b - postage & courier': '544-703',
+  'internet service': '544-704',
+  'entertaint check': '544-706',
+  'entertainment check': '544-706',
+  'f&b - entertaint check': '544-706',
+  'officer check': '544-707',
+  'f&b - officer check': '544-707',
+  'other expenses outside': '544-708',
+  'other expenses': '544-999',
+  'f&b - other expenses': '544-999'
+};
+
+function extractCoaCodeFromText(text) {
+  const s = String(text || '').trim();
+  if (!s) return null;
+  const m = s.match(/\b(544[-–.\s]?\d{3}|\d{3}-\d{3})\b/);
+  if (m) return m[1].replace(/[–.\s]+/g, '-');
+  const norm = s.toLowerCase().replace(/\s+/g, ' ');
+  if (EXPENSE_NAME_TO_COA[norm]) return EXPENSE_NAME_TO_COA[norm];
+  return null;
+}
+
+function parseEmbeddedRemarkLines(rawText) {
+  const txt = String(rawText || '').trim();
+  if (!txt) return [];
+  const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const out = [];
+  for (const line of lines) {
+    let amt = 0;
+    const colonMatch = line.match(/[:=]\s*(?:rp\.?|idr)?\s*([0-9][0-9.,\s]*)$/i);
+    const idrMatch   = line.match(/\b(?:rp\.?|idr)\s*([0-9][0-9.,\s]*)$/i);
+    const tailNum    = line.match(/(?:^|\s)([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]+)?|[0-9]{4,}(?:\.[0-9]+)?)$/);
+
+    const numCandidate = (colonMatch && colonMatch[1]) || (idrMatch && idrMatch[1]) || (tailNum && tailNum[1]);
+    if (numCandidate) {
+      const parsedN = parseMisCellNumber(numCandidate);
+      if (parsedN !== null && Math.abs(parsedN) >= 1) amt = parsedN;
+    }
+
+    let descPart = line
+      .replace(/[:=]\s*(?:rp\.?|idr)?\s*[0-9][0-9.,\s]*$/i, '')
+      .replace(/\b(?:rp\.?|idr)\s*[0-9][0-9.,\s]*$/i, '')
+      .replace(/\s+[0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]+)?$/, '')
+      .trim();
+    if (!descPart) descPart = line;
+
+    let unit = 'TRX';
+    let qty = 1;
+    const parenUnit = descPart.match(/\(\s*([0-9.,]+)\s*([a-zA-Z]+)\s*\)/);
+    if (parenUnit) {
+      qty = parseMisCellNumber(parenUnit[1]) || 1;
+      unit = parenUnit[2].trim();
+    }
+
+    out.push({ desc: descPart, unit, qty, amount: amt });
+  }
+  return out;
+}
+
+function parseFlexibleOutgoingSheet(rows) {
+  const parsedByCoa = {};
+  let currentCoa = null;
+  let hasExplicitHeader = false;
+  let descCol = -1;
+  let amtCol = -1;
+  let qtyCol = -1;
+  let unitCol = -1;
+
+  for (let i = 0; i < Math.min(rows.length, 45); i++) {
+    const r = rows[i] || [];
+    r.forEach((cell, cIdx) => {
+      const t = String(cell || '').trim().toLowerCase();
+      if (descCol === -1 && /^(description|desc|item|remark|remarks|uraian|nama barang)$/.test(t)) {
+        descCol = cIdx;
+      }
+      if (amtCol === -1 && /^(amount|total|total amount|net amount|nilai|jumlah|idr)$/.test(t)) {
+        amtCol = cIdx;
+      }
+      if (qtyCol === -1 && /^(qty|quantity|outgoing quantity|vol|volume)$/.test(t)) {
+        qtyCol = cIdx;
+      }
+      if (unitCol === -1 && /^(unit|uom|satuan)$/.test(t)) {
+        unitCol = cIdx;
+      }
+    });
+    const rowLower = r.map(x => String(x || '').trim().toLowerCase());
+    if (rowLower.includes('description') && rowLower.includes('amount')) {
+      hasExplicitHeader = true;
+    }
+  }
+
+  for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+    const r = rows[rIdx];
+    if (!r || !r.length) continue;
+
+    const c1 = r[1], c2 = r[2], c5 = r[5], c6 = r[6], c7 = r[7], c8 = r[8], c9 = r[9], c10 = r[10], c11 = r[11];
+    const c1Str = String(c1 || '').trim();
+    const c2Str = String(c2 || '').trim();
+    const c5Str = String(c5 || '').trim();
+    const c6Str = String(c6 || '').trim();
+
+    // Detect COA header row (e.g., c1='544-675', c2='F&B - Guest Supplies' with empty c6)
+    const coaMatch1 = c1Str.match(/\b(\d{3}-\d{3})\b/);
+    const coaMatch2 = c2Str.match(/\b(\d{3}-\d{3})\b/);
+    if (((c1 === null || c1 === undefined || c1Str === '') && coaMatch2 && !c6Str) ||
+        (coaMatch1 && !c6Str && !c5Str)) {
+      currentCoa = coaMatch2 ? coaMatch2[1] : coaMatch1[1];
+      if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
+      continue;
+    }
+
+    // Also support generic COA header rows in any column when no item description is present
+    let genericCoa = null;
+    for (let c = 0; c < r.length; c++) {
+      const m = String(r[c] || '').trim().match(/\b(544[-–.\s]?\d{3}|\d{3}-\d{3})\b/);
+      if (m && !c6Str && !c5Str) {
+        genericCoa = m[1].replace(/[–.\s]+/g, '-');
+        break;
+      }
+    }
+    if (genericCoa && !c6Str && !c5Str) {
+      currentCoa = genericCoa;
+      if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
+      continue;
+    }
+
+    // Subtotal row
+    const rowJoinedLower = r.map(x => String(x || '').trim().toLowerCase()).join(' | ');
+    if (c6Str.toLowerCase().includes('subtotal') || String(r[4] || '').toLowerCase().includes('subtotal') || /\bsubtotal\b/.test(rowJoinedLower)) {
+      const subCand = (typeof c10 === 'number' && c10 !== 0) ? c10 :
+                      ((typeof c11 === 'number' && c11 !== 0) ? c11 :
+                      ((typeof c8 === 'number' && c8 !== 0) ? c8 : parseMisCellNumber(c10 || c11 || c8)));
+      if (currentCoa && typeof subCand === 'number' && !Number.isNaN(subCand) && subCand !== 0) {
+        parsedByCoa[currentCoa].subtotal = subCand;
+      }
+      continue;
+    }
+
+    if (!currentCoa) continue;
+    if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
+
+    // Case 1: Standard Stocks Consumption List / Outgoing layout (c6 = Description, c7 = Unit, c8 = Outgoing Qty, c9 = Avg Price, c10 = Amount)
+    if (hasExplicitHeader && c6Str && !c6Str.startsWith('---') && !/^description$/i.test(c6Str)) {
+      const qty = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 1);
+      const amt = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
+      const unit = c7 && String(c7).trim() ? String(c7).trim() : 'PCS';
+      parsedByCoa[currentCoa].items.push({ desc: c6Str, unit, qty: qty || 1, amount: amt });
+      continue;
+    }
+
+    // Case 2: Non-stock / Journal / Casual / Payment row inside Outgoing sheet (c5 = Article/Remark description, c8 = Amount, c9 = Refund, c10 = Running balance)
+    if (hasExplicitHeader && (!c6Str || c6Str === '') && c5Str && !c5Str.startsWith('---')) {
+      const v8  = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 0);
+      const v9  = typeof c9 === 'number' ? c9 : (parseMisCellNumber(c9) || 0);
+      const v10 = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
+      let amt = 0;
+      if (v8 !== 0) amt = v8;
+      else if (v9 !== 0) amt = -Math.abs(v9);
+      else amt = v10;
+      parsedByCoa[currentCoa].items.push({ desc: c5Str, unit: 'TRX', qty: 1, amount: amt });
+      continue;
+    }
+
+    // Case 3: Flexible fallback for custom Outgoing Excel sheets
+    let desc = '';
+    if (descCol !== -1 && r[descCol] !== null && r[descCol] !== undefined) {
+      desc = String(r[descCol]).trim();
+    }
+    if (!desc) {
+      let bestLen = 0;
+      for (let c = 0; c < r.length; c++) {
+        const val = r[c];
+        if (typeof val === 'string') {
+          const trimmed = val.trim();
+          const numCheck = parseMisCellNumber(trimmed);
+          if (trimmed.length >= 2 && (numCheck === null || /^[a-zA-Z]/.test(trimmed)) && !extractCoaCodeFromText(trimmed) && !trimmed.startsWith('---')) {
+            if (trimmed.length > bestLen) {
+              bestLen = trimmed.length;
+              desc = trimmed;
+            }
+          }
+        }
+      }
+    }
+    if (!desc || desc.startsWith('---') || /^(desc|description|item|remark|remarks|coa|account|no|qty|amount|total)$/i.test(desc)) {
+      continue;
+    }
+
+    let amt = 0;
+    if (amtCol !== -1 && parseMisCellNumber(r[amtCol]) !== null && parseMisCellNumber(r[amtCol]) !== 0) {
+      amt = parseMisCellNumber(r[amtCol]);
+    } else if (typeof c10 === 'number' && c10 !== 0) {
+      amt = c10;
+    } else if (typeof c11 === 'number' && c11 !== 0) {
+      amt = c11;
+    } else if (typeof c8 === 'number' && c8 !== 0) {
+      amt = c8;
+    }
+
+    const itemQty = (qtyCol !== -1 && parseMisCellNumber(r[qtyCol])) ? (parseMisCellNumber(r[qtyCol]) || 1) : ((typeof c8 === 'number' && c8 > 0) ? c8 : 1);
+    const unit = (unitCol !== -1 && r[unitCol]) ? String(r[unitCol]).trim() : ((c7 && typeof c7 === 'string' && c7.trim()) ? c7.trim() : 'TRX');
+
+    if (desc.includes('\n')) {
+      const embedded = parseEmbeddedRemarkLines(desc);
+      embedded.forEach(em => {
+        if (em.amount !== 0 || amt !== 0) {
+          parsedByCoa[currentCoa].items.push({
+            desc: em.desc,
+            unit: em.unit,
+            qty: em.qty,
+            amount: em.amount !== 0 ? em.amount : amt
+          });
+        }
+      });
+    } else if (desc && (amt !== 0 || itemQty > 0)) {
+      parsedByCoa[currentCoa].items.push({ desc, unit, qty: itemQty, amount: amt });
+    }
+  }
+
+  return parsedByCoa;
+}
+
 async function handleOutgoingUpload(e, targetType) {
   const file = e.target.files[0];
   if (!file) return;
   try {
     const sheets = await readXlsxFile(file);
-    const fbSheetName = Object.keys(sheets).find(k => k.trim().toUpperCase() === 'FB') || Object.keys(sheets)[0];
-    const rows = sheets[fbSheetName] || [];
-    const parsedByCoa = {};
-    let currentCoa = null;
+    const sNames = Object.keys(sheets);
+    detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
 
-    rows.forEach(r => {
-      if (!r || !r.length) return;
-      const c1 = r[0], c2 = r[1], c6 = r[5], c7 = r[6], c8 = r[7], c9 = r[8], c10 = r[9], c11 = r[10];
-      const c2Str = String(c2 || '').trim();
-      const c7Str = String(c7 || '').trim();
+    const orderedSheets = [
+      ...sNames.filter(k => /^(fb|f&b|outgoing|expense)/i.test(k.trim())),
+      ...sNames.filter(k => !/^(fb|f&b|outgoing|expense)/i.test(k.trim()))
+    ];
 
-      if ((c1 === null || c1 === undefined || c1 === '') && /^\d{3}-\d{3}/.test(c2Str)) {
-        currentCoa = c2Str.split(/\s+/)[0];
-        if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
-        return;
+    let parsedByCoa = {};
+    for (const sName of orderedSheets) {
+      const candidate = parseFlexibleOutgoingSheet(sheets[sName] || []);
+      const candCount = Object.keys(candidate).filter(k => (candidate[k].items || []).length > 0).length;
+      const curCount  = Object.keys(parsedByCoa).filter(k => (parsedByCoa[k].items || []).length > 0).length;
+      if (candCount > curCount) {
+        parsedByCoa = candidate;
       }
-      if (c7Str.toLowerCase().includes('subtotal') || String(r[4] || '').toLowerCase().includes('subtotal')) {
-        if (currentCoa && typeof c11 === 'number') parsedByCoa[currentCoa].subtotal = c11;
-        return;
-      }
-      if (currentCoa && c7Str && !c7Str.startsWith('---')) {
-        const qty = typeof c9 === 'number' ? c9 : 0;
-        const avg = typeof c10 === 'number' ? c10 : 0;
-        const col11 = typeof c11 === 'number' ? c11 : 0;
-        let amt = 0, itemQty = 1, unit = 'TRX';
-
-        if (c6 !== null && c6 !== undefined && c6 !== '') {
-          amt = col11; itemQty = qty; unit = String(c8 || 'PCS').trim();
-        } else {
-          if (qty === 0 && avg !== 0) amt = -avg;
-          else if (qty !== 0 && avg === 0) amt = qty;
-          else if (qty === 0 && avg === 0 && col11 !== 0) amt = col11;
-          else if (col11 < 0 && qty === 0) amt = col11;
-          else amt = (qty - avg) !== 0 ? (qty - avg) : col11;
-        }
-        parsedByCoa[currentCoa].items.push({ desc: c7Str, unit, qty: itemQty, amount: amt });
-      }
-    });
+      if (candCount >= 5 && /^(fb|f&b)$/i.test(sName.trim())) break;
+    }
 
     let updatedCoas = 0;
     const syncActual = document.getElementById('chkSyncActual').checked;
@@ -5623,7 +6015,6 @@ async function handleOutgoingUpload(e, targetType) {
           targetRow.items = top10;
           if ((!state.misLoaded || syncActual) && info.subtotal > 0) targetRow.actual = Math.round(info.subtotal);
         } else {
-          // Keep ALL LM items (not sliced to 10) so 1:1 matching finds every item in LM!
           targetRow.lmItems = sortedAll;
           if (!state.misLoaded && info.subtotal > 0) targetRow.lm = Math.round(info.subtotal);
         }
@@ -5637,7 +6028,7 @@ async function handleOutgoingUpload(e, targetType) {
     persistLocal();
     renderAll();
     saveCurrentPeriodToSupabase(true);
-    showToast(`Loaded Top-10 ${targetType.toUpperCase()} items for ${updatedCoas} accounts (${state.periodLabel})!`);
+    showToast(`Loaded ${targetType.toUpperCase()} items for ${updatedCoas} accounts (${state.periodLabel})!`);
   } catch (err) {
     showToast('Outgoing upload error: ' + err.message);
   }
@@ -6728,6 +7119,85 @@ function onPpt50MetaChange() {
   if (!document.getElementById('viewPpt').classList.contains('hidden')) renderPptPreview();
 }
 
+function detectAndApplyPeriodFromUpload(fileName, sNames, sheets) {
+  const monthRegexMap = [
+    { code: '01', rx: /(JANUARI|JANUARY|JAN)/i },
+    { code: '02', rx: /(FEBRUARI|FEBRUARY|FEB)/i },
+    { code: '03', rx: /(MARET|MARCH|MAR)/i },
+    { code: '04', rx: /(APRIL|APR)/i },
+    { code: '05', rx: /(MEI|MAY)/i },
+    { code: '06', rx: /(JUNI|JUNE|JUN)/i },
+    { code: '07', rx: /(JULI|JULY|JUL)/i },
+    { code: '08', rx: /(AGUSTUS|AUGUST|AGU|AUG)/i },
+    { code: '09', rx: /(SEPTEMBER|SEP|SEPT)/i },
+    { code: '10', rx: /(OKTOBER|OCTOBER|OKT|OCT)/i },
+    { code: '11', rx: /(NOVEMBER|NOV)/i },
+    { code: '12', rx: /(DESEMBER|DECEMBER|DES|DEC)/i }
+  ];
+
+  // Search sheet names first (excluding 2025/LY sheet names if both exist), then first 10 rows of sheets, then fileName
+  const primarySheets = (sNames || []).filter(n => !/2025|LAST YEAR|LY/i.test(n));
+  const searchPool = [...primarySheets, ...(sNames || []), String(fileName || '')];
+
+  let foundMonth = null;
+  let foundYear  = null;
+
+  for (const cand of searchPool) {
+    if (!foundYear) {
+      const ym = String(cand).match(/\b(202[4-9]|2030)\b/);
+      if (ym) foundYear = ym[1];
+    }
+    if (!foundMonth) {
+      for (const mObj of monthRegexMap) {
+        if (mObj.rx.test(String(cand))) {
+          foundMonth = mObj.code;
+          break;
+        }
+      }
+    }
+    if (foundMonth && foundYear) break;
+  }
+
+  // Also check top rows of sheets for period text
+  if (!foundMonth || !foundYear) {
+    for (const sName of primarySheets) {
+      const rList = (sheets && sheets[sName]) ? sheets[sName].slice(0, 8) : [];
+      for (const row of rList) {
+        const lineStr = (row || []).map(x => String(x || '')).join(' ');
+        if (!foundYear) {
+          const ym = lineStr.match(/\b(202[4-9]|2030)\b/);
+          if (ym) foundYear = ym[1];
+        }
+        if (!foundMonth) {
+          for (const mObj of monthRegexMap) {
+            if (mObj.rx.test(lineStr)) {
+              foundMonth = mObj.code;
+              break;
+            }
+          }
+        }
+        if (foundMonth && foundYear) break;
+      }
+      if (foundMonth && foundYear) break;
+    }
+  }
+
+  if (foundMonth || foundYear) {
+    const mSel = document.getElementById('filterMonth');
+    const ySel = document.getElementById('filterYear');
+    if (foundMonth && mSel) mSel.value = foundMonth;
+    if (foundYear  && ySel) ySel.value = foundYear;
+    const newKey = getActivePeriodKey();
+    state.periodLabel = getPeriodLabelFromKey(newKey);
+    if (document.getElementById('repFromMonth')) document.getElementById('repFromMonth').value = mSel ? mSel.value : '11';
+    if (document.getElementById('repToMonth'))   document.getElementById('repToMonth').value   = mSel ? mSel.value : '11';
+    localStorage.setItem(STORAGE_KEY_ACTIVE, newKey);
+    return newKey;
+  }
+  return getActivePeriodKey();
+}
+
+
 initPpt50Studio();
 persistLocal();
 renderAll();
@@ -6811,83 +7281,6 @@ initPpt50Studio();
 
 
 
-function detectAndApplyPeriodFromUpload(fileName, sNames, sheets) {
-  const monthRegexMap = [
-    { code: '01', rx: /(JANUARI|JANUARY|JAN)/i },
-    { code: '02', rx: /(FEBRUARI|FEBRUARY|FEB)/i },
-    { code: '03', rx: /(MARET|MARCH|MAR)/i },
-    { code: '04', rx: /(APRIL|APR)/i },
-    { code: '05', rx: /(MEI|MAY)/i },
-    { code: '06', rx: /(JUNI|JUNE|JUN)/i },
-    { code: '07', rx: /(JULI|JULY|JUL)/i },
-    { code: '08', rx: /(AGUSTUS|AUGUST|AGU|AUG)/i },
-    { code: '09', rx: /(SEPTEMBER|SEP|SEPT)/i },
-    { code: '10', rx: /(OKTOBER|OCTOBER|OKT|OCT)/i },
-    { code: '11', rx: /(NOVEMBER|NOV)/i },
-    { code: '12', rx: /(DESEMBER|DECEMBER|DES|DEC)/i }
-  ];
-
-  // Search sheet names first (excluding 2025/LY sheet names if both exist), then first 10 rows of sheets, then fileName
-  const primarySheets = (sNames || []).filter(n => !/2025|LAST YEAR|LY/i.test(n));
-  const searchPool = [...primarySheets, ...(sNames || []), String(fileName || '')];
-
-  let foundMonth = null;
-  let foundYear  = null;
-
-  for (const cand of searchPool) {
-    if (!foundYear) {
-      const ym = String(cand).match(/\b(202[4-9]|2030)\b/);
-      if (ym) foundYear = ym[1];
-    }
-    if (!foundMonth) {
-      for (const mObj of monthRegexMap) {
-        if (mObj.rx.test(String(cand))) {
-          foundMonth = mObj.code;
-          break;
-        }
-      }
-    }
-    if (foundMonth && foundYear) break;
-  }
-
-  // Also check top rows of sheets for period text
-  if (!foundMonth || !foundYear) {
-    for (const sName of primarySheets) {
-      const rList = (sheets && sheets[sName]) ? sheets[sName].slice(0, 8) : [];
-      for (const row of rList) {
-        const lineStr = (row || []).map(x => String(x || '')).join(' ');
-        if (!foundYear) {
-          const ym = lineStr.match(/\b(202[4-9]|2030)\b/);
-          if (ym) foundYear = ym[1];
-        }
-        if (!foundMonth) {
-          for (const mObj of monthRegexMap) {
-            if (mObj.rx.test(lineStr)) {
-              foundMonth = mObj.code;
-              break;
-            }
-          }
-        }
-        if (foundMonth && foundYear) break;
-      }
-      if (foundMonth && foundYear) break;
-    }
-  }
-
-  if (foundMonth || foundYear) {
-    const mSel = document.getElementById('filterMonth');
-    const ySel = document.getElementById('filterYear');
-    if (foundMonth && mSel) mSel.value = foundMonth;
-    if (foundYear  && ySel) ySel.value = foundYear;
-    const newKey = getActivePeriodKey();
-    state.periodLabel = getPeriodLabelFromKey(newKey);
-    if (document.getElementById('repFromMonth')) document.getElementById('repFromMonth').value = mSel ? mSel.value : '11';
-    if (document.getElementById('repToMonth'))   document.getElementById('repToMonth').value   = mSel ? mSel.value : '11';
-    localStorage.setItem(STORAGE_KEY_ACTIVE, newKey);
-    return newKey;
-  }
-  return getActivePeriodKey();
-}
 
 async function handlePnlUpload(e) {
   const file = e.target.files[0];
