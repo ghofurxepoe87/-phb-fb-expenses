@@ -940,7 +940,6 @@
       <button type="button" class="btn btn-mis" id="btnUploadMis" onclick="triggerUploadIfUnlocked('mis', 'fileMis')">📂 Upload MIS</button>
       <button type="button" class="btn btn-mtd" id="btnUploadMtd" onclick="triggerUploadIfUnlocked('mtd', 'fileMtd')">📥 Outgoing MTD</button>
       <button type="button" class="btn btn-lm" id="btnUploadLm" onclick="triggerUploadIfUnlocked('lm', 'fileLm')">📥 Outgoing LM</button>
-      <button type="button" class="btn" style="background:#0284C7;color:#fff;border-color:#0369A1;" id="btnQuickPullCloud" onclick="syncAllPeriodsFromSupabase(true)">☁️ Pull Supabase</button>
       <button type="button" class="btn btn-save-cloud" id="btnQuickSaveCloud" onclick="saveCurrentPeriodToSupabase()">☁️ Save Period</button>
       <button type="button" class="btn btn-xlsx" id="btnDownloadExcel" onclick="exportExcelWorkbook()">📊 Download Excel</button>
       <button type="button" class="btn" style="background:#0EA5E9;color:#fff;border-color:#0284C7;" id="btnUploadDrrMtd" onclick="triggerUploadIfUnlocked('drrMtd', 'fileDrrMtd')">📈 DRR MTD</button>
@@ -2007,9 +2006,6 @@ function syncUploadLockState() {
 function updateHeaderStatus() {
   const sBadge = document.getElementById('syncBadge');
   const parts = [];
-  if (state.pnlData && state.pnlData.pnlUploaded && state.pnlData.uploadedFileName) {
-    parts.push('P&L: ' + state.pnlData.uploadedFileName + ' ✓');
-  }
   if (state.misLoaded) parts.push('MIS ✓');
   if (state.mtdLoaded) parts.push('MTD ✓');
   if (state.lmLoaded)  parts.push('LM ✓');
@@ -4067,21 +4063,12 @@ async function saveCurrentPeriodToSupabase(silent = false) {
         'Content-Type': 'application/json',
         'Prefer': 'resolution=merge-duplicates,return=representation'
       },
-      const activeCoaCount = state.rows.filter(r => (Number(r.actual) || 0) > 0).length;
-      const overBudCoaCount = state.rows.filter(r => (Number(r.actual) || 0) > (Number(r.budget) || 0) && (Number(r.budget) || 0) > 0).length;
-      const varBudTotal = totAct - totBud;
-      const varLmTotal  = totAct - totLm;
-
       body: JSON.stringify([{
         period_key: periodKey,
         period_label: getPeriodLabelFromKey(periodKey),
         total_actual: totAct,
         total_budget: totBud,
         total_lm: totLm,
-        active_coa_count: activeCoaCount,
-        over_budget_count: overBudCoaCount,
-        variance_budget: varBudTotal,
-        variance_lm: varLmTotal,
         report_payload: {
           rows: state.rows,
           periodLabel: getPeriodLabelFromKey(periodKey),
@@ -4134,176 +4121,44 @@ async function loadPeriodFromSupabase(periodKey, notifyIfMissing = true) {
   }
 }
 
-async function syncAllPeriodsFromSupabase(showFeedback = true) {
+async function syncAllPeriodsFromSupabase() {
   const { url, key, table } = getSupabaseCreds();
-  const statusEl = document.getElementById('cloudStatusPill');
   try {
-    if (statusEl) statusEl.textContent = 'Supabase Pulling...';
-    const res = await fetch(`${url}/rest/v1/${table}?select=*&order=period_key.desc`, {
-      headers: {
-        'apikey': key,
-        'Authorization': `Bearer ${key}`,
-        'Accept': 'application/json'
-      }
+    const res = await fetch(`${url}/rest/v1/${table}?select=*`, {
+      headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
     });
-    if (!res.ok) {
-      const errText = await res.text();
-      if (statusEl) statusEl.textContent = `Supabase Error (${res.status})`;
-      if (showFeedback) showToast('Gagal tarik dari Supabase (' + res.status + '): ' + errText.slice(0, 120));
-      return { ok: false, count: 0 };
-    }
+    if (!res.ok) return;
     const rows = await res.json();
-    if (!Array.isArray(rows) || rows.length === 0) {
-      if (statusEl) statusEl.textContent = 'Supabase: 0 Rows';
-      if (showFeedback) showToast('Tidak ada baris data di tabel Supabase (' + table + ').');
-      return { ok: true, count: 0 };
-    }
-
-    let importedCount = 0;
-    const activeKey = getActivePeriodKey();
-    let matchedActivePayload = null;
-    let latestPayload = null;
-
     rows.forEach(r => {
-      const pKey = String(r.period_key || '').trim();
-      let payload = r.report_payload;
-      if (typeof payload === 'string') {
-        try { payload = JSON.parse(payload); } catch (e) { payload = null; }
-      }
-      if (pKey && payload && Array.isArray(payload.rows) && payload.rows.length > 0) {
-        const normRows = EMPTY_TEMPLATE.map(tmpl => {
-          const found = payload.rows.find(x => x.coa === tmpl.coa || x.name === tmpl.name) || {};
-          return {
-            ...tmpl,
-            ...found,
-            actual: Number(found.actual) || 0,
-            budget: Number(found.budget) || 0,
-            lm: Number(found.lm) || 0,
-            ly: Number(found.ly) || 0,
-            items: Array.isArray(found.items) ? found.items : [],
-            lmItems: Array.isArray(found.lmItems) ? found.lmItems : []
-          };
-        });
-        archiveStore[pKey] = {
-          rows: normRows,
-          periodLabel: getPeriodLabelFromKey(pKey),
-          misLoaded: payload.misLoaded !== undefined ? !!payload.misLoaded : normRows.some(x => x.actual > 0 || x.budget > 0 || x.lm > 0),
-          mtdLoaded: payload.mtdLoaded !== undefined ? !!payload.mtdLoaded : normRows.some(x => x.items.length > 0),
-          lmLoaded:  payload.lmLoaded  !== undefined ? !!payload.lmLoaded  : normRows.some(x => x.lmItems.length > 0),
-          pnlData: payload.pnlData || (pKey === '2026-11' ? createSampleNov2026PnlBundle() : createEmptyPnlBundle()),
+      if (r.period_key && r.report_payload && Array.isArray(r.report_payload.rows)) {
+        archiveStore[r.period_key] = {
+          rows: r.report_payload.rows,
+          periodLabel: getPeriodLabelFromKey(r.period_key),
+          misLoaded: !!r.report_payload.misLoaded,
+          mtdLoaded: !!r.report_payload.mtdLoaded,
+          lmLoaded: !!r.report_payload.lmLoaded,
           updatedAt: r.updated_at || new Date().toISOString()
         };
-        importedCount++;
-        if (pKey === activeKey) {
-          matchedActivePayload = { key: pKey, rec: archiveStore[pKey] };
-        }
-        if (!latestPayload) {
-          latestPayload = { key: pKey, rec: archiveStore[pKey] };
-        }
       }
     });
-
     localStorage.setItem(STORAGE_KEY_ARCHIVE, JSON.stringify(archiveStore));
-
-    const chosen = matchedActivePayload || latestPayload;
-    if (chosen) {
-      const [cy, cm] = chosen.key.split('-');
-      if (document.getElementById('filterYear') && cy) document.getElementById('filterYear').value = cy;
-      if (document.getElementById('filterMonth') && cm) document.getElementById('filterMonth').value = cm;
-      localStorage.setItem(STORAGE_KEY_ACTIVE, chosen.key);
-      state.rows = JSON.parse(JSON.stringify(chosen.rec.rows));
-      state.periodLabel = chosen.rec.periodLabel;
-      state.misLoaded = !!chosen.rec.misLoaded;
-      state.mtdLoaded = !!chosen.rec.mtdLoaded;
-      state.lmLoaded = !!chosen.rec.lmLoaded;
-      state.pnlData = JSON.parse(JSON.stringify(chosen.rec.pnlData || createEmptyPnlBundle()));
-    }
-
-    renderAll();
     if (!document.getElementById('viewRangeSummary').classList.contains('hidden')) renderRangeSummary();
-    if (!document.getElementById('viewPnlMaster').classList.contains('hidden')) renderPnlMaster();
-    if (statusEl) statusEl.textContent = `Supabase Pulled (${importedCount} periods)`;
-    if (showFeedback) {
-      showToast(`Berhasil menarik & menampilkan ${importedCount} periode dari Supabase (${chosen ? chosen.key : activeKey})!`);
-    }
-    return { ok: true, count: importedCount };
-  } catch (err) {
-    if (statusEl) statusEl.textContent = 'Supabase Fetch Failed';
-    if (showFeedback) showToast('Error tarik data Supabase (cek CORS / koneksi / RLS): ' + err.message);
-    return { ok: false, count: 0 };
-  }
+  } catch (e) {}
 }
 
 // =========================================================================
 // EXCEL (.XLSX) READER & PRECISION MIS / OUTGOING PARSERS
 // =========================================================================
-function parseCsvOrDelimitedText(text) {
-  const lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
-  const firstNonEmpty = lines.find(l => l.trim().length > 0) || '';
-  const delim = (firstNonEmpty.split(';').length > firstNonEmpty.split(',').length) ? ';' : ',';
-  const rows = [];
-  lines.forEach(line => {
-    if (!line.trim()) return;
-    const cells = [];
-    let cur = '', inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-        else { inQuotes = !inQuotes; }
-      } else if (ch === delim && !inQuotes) {
-        cells.push(cur.trim());
-        cur = '';
-      } else {
-        cur += ch;
-      }
-    }
-    cells.push(cur.trim());
-    const parsedCells = cells.map(c => {
-      const cleanNum = c.replace(/[(),\sRpIDR]/gi, '');
-      if (cleanNum !== '' && !isNaN(Number(cleanNum)) && /^[0-9.,()\s-]+$/.test(c.trim())) {
-        const isNeg = c.trim().startsWith('(') && c.trim().endsWith(')');
-        return isNeg ? -Number(cleanNum) : Number(cleanNum);
-      }
-      return c;
-    });
-    rows.push(parsedCells);
-  });
-  return { Sheet1: rows };
-}
-
 async function readXlsxFile(file) {
   const buf = await file.arrayBuffer();
   const bytes = new Uint8Array(buf);
   const view = new DataView(buf);
 
-  // If file is CSV or HTML/XML table exported as .xls/.xlsx, parse gracefully instead of throwing
-  const fName = String(file.name || '').toLowerCase();
-  const headerAscii = new TextDecoder('utf-8').decode(bytes.subarray(0, Math.min(256, bytes.length))).trim();
-  if (fName.endsWith('.csv') || headerAscii.startsWith('<!DOCTYPE') || headerAscii.startsWith('<html') || headerAscii.startsWith('<table')) {
-    if (headerAscii.startsWith('<')) {
-      const doc = new DOMParser().parseFromString(headerAscii.length === 256 ? new TextDecoder('utf-8').decode(bytes) : headerAscii, 'text/html');
-      const rows = [];
-      doc.querySelectorAll('tr').forEach(tr => {
-        const r = [];
-        tr.querySelectorAll('th,td').forEach(td => r.push(td.textContent.trim()));
-        if (r.length) rows.push(r);
-      });
-      return { Sheet1: rows };
-    }
-    return parseCsvOrDelimitedText(new TextDecoder('utf-8').decode(bytes));
-  }
-
   let eocdOffset = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
     if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
   }
-  if (eocdOffset === -1) {
-    // Fallback: try parsing as CSV/text if not a ZIP-based OOXML .xlsx
-    const txt = new TextDecoder('utf-8').decode(bytes);
-    if (txt.includes(',') || txt.includes(';')) return parseCsvOrDelimitedText(txt);
-    throw new Error('File bukan format ZIP .xlsx yang valid (coba Save As -> Excel Workbook .xlsx).');
-  }
+  if (eocdOffset === -1) throw new Error('Invalid .xlsx file.');
 
   const totalEntries = view.getUint16(eocdOffset + 10, true);
   const cdOffset = view.getUint32(eocdOffset + 16, true);
@@ -5724,16 +5579,11 @@ async function handleOutgoingUpload(e, targetType) {
     rows.forEach(r => {
       if (!r || !r.length) return;
       const c1 = r[0], c2 = r[1], c6 = r[5], c7 = r[6], c8 = r[7], c9 = r[8], c10 = r[9], c11 = r[10];
-      const c1Str = String(c1 || '').trim();
       const c2Str = String(c2 || '').trim();
       const c7Str = String(c7 || '').trim();
 
-      // Detect COA header row (e.g., 544-675 ... in col 1, col 0, or col 2 when no item description is in col 6)
-      const coaMatch1 = c2Str.match(/\b(\d{3}-\d{3})\b/);
-      const coaMatch0 = c1Str.match(/\b(\d{3}-\d{3})\b/);
-      const isHeaderRow = (!c7Str || c7Str.toLowerCase().includes('desc') || c7Str.toLowerCase().includes('remark')) && (coaMatch1 || coaMatch0);
-      if (((c1 === null || c1 === undefined || c1 === '') && coaMatch1) || isHeaderRow) {
-        currentCoa = (coaMatch1 ? coaMatch1[1] : coaMatch0[1]);
+      if ((c1 === null || c1 === undefined || c1 === '') && /^\d{3}-\d{3}/.test(c2Str)) {
+        currentCoa = c2Str.split(/\s+/)[0];
         if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
         return;
       }
