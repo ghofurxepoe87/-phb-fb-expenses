@@ -940,6 +940,7 @@
       <button type="button" class="btn btn-mis" id="btnUploadMis" onclick="triggerUploadIfUnlocked('mis', 'fileMis')">📂 Upload MIS</button>
       <button type="button" class="btn btn-mtd" id="btnUploadMtd" onclick="triggerUploadIfUnlocked('mtd', 'fileMtd')">📥 Outgoing MTD</button>
       <button type="button" class="btn btn-lm" id="btnUploadLm" onclick="triggerUploadIfUnlocked('lm', 'fileLm')">📥 Outgoing LM</button>
+      <button type="button" class="btn" style="background:#0284C7;color:#fff;border-color:#0369A1;" id="btnQuickPullCloud" onclick="syncAllPeriodsFromSupabase(true)">☁️ Pull Supabase</button>
       <button type="button" class="btn btn-save-cloud" id="btnQuickSaveCloud" onclick="saveCurrentPeriodToSupabase()">☁️ Save Period</button>
       <button type="button" class="btn btn-xlsx" id="btnDownloadExcel" onclick="exportExcelWorkbook()">📊 Download Excel</button>
       <button type="button" class="btn" style="background:#0EA5E9;color:#fff;border-color:#0284C7;" id="btnUploadDrrMtd" onclick="triggerUploadIfUnlocked('drrMtd', 'fileDrrMtd')">📈 DRR MTD</button>
@@ -4133,29 +4134,104 @@ async function loadPeriodFromSupabase(periodKey, notifyIfMissing = true) {
   }
 }
 
-async function syncAllPeriodsFromSupabase() {
+async function syncAllPeriodsFromSupabase(showFeedback = true) {
   const { url, key, table } = getSupabaseCreds();
+  const statusEl = document.getElementById('cloudStatusPill');
   try {
-    const res = await fetch(`${url}/rest/v1/${table}?select=*`, {
-      headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
-    });
-    if (!res.ok) return;
-    const rows = await res.json();
-    rows.forEach(r => {
-      if (r.period_key && r.report_payload && Array.isArray(r.report_payload.rows)) {
-        archiveStore[r.period_key] = {
-          rows: r.report_payload.rows,
-          periodLabel: getPeriodLabelFromKey(r.period_key),
-          misLoaded: !!r.report_payload.misLoaded,
-          mtdLoaded: !!r.report_payload.mtdLoaded,
-          lmLoaded: !!r.report_payload.lmLoaded,
-          updatedAt: r.updated_at || new Date().toISOString()
-        };
+    if (statusEl) statusEl.textContent = 'Supabase Pulling...';
+    const res = await fetch(`${url}/rest/v1/${table}?select=*&order=period_key.desc`, {
+      headers: {
+        'apikey': key,
+        'Authorization': `Bearer ${key}`,
+        'Accept': 'application/json'
       }
     });
+    if (!res.ok) {
+      const errText = await res.text();
+      if (statusEl) statusEl.textContent = `Supabase Error (${res.status})`;
+      if (showFeedback) showToast('Gagal tarik dari Supabase (' + res.status + '): ' + errText.slice(0, 120));
+      return { ok: false, count: 0 };
+    }
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      if (statusEl) statusEl.textContent = 'Supabase: 0 Rows';
+      if (showFeedback) showToast('Tidak ada baris data di tabel Supabase (' + table + ').');
+      return { ok: true, count: 0 };
+    }
+
+    let importedCount = 0;
+    const activeKey = getActivePeriodKey();
+    let matchedActivePayload = null;
+    let latestPayload = null;
+
+    rows.forEach(r => {
+      const pKey = String(r.period_key || '').trim();
+      let payload = r.report_payload;
+      if (typeof payload === 'string') {
+        try { payload = JSON.parse(payload); } catch (e) { payload = null; }
+      }
+      if (pKey && payload && Array.isArray(payload.rows) && payload.rows.length > 0) {
+        const normRows = EMPTY_TEMPLATE.map(tmpl => {
+          const found = payload.rows.find(x => x.coa === tmpl.coa || x.name === tmpl.name) || {};
+          return {
+            ...tmpl,
+            ...found,
+            actual: Number(found.actual) || 0,
+            budget: Number(found.budget) || 0,
+            lm: Number(found.lm) || 0,
+            ly: Number(found.ly) || 0,
+            items: Array.isArray(found.items) ? found.items : [],
+            lmItems: Array.isArray(found.lmItems) ? found.lmItems : []
+          };
+        });
+        archiveStore[pKey] = {
+          rows: normRows,
+          periodLabel: getPeriodLabelFromKey(pKey),
+          misLoaded: payload.misLoaded !== undefined ? !!payload.misLoaded : normRows.some(x => x.actual > 0 || x.budget > 0 || x.lm > 0),
+          mtdLoaded: payload.mtdLoaded !== undefined ? !!payload.mtdLoaded : normRows.some(x => x.items.length > 0),
+          lmLoaded:  payload.lmLoaded  !== undefined ? !!payload.lmLoaded  : normRows.some(x => x.lmItems.length > 0),
+          pnlData: payload.pnlData || (pKey === '2026-11' ? createSampleNov2026PnlBundle() : createEmptyPnlBundle()),
+          updatedAt: r.updated_at || new Date().toISOString()
+        };
+        importedCount++;
+        if (pKey === activeKey) {
+          matchedActivePayload = { key: pKey, rec: archiveStore[pKey] };
+        }
+        if (!latestPayload) {
+          latestPayload = { key: pKey, rec: archiveStore[pKey] };
+        }
+      }
+    });
+
     localStorage.setItem(STORAGE_KEY_ARCHIVE, JSON.stringify(archiveStore));
+
+    const chosen = matchedActivePayload || latestPayload;
+    if (chosen) {
+      const [cy, cm] = chosen.key.split('-');
+      if (document.getElementById('filterYear') && cy) document.getElementById('filterYear').value = cy;
+      if (document.getElementById('filterMonth') && cm) document.getElementById('filterMonth').value = cm;
+      localStorage.setItem(STORAGE_KEY_ACTIVE, chosen.key);
+      state.rows = JSON.parse(JSON.stringify(chosen.rec.rows));
+      state.periodLabel = chosen.rec.periodLabel;
+      state.misLoaded = !!chosen.rec.misLoaded;
+      state.mtdLoaded = !!chosen.rec.mtdLoaded;
+      state.lmLoaded = !!chosen.rec.lmLoaded;
+      state.pnlData = JSON.parse(JSON.stringify(chosen.rec.pnlData || createEmptyPnlBundle()));
+    }
+
+    renderAll();
     if (!document.getElementById('viewRangeSummary').classList.contains('hidden')) renderRangeSummary();
-  } catch (e) {}
+    if (!document.getElementById('viewPnlMaster').classList.contains('hidden')) renderPnlMaster();
+    if (statusEl) statusEl.textContent = `Supabase Pulled (${importedCount} periods)`;
+    if (showFeedback) {
+      showToast(`Berhasil menarik & menampilkan ${importedCount} periode dari Supabase (${chosen ? chosen.key : activeKey})!`);
+    }
+    return { ok: true, count: importedCount };
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'Supabase Fetch Failed';
+    if (showFeedback) showToast('Error tarik data Supabase (cek CORS / koneksi / RLS): ' + err.message);
+    return { ok: false, count: 0 };
+  }
 }
 
 // =========================================================================
