@@ -1840,7 +1840,8 @@ function findMatchingLmItem(mtdItem, lmList) {
     let common = 0;
     t1.forEach(w => { if (t2.has(w)) common++; });
     const score = common / Math.min(t1.size, t2.size);
-    if (common >= 1 && score >= 0.5 && score > bestScore) {
+    const minReqCommon = (t1.size === 1 && t2.size === 1) ? 1 : 2;
+    if (common >= minReqCommon && score >= 0.5 && score > bestScore) {
       bestScore = score;
       best = cand;
     }
@@ -6281,7 +6282,8 @@ async function handleOutgoingUpload(e, targetType) {
     persistLocal();
     renderAll();
     saveCurrentPeriodToSupabase(true);
-    showToast(`Loaded ${targetType.toUpperCase()} items for ${updatedCoas} accounts (${state.periodLabel})!`);
+    const modeNote = targetType === 'lm' ? ` [LM comparison for ${state.periodLabel}]` : '';
+    showToast(`Loaded ${targetType.toUpperCase()} items for ${updatedCoas} accounts (${state.periodLabel})${modeNote}!`);
   } catch (err) {
     showToast('Outgoing upload error: ' + err.message);
   } finally {
