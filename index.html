@@ -1805,57 +1805,95 @@ function consolidateItemsList(coa, itemsList) {
     .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
 }
 
-function findMatchingLmItem(mtdItem, lmList, rankIdx = -1) {
+function cleanSubjectKey(desc) {
+  return String(desc || '')
+    .toUpperCase()
+    .replace(/\bAPM\s*[0-9.]+\b/g, ' ')
+    .replace(/\b(PAYMENT|BAYAR|FEE|HONOR|HONORARIUM|SEWA|RENTAL|REFILL|CA|JV|ADJ|COST|OF|PERIODE|PERIOD|BULAN|MONTH|FOR|THE|IN|TO|AND|DAN|PT|CV|TBK)\b/g, ' ')
+    .replace(/\b(JANUARI|FEBRUARI|MARET|APRIL|MEI|JUNI|JULI|AGUSTUS|SEPTEMBER|OKTOBER|OTKOBER|NOVEMBER|DESEMBER|JAN|FEB|MAR|APR|JUN|JUL|AGU|SEP|SEPT|OKT|OCT|NOV|DES|DEC|OCTOBER|DECEMBER)\b/g, ' ')
+    .replace(/\b202[0-9]\b/g, ' ')
+    .replace(/\(\s*\d+\s*(HARI|DAYS|DAY)\s*\)/gi, ' ')
+    .replace(/\b\d{1,2}\s*[-–&,to]+\s*\d{1,2}\b/gi, ' ')
+    .replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' ')
+    .replace(/\b\d+(\.\d+)?\b/g, ' ')
+    .replace(/ROFFTOP/g, 'ROOFTOP')
+    .replace(/[^A-Z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function findMatchingLmItem(mtdItem, lmList, rankIdx = -1, usedLmIndices = null) {
   if (!lmList || !lmList.length) return null;
-  const sortedLm = [...lmList].sort((a, b) => Math.abs(Number(b.amount) || 0) - Math.abs(Number(a.amount) || 0));
+  const indexedLm = lmList
+    .map((item, idx) => ({ item, origIdx: idx }))
+    .sort((a, b) => Math.abs(Number(b.item.amount) || 0) - Math.abs(Number(a.item.amount) || 0));
+
+  const isAvail = (origIdx) => !usedLmIndices || !usedLmIndices.has(origIdx);
+  const claim = (entry, matchType, rankNo = 0) => {
+    if (usedLmIndices) usedLmIndices.add(entry.origIdx);
+    return { ...entry.item, _matchType: matchType, _rankNo: rankNo, _rankTotal: indexedLm.length };
+  };
 
   if (mtdItem) {
-    const exact = sortedLm.find(x => x.desc.trim().toUpperCase() === mtdItem.desc.trim().toUpperCase());
-    if (exact) return { ...exact, _matchType: 'exact' };
+    const mtdSubj = cleanSubjectKey(mtdItem.desc);
+    const mtdNorm = normalizeDescKey(mtdItem.desc);
 
-    const mtdMeta = getConsolidatedItemMeta('544-700', mtdItem.desc);
-    if (mtdMeta.key.startsWith('GROUP_CASUAL_')) {
-      const grpHit = sortedLm.find(x => getConsolidatedItemMeta('544-700', x.desc).key === mtdMeta.key);
-      if (grpHit) return { ...grpHit, _matchType: 'exact' };
-    }
-
-    const normTarget = normalizeDescKey(mtdItem.desc);
-    if (normTarget) {
-      const normMatch = sortedLm.find(x => normalizeDescKey(x.desc) === normTarget);
-      if (normMatch) return { ...normMatch, _matchType: 'exact' };
-
-      const subMatch = sortedLm.find(x => {
-        const nc = normalizeDescKey(x.desc);
-        return nc.length >= 3 && normTarget.length >= 3 && (nc.includes(normTarget) || normTarget.includes(nc));
-      });
-      if (subMatch) return { ...subMatch, _matchType: 'exact' };
-
-      const genericOutletWords = new Set(['ROOFTOP', 'BARIUM', 'CANTON', 'PALLADIUM', 'LOUNGE', 'TERRACE', 'HARI', 'DAYS', 'PAYMENT', 'APM', 'JANUARI', 'FEBRUARI', 'DESEMBER', 'OKTOBER']);
-      const t1All = normTarget.split(' ').filter(w => w.length >= 2);
-      const t1 = new Set(t1All.filter(w => !genericOutletWords.has(w)));
-      if (t1.size > 0) {
-        let best = null, bestScore = 0;
-        for (const cand of sortedLm) {
-          const t2All = normalizeDescKey(cand.desc).split(' ').filter(w => w.length >= 2);
-          const t2 = new Set(t2All.filter(w => !genericOutletWords.has(w)));
-          if (t2.size === 0) continue;
-          let common = 0;
-          t1.forEach(w => { if (t2.has(w)) common++; });
-          const score = common / Math.min(t1.size, t2.size);
-          const minReqCommon = (t1.size === 1 && t2.size === 1) ? 1 : 2;
-          if (common >= minReqCommon && score >= 0.5 && score > bestScore) {
-            bestScore = score;
-            best = cand;
-          }
-        }
-        if (best) return { ...best, _matchType: 'exact' };
+    // 1. Exact or cleaned subject match among UNUSED LM items
+    for (const entry of indexedLm) {
+      if (!isAvail(entry.origIdx)) continue;
+      const lmSubj = cleanSubjectKey(entry.item.desc);
+      const lmNorm = normalizeDescKey(entry.item.desc);
+      if (
+        (mtdSubj && lmSubj && mtdSubj === lmSubj) ||
+        (mtdNorm && lmNorm && mtdNorm === lmNorm) ||
+        entry.item.desc.trim().toUpperCase() === mtdItem.desc.trim().toUpperCase()
+      ) {
+        return claim(entry, 'exact');
       }
     }
+
+    // 2. Casual group match among UNUSED LM items
+    const mtdMeta = getConsolidatedItemMeta('544-700', mtdItem.desc);
+    if (mtdMeta.key.startsWith('GROUP_CASUAL_')) {
+      for (const entry of indexedLm) {
+        if (!isAvail(entry.origIdx)) continue;
+        if (getConsolidatedItemMeta('544-700', entry.item.desc).key === mtdMeta.key) {
+          return claim(entry, 'exact');
+        }
+      }
+    }
+
+    // 3. Token overlap match among UNUSED LM items (excluding generic outlet/day words)
+    const genericWords = new Set(['ROOFTOP', 'BARIUM', 'CANTON', 'PALLADIUM', 'LOUNGE', 'TERRACE', 'HARI', 'DAYS', 'DAY', 'BAND', 'ELECTONE', 'PIANIST', 'DJ', 'SOUNDMAN']);
+    const t1 = new Set((mtdSubj || mtdNorm).split(' ').filter(w => w.length >= 3 && !genericWords.has(w)));
+    if (t1.size > 0) {
+      let bestEntry = null, bestScore = 0;
+      for (const entry of indexedLm) {
+        if (!isAvail(entry.origIdx)) continue;
+        const candSubj = cleanSubjectKey(entry.item.desc) || normalizeDescKey(entry.item.desc);
+        const t2 = new Set(candSubj.split(' ').filter(w => w.length >= 3 && !genericWords.has(w)));
+        if (t2.size === 0) continue;
+        let common = 0;
+        t1.forEach(w => { if (t2.has(w)) common++; });
+        const score = common / Math.min(t1.size, t2.size);
+        if (common >= 1 && score >= 0.6 && score > bestScore) {
+          bestScore = score;
+          bestEntry = entry;
+        }
+      }
+      if (bestEntry) return claim(bestEntry, 'exact');
+    }
+
+    // No matching LM item found for this specific MTD item -> return null so unrelated LM items are not forced onto it
+    return null;
   }
 
-  // Fallback: rank-ordered pairing from highest (#1) to lowest (#10) when no exact same-item match is found
-  if (typeof rankIdx === 'number' && rankIdx >= 0 && rankIdx < sortedLm.length) {
-    return { ...sortedLm[rankIdx], _matchType: 'rank', _rankNo: rankIdx + 1, _rankTotal: sortedLm.length };
+  // When mtdItem is null (e.g. extra LM items beyond MTD count), show unused LM item at rankIdx if available
+  if (typeof rankIdx === 'number' && rankIdx >= 0 && rankIdx < indexedLm.length) {
+    const entry = indexedLm[rankIdx];
+    if (entry && isAvail(entry.origIdx)) {
+      return claim(entry, 'rank', rankIdx + 1);
+    }
   }
   return null;
 }
@@ -2335,6 +2373,7 @@ function renderAll() {
       .sort((a, b) => Math.abs(Number(b.amount) || 0) - Math.abs(Number(a.amount) || 0))
       .slice(0, 10);
     const totalSubRows = Math.max(1, top10.length, consolidatedLm.length);
+    const usedLmIndices = new Set();
 
     if (fIdx > 0 && top10.length > 0) {
       html += `
@@ -2363,8 +2402,8 @@ function renderAll() {
     for (let i = 0; i < totalSubRows; i++) {
       const mtdItem = top10[i] || null;
       const lmMatch = mtdItem
-        ? findMatchingLmItem(mtdItem, consolidatedLm, i)
-        : (consolidatedLm[i] ? { ...consolidatedLm[i], _matchType: 'rank', _rankNo: i + 1, _rankTotal: consolidatedLm.length } : null);
+        ? findMatchingLmItem(mtdItem, consolidatedLm, i, usedLmIndices)
+        : findMatchingLmItem(null, consolidatedLm, i, usedLmIndices);
 
       let remActHtml = '<span style="color:#94A3B8;">-</span>';
       let remLmHtml  = '<span style="color:#94A3B8;">-</span>';
@@ -6151,9 +6190,17 @@ function parseFlexibleOutgoingSheet(rows) {
         : ((c1Str && !c1Str.startsWith('---') && !/^0003\b/i.test(c1Str) && !/\d{3}-\d{3}/.test(c1Str)) ? c1Str : ''));
 
     if ((!c6Str || c6Str === '') && fallbackJournalDesc) {
+      let rightNum = 0;
+      for (let c = r.length - 1; c > 4; c--) {
+        const nVal = typeof r[c] === 'number' ? r[c] : parseMisCellNumber(r[c]);
+        if (typeof nVal === 'number' && !Number.isNaN(nVal) && nVal !== 0) {
+          rightNum = nVal;
+          break;
+        }
+      }
       const v8  = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 0);
       const v9  = typeof c9 === 'number' ? c9 : (parseMisCellNumber(c9) || 0);
-      const v10 = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
+      const v10 = (typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0)) || rightNum;
 
       const prevBal = parsedByCoa[currentCoa]._lastRunningBal || 0;
       let amt = 0;
