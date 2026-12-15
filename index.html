@@ -6184,12 +6184,15 @@ function parseFlexibleOutgoingSheet(rows) {
       let qty = 1;
       let amt = 0;
 
-      if (valCol10 !== 0) {
+      if (isTrxUnit && valCol8 !== 0) {
+        // In TRX / Music & Entertainment sheets, Col I (r[8]) is the per-item IDR amount and Col K (r[10]) is often a cumulative running balance
+        amt = valCol8;
+        qty = 1;
+      } else if (valCol10 !== 0) {
         amt = valCol10;
         qty = isTrxUnit ? 1 : (valCol8 || 1);
       } else if (valCol8 !== 0) {
-        // When Col K (r[10]) is empty and Col I (r[8]) holds the amount (like TRX or Music & Entertainment Col I)
-        if (isTrxUnit || Math.abs(valCol8) >= 1000) {
+        if (Math.abs(valCol8) >= 1000) {
           amt = valCol8;
           qty = 1;
         } else {
