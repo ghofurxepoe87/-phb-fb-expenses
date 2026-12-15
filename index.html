@@ -4293,7 +4293,7 @@ async function syncAllPeriodsFromSupabase(showFeedback = true) {
 
     localStorage.setItem(STORAGE_KEY_ARCHIVE, JSON.stringify(archiveStore));
 
-    const chosen = matchedActivePayload || latestPayload;
+    const chosen = matchedActivePayload || (showFeedback ? latestPayload : null);
     if (chosen) {
       const [cy, cm] = chosen.key.split('-');
       if (document.getElementById('filterYear') && cy) document.getElementById('filterYear').value = cy;
