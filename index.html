@@ -6137,6 +6137,70 @@ function parseFlexibleOutgoingSheet(rows) {
   return parsedByCoa;
 }
 
+async function handleOutgoingUpload(e, targetType) {
+  const file = e && e.target && e.target.files ? e.target.files[0] : null;
+  if (!file) return;
+  try {
+    const sheets = await readXlsxFile(file);
+    const sNames = Object.keys(sheets);
+    if (typeof detectAndApplyPeriodFromUpload === 'function') {
+      detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
+    }
+    if (typeof smartAutoDetectPeriodFromDates === 'function') {
+      smartAutoDetectPeriodFromDates(sheets);
+    }
+
+    const orderedSheets = [
+      ...sNames.filter(k => /^(fb|f&b|outgoing|expense|jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)/i.test(k.trim())),
+      ...sNames.filter(k => !/^(fb|f&b|outgoing|expense|jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)/i.test(k.trim()))
+    ];
+
+    let parsedByCoa = {};
+    for (const sName of orderedSheets) {
+      const candidate = parseFlexibleOutgoingSheet(sheets[sName] || []);
+      const candCount = Object.keys(candidate).filter(k => (candidate[k].items || []).length > 0).length;
+      const curCount  = Object.keys(parsedByCoa).filter(k => (parsedByCoa[k].items || []).length > 0).length;
+      if (candCount > curCount) {
+        parsedByCoa = candidate;
+      }
+      if (candCount >= 5 && /^(fb|f&b)$/i.test(sName.trim())) break;
+    }
+
+    let updatedCoas = 0;
+    const syncChk = document.getElementById('chkSyncActual');
+    const syncActual = !!(syncChk && syncChk.checked);
+
+    Object.entries(parsedByCoa).forEach(([coa, info]) => {
+      const sortedAll = consolidateItemsList(coa, info.items);
+      const top10 = sortedAll.slice(0, 10);
+
+      const targetRow = state.rows.find(x => x.coa === coa);
+      if (targetRow) {
+        if (targetType === 'mtd') {
+          targetRow.items = top10;
+          if ((!state.misLoaded || syncActual) && info.subtotal > 0) targetRow.actual = Math.round(info.subtotal);
+        } else {
+          targetRow.lmItems = sortedAll;
+          if (!state.misLoaded && info.subtotal > 0) targetRow.lm = Math.round(info.subtotal);
+        }
+        updatedCoas++;
+      }
+    });
+
+    if (targetType === 'mtd') { state.mtdLoaded = true; }
+    else { state.lmLoaded = true; }
+
+    persistLocal();
+    renderAll();
+    saveCurrentPeriodToSupabase(true);
+    showToast(`Loaded ${targetType.toUpperCase()} items for ${updatedCoas} accounts (${state.periodLabel})!`);
+  } catch (err) {
+    showToast('Outgoing upload error: ' + err.message);
+  } finally {
+    if (e && e.target) e.target.value = '';
+  }
+}
+
 function exportExcelWorkbook() {
   try {
     const eff = getEffectiveReportRows();
