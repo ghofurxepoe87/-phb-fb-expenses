@@ -6029,9 +6029,13 @@ function parseFlexibleOutgoingSheet(rows) {
     }
 
     // Case 2: Non-stock / Journal / Amortisasi / Casual / Payment / Refund row inside Outgoing sheet
-    const fallbackJournalDesc = (c5Str && !c5Str.startsWith('---'))
-      ? c5Str
-      : ((c1Str && !c1Str.startsWith('---') && !/^0003\b/i.test(c1Str) && !/\d{3}-\d{3}/.test(c1Str)) ? c1Str : '');
+    const c4Str = String(r[4] || '').trim();
+    const isDeptOrSubLabel = /^(food & beverage|f&b|subtotal|total|none|front office|housekeeping|engineering|hrd|s&m|a&g|ldry|health club)$/i.test(c4Str);
+    const fallbackJournalDesc = (c4Str && !c4Str.startsWith('---') && !isDeptOrSubLabel && !/^\d{3}-\d{3}$/.test(c4Str))
+      ? c4Str
+      : ((c5Str && !c5Str.startsWith('---'))
+        ? c5Str
+        : ((c1Str && !c1Str.startsWith('---') && !/^0003\b/i.test(c1Str) && !/\d{3}-\d{3}/.test(c1Str)) ? c1Str : ''));
 
     if (hasExplicitHeader && (!c6Str || c6Str === '') && fallbackJournalDesc) {
       const v8  = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 0);
@@ -6054,7 +6058,6 @@ function parseFlexibleOutgoingSheet(rows) {
           amt = -Math.abs(v8);
         }
       } else {
-        // Normal non-stock / casual / JV row: v8 is the transaction amount; v10 is running balance
         if (v8 !== 0) {
           amt = v8;
         } else if (v10 !== 0 && prevBal !== 0 && Math.abs(v10) >= Math.abs(prevBal)) {
