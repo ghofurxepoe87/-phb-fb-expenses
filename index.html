@@ -2375,22 +2375,21 @@ function renderAll() {
       }
 
       if (lmMatch && lmMatch.amount > 0) {
-          const diffItem = mtdItem.amount - lmMatch.amount;
-          const pctItem = Math.round((diffItem / lmMatch.amount) * 100);
+        const lmQtyStr = lmMatch.unit !== 'TRX' ? ` ${Number(lmMatch.qty).toLocaleString('en-US')} ${escHtml(lmMatch.unit).toLowerCase()}` : (Number(lmMatch.qty) > 1 ? ` (${Number(lmMatch.qty)} trx)` : '');
+        if (mtdItem) {
+          const diffItem = Number(mtdItem.amount || 0) - Number(lmMatch.amount || 0);
+          const pctItem = Math.round((diffItem / Number(lmMatch.amount)) * 100);
           const badgeCls = pctItem < 0 ? 'down' : (pctItem > 0 ? 'up' : 'flat');
           const pctLabel = pctItem > 0 ? `+${pctItem}%` : `${pctItem}%`;
-          const lmQtyStr = lmMatch.unit !== 'TRX' ? ` ${Number(lmMatch.qty).toLocaleString('en-US')} ${escHtml(lmMatch.unit).toLowerCase()}` : (Number(lmMatch.qty) > 1 ? ` (${Number(lmMatch.qty)} trx)` : '');
-          if (mtdItem) {
-            const rankTag = lmMatch._matchType === 'rank' ? ` <span class="badge-diff flat">LM #${lmMatch._rankNo}</span>` : '';
-            remLmHtml = `<span class="remark-item-title">${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span><span class="badge-diff ${badgeCls}">${pctLabel}</span>${rankTag}`;
-          } else {
-            remLmHtml = `<span class="remark-item-title">${i + 1}. ${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span> <span class="badge-diff flat">LM #${i + 1}</span>`;
-          }
-        } else if (mtdItem && row.lmItems && row.lmItems.length > 0) {
-          remLmHtml = `<span class="remark-item-title">${escHtml(mtdItem.desc)}</span> | <span class="remark-meta"><b>IDR 0</b></span> <span class="badge-diff flat">${currentLang === 'en' ? 'New in MTD' : 'Baru di MTD'}</span>`;
+          const rankTag = lmMatch._matchType === 'rank' ? ` <span class="badge-diff flat">LM #${lmMatch._rankNo}</span>` : '';
+          remLmHtml = `<span class="remark-item-title">${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span><span class="badge-diff ${badgeCls}">${pctLabel}</span>${rankTag}`;
         } else {
-          remLmHtml = `<span style="color:#94A3B8;">-</span>`;
+          remLmHtml = `<span class="remark-item-title">${i + 1}. ${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span> <span class="badge-diff flat">LM #${i + 1}</span>`;
         }
+      } else if (mtdItem && row.lmItems && row.lmItems.length > 0) {
+        remLmHtml = `<span class="remark-item-title">${escHtml(mtdItem.desc)}</span> | <span class="remark-meta"><b>IDR 0</b></span> <span class="badge-diff flat">${currentLang === 'en' ? 'New in MTD' : 'Baru di MTD'}</span>`;
+      } else {
+        remLmHtml = `<span style="color:#94A3B8;">-</span>`;
       }
 
       if (i === 0) {
