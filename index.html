@@ -1828,16 +1828,19 @@ function findMatchingLmItem(mtdItem, lmList) {
   });
   if (subMatch) return subMatch;
 
-  const t1 = new Set(normTarget.split(' ').filter(w => w.length >= 2));
+  const genericOutletWords = new Set(['ROOFTOP', 'BARIUM', 'CANTON', 'PALLADIUM', 'LOUNGE', 'TERRACE', 'HARI', 'DAYS', 'PAYMENT', 'APM', 'JANUARI', 'FEBRUARI', 'DESEMBER', 'OKTOBER']);
+  const t1All = normTarget.split(' ').filter(w => w.length >= 2);
+  const t1 = new Set(t1All.filter(w => !genericOutletWords.has(w)));
   if (t1.size === 0) return null;
   let best = null, bestScore = 0;
   for (const cand of lmList) {
-    const t2 = new Set(normalizeDescKey(cand.desc).split(' ').filter(w => w.length >= 2));
+    const t2All = normalizeDescKey(cand.desc).split(' ').filter(w => w.length >= 2);
+    const t2 = new Set(t2All.filter(w => !genericOutletWords.has(w)));
     if (t2.size === 0) continue;
     let common = 0;
     t1.forEach(w => { if (t2.has(w)) common++; });
     const score = common / Math.min(t1.size, t2.size);
-    if (score >= 0.5 && common >= 1 && score > bestScore) {
+    if (common >= 1 && score >= 0.5 && score > bestScore) {
       bestScore = score;
       best = cand;
     }
