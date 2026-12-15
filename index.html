@@ -6263,6 +6263,12 @@ async function handleOutgoingUpload(e, targetType) {
     const syncChk = document.getElementById('chkSyncActual');
     const syncActual = !!(syncChk && syncChk.checked);
 
+    if (targetType === 'mtd') {
+      state.rows.forEach(r => { r.items = []; });
+    } else {
+      state.rows.forEach(r => { r.lmItems = []; });
+    }
+
     Object.entries(parsedByCoa).forEach(([coa, info]) => {
       const sortedAll = consolidateItemsList(coa, info.items);
       const top10 = sortedAll.slice(0, 10);
