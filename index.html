@@ -5815,6 +5815,110 @@ function parseEmbeddedRemarkLines(rawText) {
   return out;
 }
 
+const SMART_COA_KEYWORDS = {
+  '544-675': ['guest supplies', 'guest supply', 'amenities', 'snack box', 'lunch box', 'air mineral', 'tissue', 'napkin', 'sugar sachet', 'stirrer', 'coaster'],
+  '544-676': ['cleaning supplies', 'cleaning supply', 'chemical', 'nobla', 'diverse', 'trash bag', 'gloves', 'sponge', 'sunlight', 'dishwash'],
+  '544-679': ['printing', 'stationary', 'stationery', 'telstruk', 'placemate', 'sertifikat', 'slip order', 'kertas a4', 'tinta', 'pita epson'],
+  '544-681': ['kitchen supplies', 'kitchen supply', 'wrapping', 'opp logo', 'impraboard', 'kertas roti', 'aluminium foil', 'diva cup', 'plastik gula'],
+  '544-682': ['decoration', 'florist', 'flowers', 'sterofoam', 'plywood', 'bunga', 'pita', 'lilin', 'dekorasi', 'cat mowilex'],
+  '544-683': ['competitor survey', 'competitorsurvey', 'survey kompetitor'],
+  '544-685': ['spoilage', 'expired', 'rusak', 'buang'],
+  '544-686': ['product testing', 'food tasting', 'testing', 'uji coba'],
+  '544-687': ['travelling', 'traveling', 'perjalanan dinas', 'sppd'],
+  '544-688': ['music', 'entertainment', 'band', 'electone', 'fdj', 'soundman', 'pianist', 'hiburan'],
+  '544-689': ['telephone', 'telepon', 'fax', 'telkomsel', 'line edc', 'tlpn'],
+  '544-691': ['kitchen fuel', 'fuel', 'cng', 'lpg', 'sterno', 'arang', 'hi cook', 'gas'],
+  '544-692': ['laundry - uniform', 'uniform cleaning', 'seragam', 'uniform'],
+  '544-697': ['laundry - fb laundry', 'f&b linen', 'fb linen', 'linen', 'table cloth'],
+  '544-694': ['banquet expenses', 'banquet expense', 'sewa banquet', 'extender'],
+  '544-695': ['transportation', 'transport', 'bbm', 'fuel kt', 'etoll', 'ongkos kirim lokal'],
+  '544-696': ['kitchen utensil', 'kitchen utensils', 'utensil', 'pisau', 'ladle', 'pan'],
+  '544-698': ['medical check up', 'medical checkup', 'mcu', 'kesehatan'],
+  '544-700': ['freelance', 'casual', 'harian lepas', 'lembur', 'over time', 'overtime'],
+  '544-703': ['postage', 'courier', 'ongkir', 'ekspedisi', 'pengiriman'],
+  '544-704': ['internet service', 'internet', 'wifi'],
+  '544-706': ['entertaint check', 'entertainment check', 'entertain', 'jamuan'],
+  '544-707': ['officer check', 'duty meal', 'officer'],
+  '544-708': ['other expenses outside', 'outside'],
+  '544-999': ['other expenses', 'lain-lain', 'lain lain', 'sharing revenue', 'banner']
+};
+
+function smartMatchCoaFromRowText(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return null;
+  const codeHit = raw.match(/\b(544[-–.\s]?\d{3}|543[-–.\s]?\d{3}|\d{3}-\d{3})\b/);
+  if (codeHit) return codeHit[1].replace(/[–.\s]+/g, '-');
+
+  const norm = raw.toLowerCase().replace(/[^a-z0-9&/\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (EXPENSE_NAME_TO_COA[norm]) return EXPENSE_NAME_TO_COA[norm];
+
+  // Smart fallback: score against 25 target F&B Other Expenses COAs (544-999 checked last as catch-all)
+  const candidates = Object.keys(SMART_COA_KEYWORDS).filter(c => c !== '544-999');
+  let bestCoa = null;
+  let bestScore = 0;
+
+  for (const coa of candidates) {
+    const kws = SMART_COA_KEYWORDS[coa] || [];
+    let score = 0;
+    for (const kw of kws) {
+      if (norm === kw) score += 10;
+      else if (norm.includes(kw)) score += (kw.length >= 6 ? 5 : 3);
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestCoa = coa;
+    }
+  }
+  if (bestCoa && bestScore >= 4) return bestCoa;
+
+  if (/\bother expenses\b/.test(norm)) return '544-999';
+  return null;
+}
+
+function smartAutoDetectPeriodFromDates(sheets) {
+  try {
+    const monthCounts = {};
+    const yearCounts = {};
+    const sKeys = Object.keys(sheets || {});
+    for (const sName of sKeys) {
+      const rows = (sheets[sName] || []).slice(0, 120);
+      for (const r of rows) {
+        for (const cell of (r || [])) {
+          if (cell === null || cell === undefined) continue;
+          const s = String(cell).trim();
+          // Match DD/MM/YYYY or MM/DD/YYYY or YYYY-MM-DD
+          const dmy = s.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](202[3-9]|2030)\b/);
+          if (dmy) {
+            const p1 = Number(dmy[1]), p2 = Number(dmy[2]), yr = dmy[3];
+            let mo = null;
+            if (p1 >= 1 && p1 <= 12 && p2 > 12) mo = String(p1).padStart(2, '0');
+            else if (p2 >= 1 && p2 <= 12) mo = String(p2).padStart(2, '0');
+            else if (p1 >= 1 && p1 <= 12) mo = String(p1).padStart(2, '0');
+            if (mo) monthCounts[mo] = (monthCounts[mo] || 0) + 1;
+            yearCounts[yr] = (yearCounts[yr] || 0) + 1;
+          }
+        }
+      }
+    }
+    const topMonth = Object.entries(monthCounts).sort((a, b) => b[1] - a[1])[0];
+    const topYear  = Object.entries(yearCounts).sort((a, b) => b[1] - a[1])[0];
+    if (topMonth && topYear) {
+      const mSel = document.getElementById('filterMonth');
+      const ySel = document.getElementById('filterYear');
+      if (mSel && ySel) {
+        const curKey = `${ySel.value}-${mSel.value}`;
+        const detKey = `${topYear[0]}-${topMonth[0]}`;
+        if (curKey !== detKey) {
+          mSel.value = topMonth[0];
+          ySel.value = topYear[0];
+          localStorage.setItem(STORAGE_KEY_ACTIVE, detKey);
+          state.periodLabel = getPeriodLabelFromKey(detKey);
+        }
+      }
+    }
+  } catch (e) {}
+}
+
 function parseFlexibleOutgoingSheet(rows) {
   const parsedByCoa = {};
   let currentCoa = null;
@@ -5823,11 +5927,17 @@ function parseFlexibleOutgoingSheet(rows) {
   let amtCol = -1;
   let qtyCol = -1;
   let unitCol = -1;
+  let artCol = -1;
+  let stgCol = -1;
+  let ccCol = -1;
 
   for (let i = 0; i < Math.min(rows.length, 45); i++) {
     const r = rows[i] || [];
     r.forEach((cell, cIdx) => {
       const t = String(cell || '').trim().toLowerCase();
+      if (stgCol === -1 && /^storage number$/i.test(t)) stgCol = cIdx;
+      if (ccCol === -1 && /^cost center$/i.test(t)) ccCol = cIdx;
+      if (artCol === -1 && /^article number$/i.test(t)) artCol = cIdx;
       if (descCol === -1 && /^(description|desc|item|remark|remarks|uraian|nama barang)$/.test(t)) {
         descCol = cIdx;
       }
@@ -5847,17 +5957,25 @@ function parseFlexibleOutgoingSheet(rows) {
     }
   }
 
+  const dIdx   = descCol !== -1 ? descCol : 6;
+  const uIdx   = unitCol !== -1 ? unitCol : 7;
+  const qIdx   = qtyCol  !== -1 ? qtyCol  : 8;
+  const aIdx   = amtCol  !== -1 ? amtCol  : 10;
+  const artIdx = artCol  !== -1 ? artCol  : 5;
+  const stgIdx = stgCol  !== -1 ? stgCol  : 1;
+  const ccIdx  = ccCol   !== -1 ? ccCol   : 2;
+
   for (let rIdx = 0; rIdx < rows.length; rIdx++) {
     const r = rows[rIdx];
     if (!r || !r.length) continue;
 
-    const c1 = r[1], c2 = r[2], c5 = r[5], c6 = r[6], c7 = r[7], c8 = r[8], c9 = r[9], c10 = r[10], c11 = r[11];
+    const c1 = r[stgIdx], c2 = r[ccIdx], c5 = r[artIdx], c6 = r[dIdx], c7 = r[uIdx], c8 = r[qIdx], c9 = r[qIdx + 1], c10 = r[aIdx], c11 = r[aIdx + 1];
     const c1Str = String(c1 || '').trim();
     const c2Str = String(c2 || '').trim();
     const c5Str = String(c5 || '').trim();
     const c6Str = String(c6 || '').trim();
 
-    // Detect COA header row (e.g., c1='544-675', c2='F&B - Guest Supplies' with empty c6)
+    // Detect COA header row (e.g. c1='544-675', c2='F&B - Guest Supplies' with empty c6)
     const coaMatch1 = c1Str.match(/\b(\d{3}-\d{3})\b/);
     const coaMatch2 = c2Str.match(/\b(\d{3}-\d{3})\b/);
     if (((c1 === null || c1 === undefined || c1Str === '') && coaMatch2 && !c6Str) ||
@@ -5867,7 +5985,7 @@ function parseFlexibleOutgoingSheet(rows) {
       continue;
     }
 
-    // Also support generic COA header rows in any column when no item description is present
+    // Smart search across any column for COA code or expense header when item description is absent
     let genericCoa = null;
     for (let c = 0; c < r.length; c++) {
       const m = String(r[c] || '').trim().match(/\b(544[-–.\s]?\d{3}|\d{3}-\d{3})\b/);
@@ -5875,6 +5993,10 @@ function parseFlexibleOutgoingSheet(rows) {
         genericCoa = m[1].replace(/[–.\s]+/g, '-');
         break;
       }
+    }
+    if (!genericCoa && !c6Str && !c5Str && (c1Str || c2Str)) {
+      const smartHeaderHit = smartMatchCoaFromRowText(c1Str + ' ' + c2Str);
+      if (smartHeaderHit) genericCoa = smartHeaderHit;
     }
     if (genericCoa && !c6Str && !c5Str) {
       currentCoa = genericCoa;
@@ -5897,7 +6019,7 @@ function parseFlexibleOutgoingSheet(rows) {
     if (!currentCoa) continue;
     if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
 
-    // Case 1: Standard Stocks Consumption List / Outgoing layout (c6 = Description, c7 = Unit, c8 = Outgoing Qty, c9 = Avg Price, c10 = Amount)
+    // Case 1: Standard Stocks Consumption List / Outgoing layout
     if (hasExplicitHeader && c6Str && !c6Str.startsWith('---') && !/^description$/i.test(c6Str)) {
       const qty = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 1);
       const amt = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
@@ -5906,16 +6028,49 @@ function parseFlexibleOutgoingSheet(rows) {
       continue;
     }
 
-    // Case 2: Non-stock / Journal / Casual / Payment row inside Outgoing sheet (c5 = Article/Remark description, c8 = Amount, c9 = Refund, c10 = Running balance)
-    if (hasExplicitHeader && (!c6Str || c6Str === '') && c5Str && !c5Str.startsWith('---')) {
+    // Case 2: Non-stock / Journal / Amortisasi / Casual / Payment / Refund row inside Outgoing sheet
+    const fallbackJournalDesc = (c5Str && !c5Str.startsWith('---'))
+      ? c5Str
+      : ((c1Str && !c1Str.startsWith('---') && !/^0003\b/i.test(c1Str) && !/\d{3}-\d{3}/.test(c1Str)) ? c1Str : '');
+
+    if (hasExplicitHeader && (!c6Str || c6Str === '') && fallbackJournalDesc) {
       const v8  = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 0);
       const v9  = typeof c9 === 'number' ? c9 : (parseMisCellNumber(c9) || 0);
       const v10 = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
+
+      if (!parsedByCoa[currentCoa]._lastRunningBal) parsedByCoa[currentCoa]._lastRunningBal = 0;
+      const prevBal = parsedByCoa[currentCoa]._lastRunningBal;
+
       let amt = 0;
-      if (v8 !== 0) amt = v8;
-      else if (v9 !== 0) amt = -Math.abs(v9);
-      else amt = v10;
-      parsedByCoa[currentCoa].items.push({ desc: c5Str, unit: 'TRX', qty: 1, amount: amt });
+      const isRefundOrCancel = /refund|cancel|batal|setor/i.test(fallbackJournalDesc);
+      if (isRefundOrCancel) {
+        if (v9 !== 0) {
+          amt = -Math.abs(v9);
+        } else if (v10 !== 0 && prevBal !== 0 && v10 <= prevBal) {
+          amt = v10 - prevBal;
+        } else if (v8 !== 0 && prevBal !== 0 && Math.abs(v8 - prevBal) < Math.abs(v8 * 0.5)) {
+          amt = v8 - prevBal;
+        } else if (v8 !== 0) {
+          amt = -Math.abs(v8);
+        }
+      } else {
+        // Normal non-stock / casual / JV row: v8 is the transaction amount; v10 is running balance
+        if (v8 !== 0) {
+          amt = v8;
+        } else if (v10 !== 0 && prevBal !== 0 && Math.abs(v10) >= Math.abs(prevBal)) {
+          amt = v10 - prevBal;
+        } else {
+          amt = v10;
+        }
+      }
+
+      if (v10 !== 0) {
+        parsedByCoa[currentCoa]._lastRunningBal = v10;
+      } else if (v8 !== 0) {
+        parsedByCoa[currentCoa]._lastRunningBal = prevBal + amt;
+      }
+
+      parsedByCoa[currentCoa].items.push({ desc: fallbackJournalDesc, unit: 'TRX', qty: 1, amount: amt });
       continue;
     }
 
@@ -5978,6 +6133,63 @@ function parseFlexibleOutgoingSheet(rows) {
   return parsedByCoa;
 }
 
+async function handleOutgoingUpload(e, targetType) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const sheets = await readXlsxFile(file);
+    const sNames = Object.keys(sheets);
+    detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
+    smartAutoDetectPeriodFromDates(sheets);
+
+    const orderedSheets = [
+      ...sNames.filter(k => /^(fb|f&b|outgoing|expense)/i.test(k.trim())),
+      ...sNames.filter(k => !/^(fb|f&b|outgoing|expense)/i.test(k.trim()))
+    ];
+
+    let parsedByCoa = {};
+    for (const sName of orderedSheets) {
+      const candidate = parseFlexibleOutgoingSheet(sheets[sName] || []);
+      const candCount = Object.keys(candidate).filter(k => (candidate[k].items || []).length > 0).length;
+      const curCount  = Object.keys(parsedByCoa).filter(k => (parsedByCoa[k].items || []).length > 0).length;
+      if (candCount > curCount) {
+        parsedByCoa = candidate;
+      }
+      if (candCount >= 5 && /^(fb|f&b)$/i.test(sName.trim())) break;
+    }
+
+    let updatedCoas = 0;
+    const syncActual = document.getElementById('chkSyncActual').checked;
+
+    Object.entries(parsedByCoa).forEach(([coa, info]) => {
+      const sortedAll = consolidateItemsList(coa, info.items);
+      const top10 = sortedAll.slice(0, 10);
+
+      const targetRow = state.rows.find(x => x.coa === coa);
+      if (targetRow) {
+        if (targetType === 'mtd') {
+          targetRow.items = top10;
+          if ((!state.misLoaded || syncActual) && info.subtotal > 0) targetRow.actual = Math.round(info.subtotal);
+        } else {
+          targetRow.lmItems = sortedAll;
+          if (!state.misLoaded && info.subtotal > 0) targetRow.lm = Math.round(info.subtotal);
+        }
+        updatedCoas++;
+      }
+    });
+
+    if (targetType === 'mtd') { state.mtdLoaded = true; }
+    else { state.lmLoaded = true; }
+
+    persistLocal();
+    renderAll();
+    saveCurrentPeriodToSupabase(true);
+    showToast(`Smart Search loaded ${targetType.toUpperCase()} items for ${updatedCoas} accounts (${state.periodLabel})!`);
+  } catch (err) {
+    showToast('Outgoing upload error: ' + err.message);
+  }
+  e.target.value = '';
+}
 async function handleOutgoingUpload(e, targetType) {
   const file = e.target.files[0];
   if (!file) return;
