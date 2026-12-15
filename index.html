@@ -6116,7 +6116,7 @@ function parseFlexibleOutgoingSheet(rows) {
     }
 
     // Case 2: Non-stock / Journal / Casual / Payment / Refund / Amortisasi row (c6 empty, description in col E r[4], col F c5, or col B c1)
-    const isDeptOrSubLabel = /^(food & beverage|f&b|subtotal|total|none|front office|housekeeping|engineering|hrd|s&m|a&g|ldry|health club)$/i.test(c4Str);
+    const isDeptOrSubLabel = /^(food & beverage|f&b|subtotal|total|none|front office|housekeeping|engineering|hrd|s&m|a&g|ldry|health club)$/i.test(c4Str) || /^subtotal$/i.test(c5Str) || /^subtotal$/i.test(c1Str);
     const fallbackJournalDesc = (c4Str && !c4Str.startsWith('---') && !isDeptOrSubLabel && !/^\d{3}-\d{3}$/.test(c4Str))
       ? c4Str
       : ((c5Str && !c5Str.startsWith('---'))
