@@ -6058,7 +6058,8 @@ function smartAutoDetectPeriodFromDates(sheets) {
       if (mSel && ySel) {
         const curKey = `${ySel.value}-${mSel.value}`;
         const detKey = `${topYear[0]}-${topMonth[0]}`;
-        if (curKey !== detKey) {
+        // Do not overwrite user's active period (e.g. 2026-02) from item remarks containing prior-year dates
+        if (!localStorage.getItem(STORAGE_KEY_ACTIVE) && curKey !== detKey) {
           mSel.value = topMonth[0];
           ySel.value = topYear[0];
           localStorage.setItem(STORAGE_KEY_ACTIVE, detKey);
@@ -6125,6 +6126,24 @@ function parseFlexibleOutgoingSheet(rows) {
     const c4Str = String(c4 || '').trim();
     const c5Str = String(c5 || '').trim();
     const c6Str = String(c6 || '').trim();
+
+    // Detect explicit 3-digit COA code (e.g. 544-688) in ANY column (Col B, C, D, etc.) even on transaction rows!
+    let rowExplicitCoa = null;
+    for (let c = 0; c < Math.min(r.length, 6); c++) {
+      const cm = String(r[c] || '').trim().match(/\b(544[-–.\s]?\d{3}|\d{3}-\d{3})\b/);
+      if (cm) {
+        rowExplicitCoa = cm[1].replace(/[–.\s]+/g, '-');
+        break;
+      }
+    }
+    if (rowExplicitCoa) {
+      if (currentCoa !== rowExplicitCoa) {
+        currentCoa = rowExplicitCoa;
+        if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0, _lastRunningBal: 0 };
+        else parsedByCoa[currentCoa]._lastRunningBal = 0;
+      }
+      if (!c6Str && !c5Str && !c4Str) continue;
+    }
 
     // Detect COA header row (e.g. c1='544-675', c2='F&B - Guest Supplies' with empty c6)
     const coaMatch1 = c1Str.match(/\b(\d{3}-\d{3})\b/);
@@ -7379,9 +7398,13 @@ function detectAndApplyPeriodFromUpload(fileName, sNames, sheets) {
     }
   }
 
-  if (foundMonth || foundYear) {
-    const mSel = document.getElementById('filterMonth');
-    const ySel = document.getElementById('filterYear');
+  // Respect user-selected period if already set to a specific year/month (e.g. Feb 2026) when uploading item/LM files
+  const mSel = document.getElementById('filterMonth');
+  const ySel = document.getElementById('filterYear');
+  const userPickedKey = getActivePeriodKey();
+  const hasExplicitUserPeriod = !!(mSel && ySel && localStorage.getItem(STORAGE_KEY_ACTIVE));
+
+  if (!hasExplicitUserPeriod && (foundMonth || foundYear)) {
     if (foundMonth && mSel) mSel.value = foundMonth;
     if (foundYear  && ySel) ySel.value = foundYear;
     const newKey = getActivePeriodKey();
@@ -7391,7 +7414,7 @@ function detectAndApplyPeriodFromUpload(fileName, sNames, sheets) {
     localStorage.setItem(STORAGE_KEY_ACTIVE, newKey);
     return newKey;
   }
-  return getActivePeriodKey();
+  return userPickedKey;
 }
 
 
