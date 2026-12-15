@@ -6174,9 +6174,33 @@ function parseFlexibleOutgoingSheet(rows) {
 
     // Case 1: Standard Stocks Consumption List / Outgoing layout (with c6 Description populated)
     if (c6Str && !c6Str.startsWith('---') && !/^description$/i.test(c6Str)) {
-      const qty = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 1);
-      const amt = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
       const unit = c7 && String(c7).trim() ? String(c7).trim() : 'PCS';
+      const isTrxUnit = /^trx$/i.test(unit);
+      // Detect whether r[8] (Col I) is a monetary amount (e.g. TRX or >= 1000 when r[10] is empty) vs qty
+      const valCol8 = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 0);
+      const valCol9 = typeof c9 === 'number' ? c9 : (parseMisCellNumber(c9) || 0);
+      const valCol10 = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
+
+      let qty = 1;
+      let amt = 0;
+
+      if (valCol10 !== 0) {
+        amt = valCol10;
+        qty = isTrxUnit ? 1 : (valCol8 || 1);
+      } else if (valCol8 !== 0) {
+        // When Col K (r[10]) is empty and Col I (r[8]) holds the amount (like TRX or Music & Entertainment Col I)
+        if (isTrxUnit || Math.abs(valCol8) >= 1000) {
+          amt = valCol8;
+          qty = 1;
+        } else {
+          qty = valCol8;
+          amt = valCol9 || 0;
+        }
+      } else {
+        amt = valCol9 || 0;
+        qty = 1;
+      }
+
       parsedByCoa[currentCoa].items.push({ desc: c6Str, unit, qty: qty || 1, amount: amt });
       continue;
     }
