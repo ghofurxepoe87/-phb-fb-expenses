@@ -1944,6 +1944,7 @@ function clearColumn(colType) {
 
   persistLocal();
   renderAll();
+  if (typeof saveCurrentPeriodToSupabase === 'function') saveCurrentPeriodToSupabase(true);
   showToast(`${names[colType]} cleared.`);
 }
 
