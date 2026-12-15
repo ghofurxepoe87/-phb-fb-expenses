@@ -4757,7 +4757,7 @@ async function handleDrrUpload(e, targetType) {
   try {
     const sheets = await readXlsxFile(file);
     const sNames = Object.keys(sheets);
-    detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
+    if (targetType === 'drrMtd') detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
     // Pick matching sheet: if workbook has both 2026 & 2025 or DRR sheet, match intelligently
     let chosenSheet = sNames[0];
     if (targetType === 'drrLm') {
@@ -4795,7 +4795,7 @@ async function handleStatUpload(e, targetType) {
   try {
     const sheets = await readXlsxFile(file);
     const sNames = Object.keys(sheets);
-    detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
+    if (targetType === 'statMtd') detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
     let chosenSheet = sNames[0];
     if (targetType === 'statLm') {
       chosenSheet = sNames.find(n => /stat/i.test(n) && /2025|lm|last/i.test(n)) || sNames.find(n => /stat/i.test(n)) || sNames[0];
@@ -6229,14 +6229,18 @@ function parseFlexibleOutgoingSheet(rows) {
 async function handleOutgoingUpload(e, targetType) {
   const file = e && e.target && e.target.files ? e.target.files[0] : null;
   if (!file) return;
+  const beforeKey = getActivePeriodKey();
+  const [beforeY, beforeM] = beforeKey.split('-');
   try {
     const sheets = await readXlsxFile(file);
     const sNames = Object.keys(sheets);
-    if (typeof detectAndApplyPeriodFromUpload === 'function') {
-      detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
-    }
-    if (typeof smartAutoDetectPeriodFromDates === 'function') {
-      smartAutoDetectPeriodFromDates(sheets);
+    if (targetType === 'mtd') {
+      if (typeof detectAndApplyPeriodFromUpload === 'function') {
+        detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
+      }
+      if (typeof smartAutoDetectPeriodFromDates === 'function') {
+        smartAutoDetectPeriodFromDates(sheets);
+      }
     }
 
     const orderedSheets = [
@@ -6275,6 +6279,15 @@ async function handleOutgoingUpload(e, targetType) {
         updatedCoas++;
       }
     });
+
+    if (targetType === 'lm') {
+      const mSel = document.getElementById('filterMonth');
+      const ySel = document.getElementById('filterYear');
+      if (mSel && beforeM) mSel.value = beforeM;
+      if (ySel && beforeY) ySel.value = beforeY;
+      localStorage.setItem(STORAGE_KEY_ACTIVE, beforeKey);
+      state.periodLabel = getPeriodLabelFromKey(beforeKey);
+    }
 
     if (targetType === 'mtd') { state.mtdLoaded = true; }
     else { state.lmLoaded = true; }
