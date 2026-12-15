@@ -1805,48 +1805,59 @@ function consolidateItemsList(coa, itemsList) {
     .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
 }
 
-function findMatchingLmItem(mtdItem, lmList) {
+function findMatchingLmItem(mtdItem, lmList, rankIdx = -1) {
   if (!lmList || !lmList.length) return null;
-  const exact = lmList.find(x => x.desc.trim().toUpperCase() === mtdItem.desc.trim().toUpperCase());
-  if (exact) return exact;
+  const sortedLm = [...lmList].sort((a, b) => Math.abs(Number(b.amount) || 0) - Math.abs(Number(a.amount) || 0));
 
-  // Strict 1:1 group matching for consolidated Casual roles (STEWARD != BANQUET != PASTRY != KITCHEN)
-  const mtdMeta = getConsolidatedItemMeta('544-700', mtdItem.desc);
-  if (mtdMeta.key.startsWith('GROUP_CASUAL_')) {
-    return lmList.find(x => getConsolidatedItemMeta('544-700', x.desc).key === mtdMeta.key) || null;
-  }
+  if (mtdItem) {
+    const exact = sortedLm.find(x => x.desc.trim().toUpperCase() === mtdItem.desc.trim().toUpperCase());
+    if (exact) return { ...exact, _matchType: 'exact' };
 
-  const normTarget = normalizeDescKey(mtdItem.desc);
-  if (!normTarget) return null;
+    const mtdMeta = getConsolidatedItemMeta('544-700', mtdItem.desc);
+    if (mtdMeta.key.startsWith('GROUP_CASUAL_')) {
+      const grpHit = sortedLm.find(x => getConsolidatedItemMeta('544-700', x.desc).key === mtdMeta.key);
+      if (grpHit) return { ...grpHit, _matchType: 'exact' };
+    }
 
-  const normMatch = lmList.find(x => normalizeDescKey(x.desc) === normTarget);
-  if (normMatch) return normMatch;
+    const normTarget = normalizeDescKey(mtdItem.desc);
+    if (normTarget) {
+      const normMatch = sortedLm.find(x => normalizeDescKey(x.desc) === normTarget);
+      if (normMatch) return { ...normMatch, _matchType: 'exact' };
 
-  const subMatch = lmList.find(x => {
-    const nc = normalizeDescKey(x.desc);
-    return nc.length >= 3 && normTarget.length >= 3 && (nc.includes(normTarget) || normTarget.includes(nc));
-  });
-  if (subMatch) return subMatch;
+      const subMatch = sortedLm.find(x => {
+        const nc = normalizeDescKey(x.desc);
+        return nc.length >= 3 && normTarget.length >= 3 && (nc.includes(normTarget) || normTarget.includes(nc));
+      });
+      if (subMatch) return { ...subMatch, _matchType: 'exact' };
 
-  const genericOutletWords = new Set(['ROOFTOP', 'BARIUM', 'CANTON', 'PALLADIUM', 'LOUNGE', 'TERRACE', 'HARI', 'DAYS', 'PAYMENT', 'APM', 'JANUARI', 'FEBRUARI', 'DESEMBER', 'OKTOBER']);
-  const t1All = normTarget.split(' ').filter(w => w.length >= 2);
-  const t1 = new Set(t1All.filter(w => !genericOutletWords.has(w)));
-  if (t1.size === 0) return null;
-  let best = null, bestScore = 0;
-  for (const cand of lmList) {
-    const t2All = normalizeDescKey(cand.desc).split(' ').filter(w => w.length >= 2);
-    const t2 = new Set(t2All.filter(w => !genericOutletWords.has(w)));
-    if (t2.size === 0) continue;
-    let common = 0;
-    t1.forEach(w => { if (t2.has(w)) common++; });
-    const score = common / Math.min(t1.size, t2.size);
-    const minReqCommon = (t1.size === 1 && t2.size === 1) ? 1 : 2;
-    if (common >= minReqCommon && score >= 0.5 && score > bestScore) {
-      bestScore = score;
-      best = cand;
+      const genericOutletWords = new Set(['ROOFTOP', 'BARIUM', 'CANTON', 'PALLADIUM', 'LOUNGE', 'TERRACE', 'HARI', 'DAYS', 'PAYMENT', 'APM', 'JANUARI', 'FEBRUARI', 'DESEMBER', 'OKTOBER']);
+      const t1All = normTarget.split(' ').filter(w => w.length >= 2);
+      const t1 = new Set(t1All.filter(w => !genericOutletWords.has(w)));
+      if (t1.size > 0) {
+        let best = null, bestScore = 0;
+        for (const cand of sortedLm) {
+          const t2All = normalizeDescKey(cand.desc).split(' ').filter(w => w.length >= 2);
+          const t2 = new Set(t2All.filter(w => !genericOutletWords.has(w)));
+          if (t2.size === 0) continue;
+          let common = 0;
+          t1.forEach(w => { if (t2.has(w)) common++; });
+          const score = common / Math.min(t1.size, t2.size);
+          const minReqCommon = (t1.size === 1 && t2.size === 1) ? 1 : 2;
+          if (common >= minReqCommon && score >= 0.5 && score > bestScore) {
+            bestScore = score;
+            best = cand;
+          }
+        }
+        if (best) return { ...best, _matchType: 'exact' };
+      }
     }
   }
-  return best;
+
+  // Fallback: rank-ordered pairing from highest (#1) to lowest (#10) when no exact same-item match is found
+  if (typeof rankIdx === 'number' && rankIdx >= 0 && rankIdx < sortedLm.length) {
+    return { ...sortedLm[rankIdx], _matchType: 'rank', _rankNo: rankIdx + 1, _rankTotal: sortedLm.length };
+  }
+  return null;
 }
 
 function updateClock() {
@@ -2317,9 +2328,13 @@ function renderAll() {
     const vBudClass = vBud < 0 ? 'var-neg' : (vBud > 0 ? 'var-pos' : 'var-zero');
     const vLmClass  = vLm < 0 ? 'var-neg' : (vLm > 0 ? 'var-pos' : 'var-zero');
 
-    const consolidatedLm = consolidateItemsList(row.coa, row.lmItems || []);
-    const top10 = consolidateItemsList(row.coa, row.items || []).slice(0, 10);
-    const totalSubRows = Math.max(1, top10.length);
+    const consolidatedLm = consolidateItemsList(row.coa, row.lmItems || [])
+      .sort((a, b) => Math.abs(Number(b.amount) || 0) - Math.abs(Number(a.amount) || 0))
+      .slice(0, 10);
+    const top10 = consolidateItemsList(row.coa, row.items || [])
+      .sort((a, b) => Math.abs(Number(b.amount) || 0) - Math.abs(Number(a.amount) || 0))
+      .slice(0, 10);
+    const totalSubRows = Math.max(1, top10.length, consolidatedLm.length);
 
     if (fIdx > 0 && top10.length > 0) {
       html += `
@@ -2347,7 +2362,9 @@ function renderAll() {
 
     for (let i = 0; i < totalSubRows; i++) {
       const mtdItem = top10[i] || null;
-      const lmMatch = mtdItem ? findMatchingLmItem(mtdItem, consolidatedLm) : null;
+      const lmMatch = mtdItem
+        ? findMatchingLmItem(mtdItem, consolidatedLm, i)
+        : (consolidatedLm[i] ? { ...consolidatedLm[i], _matchType: 'rank', _rankNo: i + 1, _rankTotal: consolidatedLm.length } : null);
 
       let remActHtml = '<span style="color:#94A3B8;">-</span>';
       let remLmHtml  = '<span style="color:#94A3B8;">-</span>';
@@ -2355,15 +2372,21 @@ function renderAll() {
       if (mtdItem) {
         const qtyStr = mtdItem.unit !== 'TRX' ? ` ${Number(mtdItem.qty).toLocaleString('en-US')} ${escHtml(mtdItem.unit).toLowerCase()}` : (Number(mtdItem.qty) > 1 ? ` (${Number(mtdItem.qty)} trx)` : '');
         remActHtml = `<span class="remark-item-title">${i + 1}. ${escHtml(mtdItem.desc)}</span><span class="remark-meta">${qtyStr} | <b>IDR ${Math.round(mtdItem.amount).toLocaleString('en-US')}</b></span>`;
+      }
 
-        if (lmMatch && lmMatch.amount > 0) {
+      if (lmMatch && lmMatch.amount > 0) {
           const diffItem = mtdItem.amount - lmMatch.amount;
           const pctItem = Math.round((diffItem / lmMatch.amount) * 100);
           const badgeCls = pctItem < 0 ? 'down' : (pctItem > 0 ? 'up' : 'flat');
           const pctLabel = pctItem > 0 ? `+${pctItem}%` : `${pctItem}%`;
           const lmQtyStr = lmMatch.unit !== 'TRX' ? ` ${Number(lmMatch.qty).toLocaleString('en-US')} ${escHtml(lmMatch.unit).toLowerCase()}` : (Number(lmMatch.qty) > 1 ? ` (${Number(lmMatch.qty)} trx)` : '');
-          remLmHtml = `<span class="remark-item-title">${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span><span class="badge-diff ${badgeCls}">${pctLabel}</span>`;
-        } else if (row.lmItems && row.lmItems.length > 0) {
+          if (mtdItem) {
+            const rankTag = lmMatch._matchType === 'rank' ? ` <span class="badge-diff flat">LM #${lmMatch._rankNo}</span>` : '';
+            remLmHtml = `<span class="remark-item-title">${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span><span class="badge-diff ${badgeCls}">${pctLabel}</span>${rankTag}`;
+          } else {
+            remLmHtml = `<span class="remark-item-title">${i + 1}. ${escHtml(lmMatch.desc)}</span><span class="remark-meta">${lmQtyStr} | <b>IDR ${Math.round(lmMatch.amount).toLocaleString('en-US')}</b></span> <span class="badge-diff flat">LM #${i + 1}</span>`;
+          }
+        } else if (mtdItem && row.lmItems && row.lmItems.length > 0) {
           remLmHtml = `<span class="remark-item-title">${escHtml(mtdItem.desc)}</span> | <span class="remark-meta"><b>IDR 0</b></span> <span class="badge-diff flat">${currentLang === 'en' ? 'New in MTD' : 'Baru di MTD'}</span>`;
         } else {
           remLmHtml = `<span style="color:#94A3B8;">-</span>`;
@@ -3325,7 +3348,7 @@ function renderPptPreview() {
         <thead><tr><th>#</th><th>Item</th><th style="text-align:right;">MTD (IDR)</th><th style="text-align:right;">LM Same Item</th><th style="text-align:right;">Diff</th></tr></thead>
         <tbody>
           ${top10.map((it, i) => {
-            const lmM = findMatchingLmItem(it, consolidatedLmPrev);
+            const lmM = findMatchingLmItem(it, consolidatedLmPrev, i);
             const lmAmt = lmM ? lmM.amount : 0;
             return `<tr>
               <td>${i + 1}</td>
@@ -4008,7 +4031,7 @@ function exportPptxDeck(featureMode = 'all') {
         const top10 = consolidateItemsList(r.coa, r.items || []).slice(0, 10);
         const tRows = [['#', 'REMARK ACTUAL (TOP 10 ITEM)', 'QTY MTD', 'ACTUAL (IDR)', 'REMARK LAST MONTH (SAME ITEM)', 'QTY LM', 'LM (IDR)', 'VAR %']];
         top10.forEach((it, i) => {
-          const lmM = findMatchingLmItem(it, consolidatedLmSlide);
+          const lmM = findMatchingLmItem(it, consolidatedLmSlide, i);
           const lmAmt = lmM ? lmM.amount : 0;
           const lmQty = lmM ? (Number(lmM.qty).toLocaleString('en-US') + ' ' + lmM.unit.toLowerCase()) : '-';
           const diffAmt = it.amount - lmAmt;
