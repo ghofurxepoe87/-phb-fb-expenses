@@ -5969,19 +5969,21 @@ function parseFlexibleOutgoingSheet(rows) {
     const r = rows[rIdx];
     if (!r || !r.length) continue;
 
-    const c1 = r[stgIdx], c2 = r[ccIdx], c5 = r[artIdx], c6 = r[dIdx], c7 = r[uIdx], c8 = r[qIdx], c9 = r[qIdx + 1], c10 = r[aIdx], c11 = r[aIdx + 1];
+    const c1 = r[stgIdx], c2 = r[ccIdx], c4 = r[4], c5 = r[artIdx], c6 = r[dIdx], c7 = r[uIdx], c8 = r[qIdx], c9 = r[qIdx + 1], c10 = r[aIdx], c11 = r[aIdx + 1];
     const c1Str = String(c1 || '').trim();
     const c2Str = String(c2 || '').trim();
+    const c4Str = String(c4 || '').trim();
     const c5Str = String(c5 || '').trim();
     const c6Str = String(c6 || '').trim();
 
     // Detect COA header row (e.g. c1='544-675', c2='F&B - Guest Supplies' with empty c6)
     const coaMatch1 = c1Str.match(/\b(\d{3}-\d{3})\b/);
     const coaMatch2 = c2Str.match(/\b(\d{3}-\d{3})\b/);
-    if (((c1 === null || c1 === undefined || c1Str === '') && coaMatch2 && !c6Str) ||
-        (coaMatch1 && !c6Str && !c5Str)) {
+    if (((c1 === null || c1 === undefined || c1Str === '') && coaMatch2 && !c6Str && !c4Str) ||
+        (coaMatch1 && !c6Str && !c5Str && !c4Str)) {
       currentCoa = coaMatch2 ? coaMatch2[1] : coaMatch1[1];
-      if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
+      if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0, _lastRunningBal: 0 };
+      else parsedByCoa[currentCoa]._lastRunningBal = 0;
       continue;
     }
 
@@ -5989,24 +5991,25 @@ function parseFlexibleOutgoingSheet(rows) {
     let genericCoa = null;
     for (let c = 0; c < r.length; c++) {
       const m = String(r[c] || '').trim().match(/\b(544[-–.\s]?\d{3}|\d{3}-\d{3})\b/);
-      if (m && !c6Str && !c5Str) {
+      if (m && !c6Str && !c5Str && !c4Str) {
         genericCoa = m[1].replace(/[–.\s]+/g, '-');
         break;
       }
     }
-    if (!genericCoa && !c6Str && !c5Str && (c1Str || c2Str)) {
+    if (!genericCoa && !c6Str && !c5Str && !c4Str && (c1Str || c2Str)) {
       const smartHeaderHit = smartMatchCoaFromRowText(c1Str + ' ' + c2Str);
       if (smartHeaderHit) genericCoa = smartHeaderHit;
     }
-    if (genericCoa && !c6Str && !c5Str) {
+    if (genericCoa && !c6Str && !c5Str && !c4Str) {
       currentCoa = genericCoa;
-      if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
+      if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0, _lastRunningBal: 0 };
+      else parsedByCoa[currentCoa]._lastRunningBal = 0;
       continue;
     }
 
     // Subtotal row
     const rowJoinedLower = r.map(x => String(x || '').trim().toLowerCase()).join(' | ');
-    if (c6Str.toLowerCase().includes('subtotal') || String(r[4] || '').toLowerCase().includes('subtotal') || /\bsubtotal\b/.test(rowJoinedLower)) {
+    if (c6Str.toLowerCase().includes('subtotal') || c4Str.toLowerCase().includes('subtotal') || /\bsubtotal\b/.test(rowJoinedLower)) {
       const subCand = (typeof c10 === 'number' && c10 !== 0) ? c10 :
                       ((typeof c11 === 'number' && c11 !== 0) ? c11 :
                       ((typeof c8 === 'number' && c8 !== 0) ? c8 : parseMisCellNumber(c10 || c11 || c8)));
@@ -6017,10 +6020,10 @@ function parseFlexibleOutgoingSheet(rows) {
     }
 
     if (!currentCoa) continue;
-    if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0 };
+    if (!parsedByCoa[currentCoa]) parsedByCoa[currentCoa] = { items: [], subtotal: 0, _lastRunningBal: 0 };
 
-    // Case 1: Standard Stocks Consumption List / Outgoing layout
-    if (hasExplicitHeader && c6Str && !c6Str.startsWith('---') && !/^description$/i.test(c6Str)) {
+    // Case 1: Standard Stocks Consumption List / Outgoing layout (with c6 Description populated)
+    if (c6Str && !c6Str.startsWith('---') && !/^description$/i.test(c6Str)) {
       const qty = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 1);
       const amt = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
       const unit = c7 && String(c7).trim() ? String(c7).trim() : 'PCS';
@@ -6028,8 +6031,7 @@ function parseFlexibleOutgoingSheet(rows) {
       continue;
     }
 
-    // Case 2: Non-stock / Journal / Amortisasi / Casual / Payment / Refund row inside Outgoing sheet
-    const c4Str = String(r[4] || '').trim();
+    // Case 2: Non-stock / Journal / Casual / Payment / Refund / Amortisasi row (c6 empty, description in col E r[4], col F c5, or col B c1)
     const isDeptOrSubLabel = /^(food & beverage|f&b|subtotal|total|none|front office|housekeeping|engineering|hrd|s&m|a&g|ldry|health club)$/i.test(c4Str);
     const fallbackJournalDesc = (c4Str && !c4Str.startsWith('---') && !isDeptOrSubLabel && !/^\d{3}-\d{3}$/.test(c4Str))
       ? c4Str
@@ -6037,30 +6039,29 @@ function parseFlexibleOutgoingSheet(rows) {
         ? c5Str
         : ((c1Str && !c1Str.startsWith('---') && !/^0003\b/i.test(c1Str) && !/\d{3}-\d{3}/.test(c1Str)) ? c1Str : ''));
 
-    if (hasExplicitHeader && (!c6Str || c6Str === '') && fallbackJournalDesc) {
+    if ((!c6Str || c6Str === '') && fallbackJournalDesc) {
       const v8  = typeof c8 === 'number' ? c8 : (parseMisCellNumber(c8) || 0);
       const v9  = typeof c9 === 'number' ? c9 : (parseMisCellNumber(c9) || 0);
       const v10 = typeof c10 === 'number' ? c10 : (parseMisCellNumber(c10) || 0);
 
-      if (!parsedByCoa[currentCoa]._lastRunningBal) parsedByCoa[currentCoa]._lastRunningBal = 0;
-      const prevBal = parsedByCoa[currentCoa]._lastRunningBal;
-
+      const prevBal = parsedByCoa[currentCoa]._lastRunningBal || 0;
       let amt = 0;
       const isRefundOrCancel = /refund|cancel|batal|setor/i.test(fallbackJournalDesc);
+
       if (isRefundOrCancel) {
         if (v9 !== 0) {
           amt = -Math.abs(v9);
-        } else if (v10 !== 0 && prevBal !== 0 && v10 <= prevBal) {
+        } else if (v10 !== 0 && prevBal !== 0 && Math.abs(v10) < Math.abs(prevBal)) {
           amt = v10 - prevBal;
-        } else if (v8 !== 0 && prevBal !== 0 && Math.abs(v8 - prevBal) < Math.abs(v8 * 0.5)) {
-          amt = v8 - prevBal;
         } else if (v8 !== 0) {
           amt = -Math.abs(v8);
         }
       } else {
         if (v8 !== 0) {
           amt = v8;
-        } else if (v10 !== 0 && prevBal !== 0 && Math.abs(v10) >= Math.abs(prevBal)) {
+        } else if (v9 !== 0) {
+          amt = -Math.abs(v9);
+        } else if (v10 !== 0 && prevBal !== 0 && Math.abs(v10) > Math.abs(prevBal) && Math.abs(v10 - prevBal) < Math.abs(v10 * 0.8)) {
           amt = v10 - prevBal;
         } else {
           amt = v10;
@@ -6069,7 +6070,7 @@ function parseFlexibleOutgoingSheet(rows) {
 
       if (v10 !== 0) {
         parsedByCoa[currentCoa]._lastRunningBal = v10;
-      } else if (v8 !== 0) {
+      } else if (v8 !== 0 || v9 !== 0) {
         parsedByCoa[currentCoa]._lastRunningBal = prevBal + amt;
       }
 
@@ -6134,237 +6135,6 @@ function parseFlexibleOutgoingSheet(rows) {
   }
 
   return parsedByCoa;
-}
-
-async function handleOutgoingUpload(e, targetType) {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const sheets = await readXlsxFile(file);
-    const sNames = Object.keys(sheets);
-    detectAndApplyPeriodFromUpload(file.name, sNames, sheets);
-    smartAutoDetectPeriodFromDates(sheets);
-
-    const orderedSheets = [
-      ...sNames.filter(k => /^(fb|f&b|outgoing|expense)/i.test(k.trim())),
-      ...sNames.filter(k => !/^(fb|f&b|outgoing|expense)/i.test(k.trim()))
-    ];
-
-    let parsedByCoa = {};
-    for (const sName of orderedSheets) {
-      const candidate = parseFlexibleOutgoingSheet(sheets[sName] || []);
-      const candCount = Object.keys(candidate).filter(k => (candidate[k].items || []).length > 0).length;
-      const curCount  = Object.keys(parsedByCoa).filter(k => (parsedByCoa[k].items || []).length > 0).length;
-      if (candCount > curCount) {
-        parsedByCoa = candidate;
-      }
-      if (candCount >= 5 && /^(fb|f&b)$/i.test(sName.trim())) break;
-    }
-
-    let updatedCoas = 0;
-    const syncActual = document.getElementById('chkSyncActual').checked;
-
-    Object.entries(parsedByCoa).forEach(([coa, info]) => {
-      const sortedAll = consolidateItemsList(coa, info.items);
-      const top10 = sortedAll.slice(0, 10);
-
-      const targetRow = state.rows.find(x => x.coa === coa);
-      if (targetRow) {
-        if (targetType === 'mtd') {
-          targetRow.items = top10;
-          if ((!state.misLoaded || syncActual) && info.subtotal > 0) targetRow.actual = Math.round(info.subtotal);
-        } else {
-          targetRow.lmItems = sortedAll;
-          if (!state.misLoaded && info.subtotal > 0) targetRow.lm = Math.round(info.subtotal);
-        }
-        updatedCoas++;
-      }
-    });
-
-    if (targetType === 'mtd') { state.mtdLoaded = true; }
-    else { state.lmLoaded = true; }
-
-    persistLocal();
-    renderAll();
-    saveCurrentPeriodToSupabase(true);
-    showToast(`Smart Search loaded ${targetType.toUpperCase()} items for ${updatedCoas} accounts (${state.periodLabel})!`);
-  } catch (err) {
-    showToast('Outgoing upload error: ' + err.message);
-  }
-  e.target.value = '';
-}
-// =========================================================================
-// NATIVE PURE-JS STYLED OPENXML (.XLSX) GENERATOR (MATCHING WEB APP COLORS)
-// =========================================================================
-function xmlEsc(s) {
-  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-function idxToCol(idx) {
-  let s = '', n = idx + 1;
-  while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
-  return s;
-}
-
-// Style indices in xl/styles.xml:
-// 0: Normal (Calibri 10, Black)
-// 1: Title Banner (Calibri 12 Bold White, Navy #073B6B fill)
-// 2: Table Header (Calibri 10 Bold White, Navy #0B4F8A fill, Center, Thin Border)
-// 3: Body Text Left (Calibri 10 Black, Thin Border)
-// 4: Body Text Bold Left (Calibri 10 Bold Black, Thin Border)
-// 5: Body Text Center (Calibri 10 Black, Center, Thin Border)
-// 6: Body Number IDR (Calibri 10 Black, #,##0, Thin Border)
-// 7: Body Number Bold IDR (Calibri 10 Bold Black, #,##0, Thin Border)
-// 8: Variance RED Number (#,##0;-#,##0;"-", Font #DC2626 Bold, Soft Red #FFF1F2 fill, Thin Border)
-// 9: Variance GREEN Number (#,##0;-#,##0;"-", Font #047857 Bold, Soft Green #ECFDF5 fill, Thin Border)
-// 10: Variance RED Text/Pct (Center/Right, Font #DC2626 Bold, Soft Red #FFF1F2 fill, Thin Border)
-// 11: Variance GREEN Text/Pct (Center/Right, Font #047857 Bold, Soft Green #ECFDF5 fill, Thin Border)
-// 12: Variance NEUTRAL Text (Center, Font #475569 Bold, Slate #F1F5F9 fill, Thin Border)
-// 13: Total Row Text (Calibri 10 Bold White, Dark Navy #0F172A fill, Thin Border)
-// 14: Total Row Number IDR (Calibri 10 Bold White, #,##0, Dark Navy #0F172A fill, Thin Border)
-// 15: Total Row RED (Calibri 10 Bold #FCA5A5, Dark Navy #0F172A fill, Thin Border)
-// 16: Total Row GREEN (Calibri 10 Bold #6EE7B7, Dark Navy #0F172A fill, Thin Border)
-// 17: Sub-Header COA Group (Calibri 10 Bold #0F172A, Slate #E2E8F0 fill, Thin Border)
-// 18: Zebra Body Text Left (Calibri 10 Black, #F8FAFC fill, Thin Border)
-// 19: Zebra Body Number IDR (Calibri 10 Black, #,##0, #F8FAFC fill, Thin Border)
-
-function getXlsxStylesXml() {
-  const bdr = '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border>';
-  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-    '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0;-#,##0;&quot;-&quot;"/></numFmts>' +
-    '<fonts count="8">' +
-      '<font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>' +
-      '<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
-      '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
-      '<font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>' +
-      '<font><b/><sz val="10"/><color rgb="FFDC2626"/><name val="Calibri"/></font>' +
-      '<font><b/><sz val="10"/><color rgb="FF047857"/><name val="Calibri"/></font>' +
-      '<font><b/><sz val="10"/><color rgb="FF475569"/><name val="Calibri"/></font>' +
-      '<font><b/><sz val="10"/><color rgb="FFFCA5A5"/><name val="Calibri"/></font>' +
-    '</fonts>' +
-    '<fills count="9">' +
-      '<fill><patternFill patternType="none"/></fill>' +
-      '<fill><patternFill patternType="gray125"/></fill>' +
-      '<fill><patternFill patternType="solid"><fgColor rgb="FF073B6B"/></patternFill></fill>' +
-      '<fill><patternFill patternType="solid"><fgColor rgb="FF0B4F8A"/></patternFill></fill>' +
-      '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF1F2"/></patternFill></fill>' +
-      '<fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill>' +
-      '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>' +
-      '<fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill>' +
-      '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>' +
-    '</fills>' +
-    '<borders count="2"><border/>' + bdr + '</borders>' +
-    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-    '<cellXfs count="20">' +
-      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
-      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
-      '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
-      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
-      '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
-      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
-      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
-      '<xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
-      '<xf numFmtId="164" fontId="4" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
-      '<xf numFmtId="164" fontId="5" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
-      '<xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
-      '<xf numFmtId="0" fontId="5" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
-      '<xf numFmtId="0" fontId="6" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
-      '<xf numFmtId="0" fontId="2" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
-      '<xf numFmtId="164" fontId="2" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
-      '<xf numFmtId="0" fontId="7" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
-      '<xf numFmtId="164" fontId="7" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
-      '<xf numFmtId="0" fontId="3" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
-      '<xf numFmtId="0" fontId="0" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
-      '<xf numFmtId="164" fontId="0" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
-    '</cellXfs>' +
-    '</styleSheet>';
-}
-
-function buildSheetXml(rowsData, colWidths = []) {
-  let colsXml = '';
-  if (colWidths && colWidths.length) {
-    colsXml = '<cols>' + colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
-  }
-  let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + colsXml + '<sheetData>';
-  rowsData.forEach((row, rIdx) => {
-    const ht = rIdx === 0 ? ' ht="26" customHeight="1"' : (rIdx === 1 ? ' ht="24" customHeight="1"' : ' ht="20" customHeight="1"');
-    xml += `<row r="${rIdx + 1}"${ht}>`;
-    row.forEach((cell, cIdx) => {
-      if (cell === null || cell === undefined || cell === '') return;
-      const isObj = typeof cell === 'object' && !Array.isArray(cell);
-      const val = isObj ? cell.v : cell;
-      const sAttr = (isObj && cell.s !== undefined) ? ` s="${cell.s}"` : '';
-      const ref = idxToCol(cIdx) + (rIdx + 1);
-      if (typeof val === 'number' && !isNaN(val)) {
-        xml += `<c r="${ref}"${sAttr}><v>${val}</v></c>`;
-      } else {
-        xml += `<c r="${ref}"${sAttr} t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
-      }
-    });
-    xml += '</row>';
-  });
-  xml += '</sheetData></worksheet>';
-  return xml;
-}
-
-function crc32(buf) {
-  let crc = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    crc ^= buf[i];
-    for (let k = 0; k < 8; k++) crc = (crc & 1) ? (0xEDB88320 ^ (crc >>> 1)) : (crc >>> 1);
-  }
-  return (~crc) >>> 0;
-}
-
-function createZip(files, mimeType) {
-  const enc = new TextEncoder();
-  const localParts = [], centralParts = [];
-  let offset = 0;
-
-  files.forEach(f => {
-    const nameBytes = enc.encode(f.name);
-    const dataBytes = enc.encode(f.content);
-    const crc = crc32(dataBytes);
-
-    const lh = new Uint8Array(30 + nameBytes.length);
-    const lv = new DataView(lh.buffer);
-    lv.setUint32(0, 0x04034b50, true);
-    lv.setUint16(4, 20, true);
-    lv.setUint32(14, crc, true);
-    lv.setUint32(18, dataBytes.length, true);
-    lv.setUint32(22, dataBytes.length, true);
-    lv.setUint16(26, nameBytes.length, true);
-    lh.set(nameBytes, 30);
-
-    const ch = new Uint8Array(46 + nameBytes.length);
-    const cv = new DataView(ch.buffer);
-    cv.setUint32(0, 0x02014b50, true);
-    cv.setUint16(4, 20, true);
-    cv.setUint16(6, 20, true);
-    cv.setUint32(16, crc, true);
-    cv.setUint32(20, dataBytes.length, true);
-    cv.setUint32(24, dataBytes.length, true);
-    cv.setUint16(28, nameBytes.length, true);
-    cv.setUint32(42, offset, true);
-    ch.set(nameBytes, 46);
-
-    localParts.push(lh, dataBytes);
-    centralParts.push(ch);
-    offset += lh.length + dataBytes.length;
-  });
-
-  const cdSize = centralParts.reduce((s, p) => s + p.length, 0);
-  const eocd = new Uint8Array(22);
-  const ev = new DataView(eocd.buffer);
-  ev.setUint32(0, 0x06054b50, true);
-  ev.setUint16(8, files.length, true);
-  ev.setUint16(10, files.length, true);
-  ev.setUint32(12, cdSize, true);
-  ev.setUint32(16, offset, true);
-
-  return new Blob([...localParts, ...centralParts, eocd], {
-    type: mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-  });
 }
 
 function exportExcelWorkbook() {
